@@ -43,18 +43,21 @@ export const ISLANDS = {
     stations: [
       { id: 'rechnen-plus10', title: 'Plus bis 10', game: 'rechnen', opts: { kind: 'plus10' } },
       { id: 'rechnen-minus10', title: 'Minus bis 10', game: 'rechnen', opts: { kind: 'minus10' } },
-      { id: 'rechnen-zehnerfreunde', title: 'Zehner\u00adfreunde', game: 'rechnen', opts: { kind: 'bonds10' } },
+      // Zahlenhaus enthält die Zehnerfreunde (Dach 10)
       { id: 'rechnen-zahlenhaus', title: 'Zahlenhaus', game: 'zahlen', opts: { kind: 'haus' } },
       { id: 'rechnen-doppelt', title: 'Verdoppeln', game: 'rechnen', opts: { kind: 'double' } },
-      { id: 'rechnen-nachbarn', title: 'Nachbar\u00adzahlen', game: 'zahlen', opts: { kind: 'nachbarn' } },
+      // Zahlenseil enthält die Nachbarzahlen
       { id: 'rechnen-zahlenseil', title: 'Zahlenseil', game: 'zahlen', opts: { kind: 'strahl' } },
       { id: 'rechnen-plus20', title: 'Plus bis 20', game: 'rechnen', opts: { kind: 'plus20' } },
       { id: 'rechnen-ueber10', title: 'Über die 10', game: 'rechnen', opts: { kind: 'cross10' } },
       { id: 'rechnen-minus20', title: 'Minus bis 20', game: 'rechnen', opts: { kind: 'minus20' } },
+      // Aufgabenfamilie enthält „Welche Zahl fehlt?"
+      { id: 'rechnen-familie', title: 'Aufgaben\u00adfamilie', game: 'zahlen', opts: { kind: 'familie' } },
+      { id: 'rechnen-kette', title: 'Rechenkette', game: 'zahlen', opts: { kind: 'kette' } },
       { id: 'rechnen-geschichten', title: 'Rechen\u00adgeschichten', game: 'zahlen', opts: { kind: 'geschichte' } },
       { id: 'rechnen-haelfte', title: 'Halbieren', game: 'rechnen', opts: { kind: 'half' } },
       { id: 'rechnen-mauer', title: 'Zahlen\u00admauer', game: 'zahlen', opts: { kind: 'mauer' } },
-      { id: 'rechnen-luecke', title: 'Welche Zahl fehlt?', game: 'rechnen', opts: { kind: 'missing20' } },
+      { id: 'rechnen-uhr', title: 'Uhr', game: 'zahlen', opts: { kind: 'uhr' } },
       // Geld: Schweizer Franken und Rappen
       { id: 'rechnen-franken', title: 'Wie viel Geld?', game: 'zahlen', opts: { kind: 'franken' } },
       { id: 'rechnen-bezahlen', title: 'Im Hafenladen', game: 'zahlen', opts: { kind: 'bezahlen' } },
@@ -86,6 +89,13 @@ export const ISLANDS = {
 };
 
 export const ISLAND_ORDER = ['lesen', 'schreiben', 'rechnen', 'programmieren'];
+
+/** Aufgelöste Stationen und die Station, in der sie aufgegangen sind: Ihre Sterne wandern dorthin mit. */
+export const MERGED = {
+  'rechnen-zehnerfreunde': 'rechnen-zahlenhaus',
+  'rechnen-nachbarn': 'rechnen-zahlenseil',
+  'rechnen-luecke': 'rechnen-familie',
+};
 
 /** Stationen, die mit den aktuellen Einstellungen gezeigt werden (idx = Platz in der vollen Liste). */
 export function visibleStations(isl, state) {

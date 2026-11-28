@@ -2,6 +2,7 @@
 // Er wird doppelt gesichert: in localStorage und in einer IndexedDB. Beim Start gilt die neuere Fassung.
 // So geht nichts verloren, wenn das Gerät einen der beiden Speicher leert oder nicht rechtzeitig schreibt.
 import { SHIPYARD, MOVED_FROM_SCHAETZE } from '../content/shipyard.js';
+import { MERGED } from '../content/stations.js';
 
 const KEY = 'schatzinsel.v1';
 const DB_NAME = 'schatzinsel';
@@ -121,6 +122,16 @@ function migrate(st) {
     st.coins += Math.max(0, oldPrice - cat.items.find(x => x.id === id).price);
   }
   st.owned = owned;
+  // Aufgelöste Stationen: Sterne, Spielzahl und letztes Datum gehen auf die Station über, in der sie aufgingen.
+  // Die alten Einträge bleiben stehen; so darf das beliebig oft laufen.
+  for (const [from, to] of Object.entries(MERGED)) {
+    for (const group of ['stars', 'played']) {
+      const g = st[group] || (st[group] = {});
+      if (g[from]) g[to] = Math.max(g[to] || 0, g[from]);
+    }
+    const last = st.last || (st.last = {});
+    if (last[from] && (!last[to] || last[from] > last[to])) last[to] = last[from];
+  }
 }
 
 /** Für die kleine Statuszeile auf dem Startbildschirm und zur Fehlersuche. */

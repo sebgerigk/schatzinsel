@@ -466,6 +466,40 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .pay-counter .money.coin { width: calc(9vmin * var(--s, 1)); }
 .pay-counter .money.note { width: 14vmin; }
 
+/* Zahlenseil mit Nachbarzahlen */
+.strahl-row .nachbarn { font-size: clamp(40px, 9vmin, 80px); }
+/* Aufgabenfamilie */
+.familie { display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 2.4vmin; font-family: var(--read); font-weight: 700; font-size: clamp(30px, 6vmin, 54px); transition: opacity .3s; }
+.familie.is-hidden { visibility: hidden; opacity: 0; }
+.fam { width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center; border: 4px solid var(--ink); }
+.fam.a { background: var(--gold); }
+.fam.b { background: #ff9d8c; }
+.fam.c { width: 2em; height: 2em; background: #b9e4f4; }
+.fam-eqs { display: flex; flex-direction: column; gap: .18em; padding: .3em .7em; font-family: var(--read); font-weight: 700; font-size: clamp(28px, 6vmin, 54px); line-height: 1.15; }
+.fam-eq { display: flex; align-items: center; justify-content: center; gap: .26em; }
+.fam-eq .op { color: var(--coral); }
+.fam-eqs .slot { min-width: 1.5em; height: 1.1em; }
+/* Rechenkette: Bojen mit Pfeilen dazwischen */
+.kette { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.6vmin 0; padding: 2vmin 2vmin; max-width: min(64vw, 92vmin); font-family: var(--read); font-weight: 700; font-size: clamp(26px, 5.4vmin, 50px); line-height: 1.15; }
+.k-step { display: flex; align-items: center; }
+.k-node { min-width: 1.7em; height: 1.6em; padding: 0 .1em; border-radius: .8em; display: grid; place-items: center; background: #fff; border: 4px solid var(--ink); }
+.k-node.k-start { background: var(--gold); }
+.k-node .slot { min-width: 1.4em; height: 1.05em; border-width: 4px; }
+.k-arrow { position: relative; width: 1.5em; height: .12em; margin: 0 .15em; background: var(--ink); border-radius: 1em; }
+.k-arrow::after { content: ""; position: absolute; right: -.08em; top: -.17em; border: .23em solid transparent; border-left: .3em solid var(--ink); border-right: 0; }
+.k-arrow b { position: absolute; left: 50%; bottom: .18em; translate: -50% 0; font-size: .62em; color: var(--coral); white-space: nowrap; }
+/* Uhr */
+.clock { padding: 1.4vmin; border-radius: 50%; }
+.clock-svg { width: min(40vmin, 46vw); display: block; }
+.clock-svg .clock-hour, .clock-svg .clock-min { transform-origin: 100px 100px; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.uhr-set { display: flex; align-items: center; justify-content: center; gap: 6vmin; width: 100%; }
+.uhr-set .want { font-family: var(--read); font-weight: 700; font-size: clamp(40px, 9vmin, 84px); line-height: 1.15; padding: .06em .5em; background: #fff; }
+.clock.big .clock-svg { width: min(56vmin, 80vw); }
+.clock-wrap { position: relative; }
+.hour-btn { position: absolute; width: 15%; height: 15%; translate: -50% -50%; border-radius: 50%; transition: background .15s; }
+.hour-btn.ok { background: rgba(69, 181, 101, .45); }
+.hour-btn.shown { background: rgba(255, 203, 61, .65); animation: pulse 1.2s ease-in-out infinite; }
+
 /* ---------- Lesen ---------- */
 .read { display: flex; flex-direction: column; align-items: center; gap: 4.4vmin; }
 .syl0 { color: #1f5fbf; }
@@ -932,6 +966,7 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
   .kb-key { width: 8vmin; height: 8.6vmin; }
   .bubble { max-width: 62vw; }
   .strahl-row { flex-direction: column; }
+  .uhr-set { flex-direction: column; }
   /* Programmierinsel und Kartentisch: Karte oben, Plättchen darunter, Plan-Leiste unten.
      Die Karte nimmt sich den Platz, der übrig bleibt. */
   .prog-main, .tisch-malen .prog-main { flex-direction: column; gap: 2.4vmin; }

@@ -1,6 +1,6 @@
-// Recheninsel: Plus, Minus, Zehnerfreunde, Verdoppeln, Halbieren und Lücken-Aufgaben –
+// Recheninsel: Plus, Minus, Verdoppeln und Halbieren –
 // immer mit Rechenschiffchen (Zehner-/Zwanzigerfeld) als Anschauung und Zahlentasten.
-import { INK, rnd, pick, wait } from '../engine/util.js';
+import { INK, rnd, wait } from '../engine/util.js';
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
 import { ICON } from '../art/icons.js';
@@ -12,24 +12,15 @@ const GEN = {
   plus20: () => { const a = rnd(10, 18); return { a, b: rnd(1, Math.min(9, 20 - a)), op: '+', hide: 'c' }; },
   cross10: () => { const a = rnd(3, 9); return { a, b: rnd(11 - a, 9), op: '+', hide: 'c' }; },
   minus20: () => { const a = rnd(11, 20); return { a, b: rnd(1, 9), op: '-', hide: 'c' }; },
-  // Zehnerfreunde: 7 + _ = 10
-  bonds10: () => { const a = rnd(1, 9); return { a, b: 10 - a, op: '+', hide: 'b' }; },
   // Verdoppeln: 6 + 6 = _
   double: () => { const a = rnd(1, 10); return { a, b: a, op: '+', hide: 'c', layout: 'double' }; },
   // Halbieren: Die Hälfte von 12 = _
   half: () => { const a = rnd(1, 10); return { a, b: a, op: '+', hide: 'half', layout: 'double' }; },
-  // Welche Zahl fehlt? 8 + _ = 13 oder _ + 5 = 13
-  missing20: () => {
-    const c = rnd(6, 20);
-    const x = rnd(Math.max(1, c - 10), Math.min(10, c - 1)); // die gesuchte Zahl (höchstens 10)
-    return pick([{ a: c - x, b: x, op: '+', hide: 'b' }, { a: x, b: c - x, op: '+', hide: 'a' }]);
-  },
 };
 
 // Bei den ersten Stationen sind die Münzen immer zu sehen, später nur als Hilfe.
 const FRAME = {
-  plus10: 'always', minus10: 'always', plus20: 'hint', cross10: 'always', minus20: 'hint',
-  bonds10: 'always', double: 'always', half: 'always', missing20: 'hint',
+  plus10: 'always', minus10: 'always', plus20: 'hint', cross10: 'always', minus20: 'hint', double: 'always', half: 'always',
 };
 
 const result = t => (t.op === '+' ? t.a + t.b : t.a - t.b);
@@ -97,8 +88,8 @@ function equationHtml(t) {
   return `${part('a', t.a)}<span class="op">${t.op === '+' ? '+' : '−'}</span>${part('b', t.b)}<span class="op">=</span>${part('c', result(t))}`;
 }
 
-const INTRO = { bonds10: 'missing_intro', missing20: 'missing_intro', double: 'double_intro', half: 'half_intro' };
-const HINT = { bonds10: 'calc_hint_missing', missing20: 'calc_hint_missing', half: 'calc_hint_half' };
+const INTRO = { double: 'double_intro', half: 'half_intro' };
+const HINT = { half: 'calc_hint_half' };
 
 export const rechnen = {
   intro: opts => P(INTRO[opts.kind] || 'calc_intro'),
