@@ -1,6 +1,7 @@
 // Die vier Inseln und ihre Stationen. Reihenfolge = Lernweg.
 // Die ids sind sprechend und bleiben stabil, damit der Spielstand erhalten bleibt,
 // wenn später Stationen dazwischen eingefügt werden.
+// \u00ad in Titeln: weiche Trennstelle für die Schilder auf dem Inselweg.
 export const ISLANDS = {
   lesen: {
     name: 'Leseinsel',
@@ -42,13 +43,22 @@ export const ISLANDS = {
     stations: [
       { id: 'rechnen-plus10', title: 'Plus bis 10', game: 'rechnen', opts: { kind: 'plus10' } },
       { id: 'rechnen-minus10', title: 'Minus bis 10', game: 'rechnen', opts: { kind: 'minus10' } },
-      { id: 'rechnen-zehnerfreunde', title: 'Zehnerfreunde', game: 'rechnen', opts: { kind: 'bonds10' } },
+      { id: 'rechnen-zehnerfreunde', title: 'Zehner\u00adfreunde', game: 'rechnen', opts: { kind: 'bonds10' } },
+      { id: 'rechnen-zahlenhaus', title: 'Zahlenhaus', game: 'zahlen', opts: { kind: 'haus' } },
       { id: 'rechnen-doppelt', title: 'Verdoppeln', game: 'rechnen', opts: { kind: 'double' } },
+      { id: 'rechnen-nachbarn', title: 'Nachbar\u00adzahlen', game: 'zahlen', opts: { kind: 'nachbarn' } },
+      { id: 'rechnen-zahlenseil', title: 'Zahlenseil', game: 'zahlen', opts: { kind: 'strahl' } },
       { id: 'rechnen-plus20', title: 'Plus bis 20', game: 'rechnen', opts: { kind: 'plus20' } },
       { id: 'rechnen-ueber10', title: 'Über die 10', game: 'rechnen', opts: { kind: 'cross10' } },
       { id: 'rechnen-minus20', title: 'Minus bis 20', game: 'rechnen', opts: { kind: 'minus20' } },
+      { id: 'rechnen-geschichten', title: 'Rechen\u00adgeschichten', game: 'zahlen', opts: { kind: 'geschichte' } },
       { id: 'rechnen-haelfte', title: 'Halbieren', game: 'rechnen', opts: { kind: 'half' } },
+      { id: 'rechnen-mauer', title: 'Zahlen\u00admauer', game: 'zahlen', opts: { kind: 'mauer' } },
       { id: 'rechnen-luecke', title: 'Welche Zahl fehlt?', game: 'rechnen', opts: { kind: 'missing20' } },
+      // Geld: Schweizer Franken und Rappen
+      { id: 'rechnen-franken', title: 'Wie viel Geld?', game: 'zahlen', opts: { kind: 'franken' } },
+      { id: 'rechnen-bezahlen', title: 'Im Hafenladen', game: 'zahlen', opts: { kind: 'bezahlen' } },
+      { id: 'rechnen-rappen', title: 'Rappen', game: 'zahlen', opts: { kind: 'rappen' } },
     ],
   },
   programmieren: {
@@ -70,7 +80,7 @@ export const ISLANDS = {
       { id: 'prog-kurven', title: 'Kurvenfahrt', part: 2, game: 'programmieren', opts: { kind: 'planen', set: 'kurven' } },
       { id: 'prog-rundfahrt', title: 'Rund um die Insel', part: 2, game: 'programmieren', opts: { kind: 'planen', set: 'rund' } },
       { id: 'prog-ausguck', title: 'Der Ausguck', part: 2, game: 'programmieren', opts: { kind: 'regel' } },
-      { id: 'prog-meister', title: 'Meisterprüfung', part: 2, game: 'programmieren', opts: { kind: 'mix' } },
+      { id: 'prog-meister', title: 'Meister\u00adprüfung', part: 2, game: 'programmieren', opts: { kind: 'mix' } },
     ],
   },
 };

@@ -1,5 +1,5 @@
 // Lerninhalte (Wörter, Sätze, Kokos Texte) – werden beim Start geladen.
-export const content = { words: [], sentences: [], stories: [], phrases: {}, extras: {}, seekarten: {} };
+export const content = { words: [], sentences: [], stories: [], phrases: {}, extras: {}, seekarten: {}, rechengeschichten: [] };
 
 export async function loadContent() {
   const get = name => fetch(`content/${name}.json`).then(r => r.json());
@@ -7,6 +7,7 @@ export async function loadContent() {
   content.stories = stories;
   content.extras = await get('extras');
   content.seekarten = await get('seekarten');
+  content.rechengeschichten = await get('rechengeschichten');
   content.words = words;
   content.sentences = sentences;
   content.phrases = phrases;

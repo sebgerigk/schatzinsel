@@ -59,7 +59,8 @@ register('island', (el, { island }) => {
   const n = list.length;
   const stars = s => state.stars[s.id] || 0;
   const unlockAll = settings().unlockAll;   // Einstellung der Eltern
-  const unlocked = i => unlockAll || i === 0 || stars(list[i - 1]) > 0;
+  // Offen: die erste Station, jede nach einer geschafften – und jede schon geschaffte (auch wenn davor eine neue eingefügt wurde).
+  const unlocked = i => unlockAll || i === 0 || stars(list[i - 1]) > 0 || stars(list[i]) > 0;
   const allDone = list.every(s => stars(s) > 0);
   const nextIdx = list.findIndex(s => !(stars(s) > 0));
   // Der Kartentisch (freies Spielen) steht auf der Programmierinsel, sobald die „Lange Reise" geschafft ist.

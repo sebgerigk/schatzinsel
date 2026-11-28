@@ -144,6 +144,9 @@ def collect():
     for story in load("stories.json"):
         texts.extend(story["lines"])
         texts.append(story["q"])
+    for story in load("rechengeschichten.json"):
+        texts.extend(story["lines"])
+        texts.append(story["q"])
     texts.extend(load("extras.json")["nichtNomen"])
     texts.extend("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ")
     texts.append("Eszett")

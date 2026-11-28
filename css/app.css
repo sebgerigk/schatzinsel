@@ -314,7 +314,7 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .station.locked .st-stars { visibility: hidden; }
 .st-title {
   font-weight: 800; font-size: var(--font, clamp(15px, 2.5vmin, 23px)); line-height: 1.15; text-align: center; max-width: calc(100% - .6vmin);
-  -webkit-hyphens: auto; hyphens: auto; background: var(--cream); border: 3px solid var(--ink); border-radius: 1em; padding: .12em .6em;
+  -webkit-hyphens: manual; hyphens: manual; background: var(--cream); border: 3px solid var(--ink); border-radius: 1em; padding: .12em .6em;
 }
 .station.locked .st-title { opacity: .7; }
 .goal { position: absolute; translate: -50% -50%; width: calc(var(--m, 13.5vmin) * 1.3); }
@@ -404,6 +404,67 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .key-del { background: #ffd9cf; }
 .key-ok { background: var(--green); color: #fff; }
 .key-ok:disabled { background: #cfe6d5; color: #fff; }
+
+/* ---------- Recheninsel, zweiter Teil: mehrere Lücken, Zahlenhaus, Nachbarn, Zahlenseil, Mauer, Geld ---------- */
+.slot { cursor: pointer; }
+.slot.active { border-style: solid; border-color: var(--coral); animation: pulse 1.3s ease-in-out infinite; }
+.haus, .mauer, .nachbarn { font-family: var(--read); font-weight: 700; line-height: 1.15; }
+.haus { display: flex; flex-direction: column; align-items: center; font-size: clamp(34px, 7vmin, 64px); }
+.haus-roof { position: relative; width: 5.4em; margin-bottom: -4px; }
+.haus-roof svg { width: 100%; display: block; }
+.haus-roof span { position: absolute; left: 0; right: 0; bottom: .1em; text-align: center; color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.haus-body { width: 4.6em; background: var(--cream); border: 4px solid var(--ink); border-radius: 0 0 .14em .14em; }
+.haus-floor { display: grid; grid-template-columns: 1fr 1fr; }
+.haus-floor + .haus-floor { border-top: 3px solid var(--ink); }
+.haus-cell { display: grid; place-items: center; height: 1.45em; }
+.haus-cell:first-child { border-right: 3px solid var(--ink); }
+.haus .slot, .mauer .slot { min-width: 1.4em; height: 1.1em; }
+.nachbarn { display: flex; align-items: center; gap: .45em; font-size: clamp(52px, 12vmin, 104px); padding: .08em .4em; }
+.nb { min-width: 1.6em; text-align: center; display: grid; place-items: center; }
+.nb.mid { color: #1f5fbf; }
+.seil-hint { width: min(58vw, 74vmin); }
+.seil-hint.is-hidden { visibility: hidden; }
+.seil-svg { width: 100%; display: block; overflow: visible; }
+.calc .seil { width: min(58vw, 74vmin); padding: 1.6vmin 2vmin 1vmin; }
+.strahl-read { display: flex; flex-direction: column; align-items: center; gap: 3vmin; width: 100%; }
+.strahl-read .seil { width: min(94vw, 150vmin); padding: 2vmin 2vmin 1vmin; }
+.strahl-row { display: flex; align-items: center; gap: 4vmin; }
+.strahl-row .equation { font-size: clamp(40px, 9vmin, 80px); }
+.strahl-row .numpad { grid-template-columns: repeat(6, 1fr); gap: 1.4vmin; }
+.strahl-row .key { width: 9.6vmin; height: 9.6vmin; font-size: 5.4vmin; }
+.strahl-tap { display: flex; flex-direction: column; align-items: center; gap: 4vmin; width: 100%; }
+.strahl-tap .want { font-family: var(--read); font-weight: 700; font-size: clamp(52px, 12vmin, 104px); line-height: 1.15; padding: .04em .6em; background: #fff; }
+.strahl-tap .seil { width: min(94vw, 150vmin); padding: 2vmin 2vmin 1vmin; }
+.seil-wrap { position: relative; }
+.knot { position: absolute; top: 53%; translate: -50% -50%; width: 4.6%; height: 72%; border-radius: 1.2vmin; transition: background .15s; }
+.knot.ok { background: rgba(69, 181, 101, .5); }
+.knot.no { background: rgba(240, 85, 63, .4); }
+.knot.shown { background: rgba(255, 203, 61, .65); animation: pulse 1.2s ease-in-out infinite; }
+.mauer { display: flex; flex-direction: column; align-items: center; gap: .08em; font-size: clamp(34px, 7vmin, 62px); }
+.mauer-row { display: flex; gap: .08em; }
+.brick { width: 2.3em; height: 1.45em; display: grid; place-items: center; background: #eab983; border: 4px solid var(--ink); border-radius: .14em; box-shadow: inset 0 -.12em 0 rgba(59, 42, 32, .15); }
+.calc-story { max-width: min(62vw, 84vmin); padding-right: 11vmin; }
+.calc-story .q { font-weight: 800; color: #1f5fbf; margin-top: .3em; }
+.equation.small { font-size: clamp(40px, 9vmin, 80px); }
+.calc-left .frame.is-hidden:last-child { display: none; }
+.eq-unit { font-family: var(--ui); font-weight: 800; font-size: .5em; margin-left: .15em; }
+.purse { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.8vmin; padding: 2vmin 2.4vmin; max-width: min(62vw, 86vmin); min-height: 16vmin; background: #e8c88c; }
+.money { display: block; height: auto; }
+.money.coin { width: calc(13vmin * var(--s, 1)); }
+.money.note { width: 22vmin; }
+.pay { display: flex; flex-direction: column; align-items: center; gap: 2.2vmin; width: 100%; }
+.pay-item { display: flex; align-items: center; gap: 2vmin; padding: 1vmin 2.6vmin; background: #fff; }
+.pay-item .pic { width: 15vmin; height: 15vmin; }
+.pay-price { font-family: var(--read); font-weight: 700; font-size: clamp(40px, 8vmin, 72px); }
+.pay-counter { min-height: 16vmin; width: min(84vw, 110vmin); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2vmin; padding: 1.4vmin; background: #e8c88c; }
+.pay-row { display: flex; align-items: center; gap: 4vmin; }
+.pay-tray { display: flex; align-items: center; gap: 2.4vmin; }
+.pay-coin { display: grid; place-items: center; transition: transform .08s; }
+.pay-coin:active { transform: scale(.94); }
+.pay-tray .money.coin { width: calc(12vmin * var(--s, 1)); }
+.pay-tray .money.note { width: 19vmin; }
+.pay-counter .money.coin { width: calc(9vmin * var(--s, 1)); }
+.pay-counter .money.note { width: 14vmin; }
 
 /* ---------- Lesen ---------- */
 .read { display: flex; flex-direction: column; align-items: center; gap: 4.4vmin; }
@@ -870,6 +931,7 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
   .slot-l { width: 8.4vmin; height: 10.4vmin; font-size: 7vmin; }
   .kb-key { width: 8vmin; height: 8.6vmin; }
   .bubble { max-width: 62vw; }
+  .strahl-row { flex-direction: column; }
   /* Programmierinsel und Kartentisch: Karte oben, Plättchen darunter, Plan-Leiste unten.
      Die Karte nimmt sich den Platz, der übrig bleibt. */
   .prog-main, .tisch-malen .prog-main { flex-direction: column; gap: 2.4vmin; }

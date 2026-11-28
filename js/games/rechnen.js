@@ -51,7 +51,7 @@ function chip(cx, cy, kind, delay) {
  * Rechenschiffchen: je Boot 10 Plätze (5 + 5).
  * Gold = erste Zahl, Rubin = dazu, Kreuz = weg, heller Platz = „hier fehlt noch etwas".
  */
-function frameSvg(t) {
+export function frameSvg(t) {
   // Für jeden der 20 Plätze festlegen, was dort liegt.
   const cells = new Array(20).fill(null);
   let rows;
