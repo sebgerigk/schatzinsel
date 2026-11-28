@@ -23,7 +23,7 @@
 <p class="sum" id="sum"></p>
 <div id="out"></div>
 <script type="module">
-  import { parseLevel, analyse, SETS, transformDef, winningRules, runRule, generate, makePrediction, breakPlan, run } from './js/games/seekarte.js';
+  import { parseLevel, analyse, SETS, winningRules, lookoutSet, LOOKOUT, generate, makePrediction, breakPlan, run } from './js/games/seekarte.js';
   import { boardSvg } from './js/art/sea.js';
   const fmt = prog => prog.map(n => n.op === 'loop' ? `(${n.body.map(b => b.op).join(' ')})×${n.n}` : n.op).join(' ');
   const data = await (await fetch('content/seekarten.json')).json();
@@ -53,20 +53,23 @@
     });
     out.insertAdjacentHTML('beforeend', html + '</div>');
   }
-  // Ausguck: rechtsdrehende Grundkarten – nur „Felsen: rechts, frei: vorwärts" darf gewinnen.
-  let html = '<h2>ausguck (Grundkarten rechtsherum, dazu gedreht und gespiegelt)</h2><div class="row">';
-  data.ausguck.forEach((def, i) => {
-    for (let rot = 0; rot < 4; rot++) for (const flip of [false, true]) {
+  // Ausguck: Die Karten entstehen zufällig. Stichprobe: Für jede Regel muss ein Kartensatz entstehen,
+  // den genau diese eine Regel schafft. Ein paar Sätze werden gezeigt.
+  let html = '<h2>ausguck (Zufallssätze: je drei Karten, genau eine Regel gewinnt)</h2><div class="row">';
+  const NAME = { tl: 'links', tr: 'rechts', fwd: 'vorwärts' };
+  const ruleText = (r, types) => types.map(t => `${{ rock: 'Felsen', isle: 'Insel', ice: 'Eisberg' }[t]} → ${NAME[r[t]]}`).join(' · ');
+  for (const types of [['rock', 'isle'], LOOKOUT]) {
+    for (let k = 0; k < 24; k++) {
       total++;
-      const lv = parseLevel(transformDef(def, rot, flip));
-      const wins = winningRules(lv);
-      const want = flip ? 'tl' : 'tr';
-      const ok = wins.length === 1 && wins[0].blocked === want && wins[0].free === 'fwd';
+      const rule = { free: 'fwd', ...Object.fromEntries(types.map(t => [t, Math.random() < 0.5 ? 'tl' : 'tr'])) };
+      const defs = lookoutSet(rule, types);
+      const wins = defs ? winningRules(defs.map(parseLevel), types) : [];
+      const ok = wins.length === 1 && types.every(t => wins[0][t] === rule[t]);
       if (!ok) bad++;
-      if (rot === 0 || !ok) html += `<figure class="${ok ? '' : 'bad'}">${boardSvg(lv, { mode: 'rel' })}<figcaption><b>ausguck-${i}</b> ${rot * 90}° ${flip ? 'gespiegelt' : ''}<br>
-        gewinnt mit: ${wins.map(w => w.blocked + '/' + w.free).join(', ') || 'nichts'}</figcaption></figure>`;
+      if (k < 2 || !ok) html += `<figure class="${ok ? '' : 'bad'}" style="width:auto">${defs ? defs.map(d => boardSvg(parseLevel(d), { mode: 'rel' })).join('') : 'kein Satz gefunden'}<figcaption>
+        ${ruleText(rule, types)}<br>gewinnt mit: ${wins.map(w => ruleText(w, types)).join(' | ') || 'nichts'}</figcaption></figure>`;
     }
-  });
+  }
   out.insertAdjacentHTML('beforeend', html + '</div>');
   // Zufallskarten und abgeleitete Aufgaben stichprobenartig
   let gen = 0, genBad = 0;

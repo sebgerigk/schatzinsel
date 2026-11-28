@@ -37,6 +37,15 @@ function isle(x, y) {
   </g>`;
 }
 
+/** Eisberg: dritte Hindernisart für den Ausguck. */
+function ice(x, y) {
+  return `<g transform="translate(${cx(x)} ${cx(y)})">
+    <ellipse cx="0" cy="20" rx="42" ry="12" fill="#fff" stroke="none" opacity=".7"/>
+    <path d="M-34 20 L-24 -4 L-14 4 L-2 -32 L12 -10 L20 -18 L34 20 Q0 28 -34 20Z" fill="#f2fbff"/>
+    <path d="M-2 -32 L-6 14 L12 -10Z M20 -18 L16 16 L34 20Z" fill="#b9e4f4" stroke-width="3"/>
+  </g>`;
+}
+
 const coinAt = (x, y) => `<g class="map-coin" data-k="${x},${y}" transform="translate(${cx(x)} ${cx(y)})"><g class="coin-anim">
   <circle r="17" fill="${GOLD}"/><circle r="10" fill="none" stroke="${GOLD2}" stroke-width="3"/>
   <polygon points="${starPoints(0, 0.5, 6, 2.6)}" fill="${GOLD2}" stroke="none"/></g></g>`;
@@ -89,6 +98,7 @@ export function boardSvg(lv, { mode = 'abs', ship = DEFAULT_SHIP, chests = null,
   const things = [
     ...lv.rocks.map(p => rock(p.x, p.y)),
     ...lv.isles.map(p => isle(p.x, p.y)),
+    ...(lv.ices || []).map(p => ice(p.x, p.y)),
     ...lv.coins.map(p => coinAt(p.x, p.y)),
     ...(chests ? chests.map(p => chestAt(p.x, p.y)) : lv.goal ? [chestAt(lv.goal.x, lv.goal.y)] : []),
   ].join('');
@@ -168,6 +178,17 @@ export function opIcon(op, extra = {}) {
       <ellipse cx="35" cy="18" rx="5" ry="6" transform="rotate(-32 35 18)" fill="#9fdcf0"/></g>`);
   }
   if (op === 'rock') return icon(`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M8 34 Q6 20 18 14 Q26 8 34 14 Q42 22 40 34 Q24 40 8 34Z" fill="#8f8578"/><path d="M16 20 Q22 15 28 18" fill="none" stroke="#c4bcb0" stroke-width="3"/></g>`);
+  if (op === 'isle') {
+    return icon(`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M5 37 Q8 27 24 27 Q40 27 43 37 Q24 43 5 37Z" fill="#f8dc8e"/>
+      <path d="M24 30 Q22 20 26 12" fill="none" stroke="${WOOD2}" stroke-width="4"/>
+      <path d="M26 12 Q16 6 9 13 Q17 11 26 12Z M26 12 Q36 5 42 13 Q34 10 26 12Z M26 12 Q28 3 22 0 Q26 6 26 12Z" fill="#45b565"/></g>`);
+  }
+  if (op === 'ice') {
+    return icon(`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round">
+      <path d="M5 38 L12 24 L18 29 L26 7 L35 22 L40 18 L44 38 Q24 43 5 38Z" fill="#f2fbff"/>
+      <path d="M26 7 L23 34 L35 22Z" fill="#b9e4f4" stroke-width="2.5"/></g>`);
+  }
   if (op === 'coin') return icon(`<circle cx="24" cy="24" r="15" fill="${GOLD}" stroke="${INK}" stroke-width="3.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="${GOLD2}" stroke-width="2.5"/>`);
   if (op === 'chest') return icon(`<g transform="translate(4 7) scale(0.2)" stroke="${INK}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">${chestParts()}</g>`);
   if (op === 'ship') return icon(`<g transform="translate(24 26) scale(0.42)">${sideShip()}</g>`);

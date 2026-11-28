@@ -28,13 +28,14 @@ export function parseLevel(def) {
   const rows = def.map;
   const lv = {
     id: def.id || rows.join('/'), set: def.set, w: rows[0].length, h: rows.length, face: def.face || 'E',
-    start: null, goal: null, rocks: [], isles: [], coins: [], blocked: new Set(),
+    start: null, goal: null, rocks: [], isles: [], ices: [], coins: [], blocked: new Set(), kind: new Map(),
   };
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch === 'S') lv.start = { x, y };
     else if (ch === 'T') lv.goal = { x, y };
-    else if (ch === '#') { lv.rocks.push({ x, y }); lv.blocked.add(key(x, y)); }
-    else if (ch === 'I') { lv.isles.push({ x, y }); lv.blocked.add(key(x, y)); }
+    else if (ch === '#') { lv.rocks.push({ x, y }); lv.blocked.add(key(x, y)); lv.kind.set(key(x, y), 'rock'); }
+    else if (ch === 'I') { lv.isles.push({ x, y }); lv.blocked.add(key(x, y)); lv.kind.set(key(x, y), 'isle'); }
+    else if (ch === '^') { lv.ices.push({ x, y }); lv.blocked.add(key(x, y)); lv.kind.set(key(x, y), 'ice'); }
     else if (ch === '$') lv.coins.push({ x, y });
   }));
   return lv;
@@ -45,6 +46,7 @@ export function levelRows(lv) {
   const rows = Array.from({ length: lv.h }, () => Array(lv.w).fill('.'));
   lv.rocks.forEach(p => { rows[p.y][p.x] = '#'; });
   lv.isles.forEach(p => { rows[p.y][p.x] = 'I'; });
+  lv.ices.forEach(p => { rows[p.y][p.x] = '^'; });
   lv.coins.forEach(p => { rows[p.y][p.x] = '$'; });
   if (lv.start) rows[lv.start.y][lv.start.x] = 'S';
   if (lv.goal) rows[lv.goal.y][lv.goal.x] = 'T';
@@ -133,7 +135,12 @@ export function runRule(lv, rule, { maxSteps = 60 } = {}) {
     if (seen.has(state)) return { steps, result: 'loop', blame: null };
     seen.add(state);
     const ax = x + VEC[face][0], ay = y + VEC[face][1];
-    const which = free(lv, ax, ay) ? 'free' : 'blocked';
+    const which = lookAhead(lv, ax, ay);
+    // Den Kartenrand meldet der Ausguck nicht – das Schiff stößt dagegen.
+    if (which === 'edge') {
+      steps.push({ x, y, face, kind: 'edge', path: [which], iter: 0, tx: ax, ty: ay });
+      return { steps, result: 'edge', blame: null };
+    }
     const op = rule[which];
     if (!op) return { steps, result: 'short', blame: [which] };
     if (op === 'tl' || op === 'tr') {
@@ -141,9 +148,9 @@ export function runRule(lv, rule, { maxSteps = 60 } = {}) {
       steps.push({ x, y, face, kind: 'turn', turn: op, path: [which], iter: 0 });
       continue;
     }
-    if (!free(lv, ax, ay)) {
-      steps.push({ x, y, face, kind: inside(lv, ax, ay) ? 'rock' : 'edge', path: [which], iter: 0, tx: ax, ty: ay });
-      return { steps, result: inside(lv, ax, ay) ? 'rock' : 'edge', blame: [which] };
+    if (which !== 'free') {
+      steps.push({ x, y, face, kind: 'rock', path: [which], iter: 0, tx: ax, ty: ay });
+      return { steps, result: 'rock', blame: [which] };
     }
     const from = { x, y };
     x = ax; y = ay;
@@ -420,24 +427,81 @@ export const SETS = {
   rund: { mode: 'rel', sizes: [3, 4], tight: true, len: [5, 18] },
 };
 
-/** Ausguck-Karten drehen oder spiegeln, damit aus wenigen Grundkarten viele Aufgaben werden. */
-export function transformDef(def, rot = 0, flip = false) {
-  let rows = def.map.map(r => [...r]);
-  let face = def.face || 'E';
-  const FLIP = { E: 'W', W: 'E', N: 'N', S: 'S' };
-  if (flip) { rows = rows.map(r => r.reverse()); face = FLIP[face]; }
-  for (let k = 0; k < rot; k++) {
-    // 90° im Uhrzeigersinn
-    const h = rows.length, w = rows[0].length;
-    rows = Array.from({ length: w }, (_, y) => Array.from({ length: h }, (_, x) => rows[h - 1 - x][y]));
-    face = CLOCK[(CLOCK.indexOf(face) + 1) % 4];
-  }
-  return { ...def, map: rows.map(r => r.join('')), face };
+/* ---------- Der Ausguck ---------- */
+
+/** Hindernisse, die der Ausguck unterscheidet, und ihr Zeichen auf der Karte. */
+export const LOOKOUT = ['rock', 'isle', 'ice'];
+const MARK = { rock: '#', isle: 'I', ice: '^' };
+
+/** Was der Ausguck auf dem Feld (x, y) sieht: 'free', 'rock', 'isle', 'ice' oder 'edge' (Kartenrand). */
+export function lookAhead(lv, x, y) {
+  if (!inside(lv, x, y)) return 'edge';
+  return lv.kind.get(key(x, y)) || 'free';
 }
 
-/** Alle Regeln, die eine Karte schaffen. */
-export function winningRules(lv) {
-  const out = [];
-  for (const blocked of REL) for (const fr of REL) if (runRule(lv, { blocked, free: fr }).result === 'win') out.push({ blocked, free: fr });
-  return out;
+/** Alle Regeln für diese Hindernisse; bei Wasser fährt das Schiff immer vorwärts. */
+export function allRules(types) {
+  let rules = [{ free: 'fwd' }];
+  for (const t of types) rules = rules.flatMap(r => REL.map(op => ({ ...r, [t]: op })));
+  return rules;
+}
+
+/**
+ * Eine Ausguck-Karte, die mit `rule` gelöst wird: Das Schiff fährt ein paar Felder geradeaus,
+ * vor ihm liegt ein Hindernis, es weicht aus, wie die Regel sagt – und so weiter bis zum Schatz.
+ * Die übrigen Felder werden zufällig mit Hindernissen gefüllt, damit falsche Regeln scheitern.
+ */
+export function lookoutMap(rule, types, { w = 5, h = 4, turns = 2 } = {}) {
+  const ok = (x, y, grid) => x >= 0 && y >= 0 && x < w && y < h && grid[y][x] === null;
+  for (let tries = 0; tries < 300; tries++) {
+    const grid = Array.from({ length: h }, () => Array(w).fill(null));
+    let x = rnd(0, w - 1), y = rnd(0, h - 1), face = pick(CLOCK);
+    const startFace = face;
+    grid[y][x] = 'S';
+    let good = true;
+    for (let t = 0; good; t++) {
+      const seg = rnd(1, 3);
+      for (let s = 0; s < seg; s++) {
+        const nx = x + VEC[face][0], ny = y + VEC[face][1];
+        if (!ok(nx, ny, grid)) { if (s === 0) good = false; break; }
+        x = nx; y = ny; grid[y][x] = '.';
+      }
+      if (!good || t === turns) break;
+      const ox = x + VEC[face][0], oy = y + VEC[face][1];
+      if (!ok(ox, oy, grid)) { good = false; break; }
+      const type = pick(types);
+      grid[oy][ox] = MARK[type];
+      face = turn(face, rule[type]);
+    }
+    if (!good) continue;
+    grid[y][x] = 'T';
+    for (const row of grid) for (let k = 0; k < w; k++) if (row[k] === null) row[k] = Math.random() < 0.45 ? MARK[pick(types)] : '.';
+    const def = { map: grid.map(r => r.join('')), face: startFace };
+    if (runRule(parseLevel(def), rule).result === 'win') return def;
+  }
+  return null;
+}
+
+/**
+ * Drei Karten für eine Ausguck-Aufgabe: Genau eine Regel (die gesuchte) schafft alle drei.
+ * Liefert die Kartendefinitionen oder null.
+ */
+export function lookoutSet(rule, types, n = 3) {
+  for (let tries = 0; tries < 80; tries++) {
+    const defs = [];
+    for (let i = 0; i < n; i++) {
+      const def = lookoutMap(rule, types, { w: rnd(5, 6), h: rnd(4, 5), turns: rnd(1, 3) });
+      if (!def) break;
+      defs.push(def);
+    }
+    if (defs.length < n) continue;
+    const lvs = defs.map(parseLevel);
+    if (winningRules(lvs, types).length === 1) return defs;
+  }
+  return null;
+}
+
+/** Alle Regeln, die jede der Karten schaffen. */
+export function winningRules(lvs, types) {
+  return allRules(types).filter(r => lvs.every(lv => runRule(lv, r).result === 'win'));
 }

@@ -7,7 +7,7 @@ import { getState, markSeen, seenCount, leastSeenFirst } from '../engine/storage
 import { pick, shuffle, shake, wait, rnd } from '../engine/util.js';
 import {
   ABS, REL, SETS, parseLevel, analyse, run, runRule, flatten, nextHint, makePrediction, breakPlan,
-  generate, transformDef, key,
+  generate, key, LOOKOUT, lookoutSet,
 } from './seekarte.js';
 import { createBoard, createPalette, createPlan, controlsHtml, nameOf, stepMs } from './seekarte-ui.js';
 import { opIcon, swirlSvg } from '../art/sea.js';
@@ -19,7 +19,7 @@ const INTRO = {
   probe: 'prog_probe_intro', 'planen-planen': 'prog_planen_intro', 'planen-reise': 'prog_reise_intro',
   'planen-strudel': 'prog_strudel_intro', 'planen-treppe': 'prog_treppe_intro', 'planen-drehen': 'prog_steuerrad_intro',
   'planen-kurven': 'prog_kurven_intro', 'planen-rund': 'prog_rund_intro', 'planen-zufall': 'prog_reise_intro',
-  vorher: 'prog_vorher_intro', fehler: 'prog_fehler_intro', 'regel-demo': 'prog_ausguck_intro', regel: 'prog_ausguck_drei',
+  vorher: 'prog_vorher_intro', fehler: 'prog_fehler_intro', 'regel-demo': 'prog_ausguck_intro', regel: 'prog_ausguck_drei', 'regel-eis': 'prog_ausguck_eis',
   meister: 'prog_meister_intro',
 };
 
@@ -62,12 +62,42 @@ function vorherTask(lv, mode, len) {
   return pred ? { type: 'vorher', kind: 'vorher', lv: plain, mode, pred } : null;
 }
 
-function regelTask(i) {
-  const bases = content.seekarten.ausguck;
-  const flip = Math.random() < 0.5;
-  const lvs = shuffle(bases.map((_, k) => k)).slice(0, 3).map(k => parseLevel(transformDef(bases[k], rnd(0, 3), flip)));
-  const solution = { blocked: flip ? 'tl' : 'tr', free: 'fwd' };
-  return { type: 'regel', kind: i === 0 ? 'regel-demo' : 'regel', lvs, solution, demo: i === 0, freeFixed: i === 1 };
+/*
+ * Ausguck: Je Aufgabe weicht das Schiff jedem Hindernis anders aus (z. B. Felsen → links, Insel → rechts).
+ * Aufbau der Runde: 0 Vorführung (Felsen, Insel) · 1 nur Felsen wählen · 2 Felsen und Insel · 3–4 dazu Eisberge.
+ */
+const REGEL_STEPS = [
+  { types: ['rock', 'isle'], demo: true, kind: 'regel-demo' },
+  { types: ['rock', 'isle'], fixed: ['isle'], kind: 'regel' },
+  { types: ['rock', 'isle'], kind: 'regel' },
+  { types: LOOKOUT, kind: 'regel-eis' },
+  { types: LOOKOUT, kind: 'regel-eis' },
+];
+
+/**
+ * Eine zufällige Ausweich-Regel, die sich von der vorigen unterscheidet.
+ * Bei drei Hindernissen (und in der Vorführung) weichen nicht alle gleich aus.
+ */
+function randomRule(types, prev, mixed = types.length > 2) {
+  for (let k = 0; k < 20; k++) {
+    const rule = { free: 'fwd' };
+    types.forEach(t => { rule[t] = Math.random() < 0.5 ? 'tl' : 'tr'; });
+    const same = prev && types.every(t => prev[t] === rule[t]);
+    const uniform = mixed && types.every(t => rule[t] === rule[types[0]]);
+    if (!same && !uniform) return rule;
+  }
+  return { free: 'fwd', ...Object.fromEntries(types.map((t, i) => [t, i % 2 ? 'tl' : 'tr'])) };
+}
+
+function regelTask(i, prev = null) {
+  const step = REGEL_STEPS[Math.min(i, REGEL_STEPS.length - 1)];
+  const solution = randomRule(step.types, prev, step.demo || step.types.length > 2);
+  const defs = lookoutSet(solution, step.types);
+  if (!defs) return null;
+  return {
+    type: 'regel', kind: step.kind, types: step.types, solution, demo: !!step.demo, fixed: step.fixed || [],
+    lvs: defs.map((def, k) => parseLevel({ ...def, id: 'ausguck-' + i + '-' + k })),
+  };
 }
 
 export const programmieren = {
@@ -90,11 +120,12 @@ export const programmieren = {
       const hows = ['wrong', 'wrong', 'missing', 'extra', 'wrong'];
       pickLevels(set, n + 3).forEach(lv => { if (out.length < n) { const t = fehlerTask(lv, set, hows[out.length]); if (t) out.push(t); } });
     } else if (kind === 'regel') {
-      for (let i = 0; i < n; i++) out.push(regelTask(i));
+      for (let i = 0; i < n; i++) { const t = regelTask(i, out.length ? out[out.length - 1].solution : null); if (t) out.push(t); }
     } else if (kind === 'mix') {
       const [k1, k2, k3, k4] = shuffle(levelsOf('kurven'));
+      const regel = regelTask(4);
       out.push(planTask(k1, 'kurven'), fehlerTask(k2, 'kurven', 'wrong') || planTask(k2, 'kurven'),
-        planTask(pick(levelsOf('rund')), 'rund'), regelTask(2), vorherTask(k3, 'rel', 5) || planTask(k4, 'kurven'));
+        planTask(pick(levelsOf('rund')), 'rund'), regel ? { ...regel, kind: 'regel' } : planTask(k4, 'kurven'), vorherTask(k3, 'rel', 5) || planTask(k4, 'kurven'));
       out.forEach(t => { t.kind = 'meister-' + t.kind; });
       out[0].kind = 'meister';
     }
@@ -334,15 +365,15 @@ const waterIcon = () => `<svg class="op-svg" viewBox="0 0 48 48" aria-hidden="tr
   <path d="M12 21 q6 -5 12 0 t12 0 M12 30 q6 -5 12 0 t12 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 
 function mountRegel(root, t, api) {
-  const rule = t.demo ? { ...t.solution } : { blocked: null, free: t.freeFixed ? 'fwd' : null };
-  const fixed = w => t.demo || (w === 'free' && t.freeFixed);
+  // Eine Zeile je Hindernis, dazu „Wasser → vorwärts" (steht fest).
+  const rows = [...t.types, 'free'];
+  const rule = t.demo ? { ...t.solution } : { free: 'fwd', ...Object.fromEntries(t.fixed.map(w => [w, t.solution[w]])) };
+  const fixed = w => t.demo || w === 'free' || t.fixed.includes(w);
+  const ifIcon = w => (w === 'free' ? waterIcon() : opIcon(w));
   root.innerHTML = `<div class="prog regel"><div class="mini-boards">${t.lvs.map(() => '<div class="board-box mini"></div>').join('')}</div>
     <div class="prog-bar"><div class="rule panel">
       <span class="rule-look">${opIcon('look')}</span>
-      <div class="rule-rows">
-        <div class="rule-row"><span class="rule-if rock">${opIcon('rock')}</span><span class="rule-to"></span><button class="ptile rule-slot" data-w="blocked"></button></div>
-        <div class="rule-row"><span class="rule-if">${waterIcon()}</span><span class="rule-to"></span><button class="ptile rule-slot" data-w="free"></button></div>
-      </div>
+      <div class="rule-rows">${rows.map(w => `<div class="rule-row${w === 'free' ? ' else' : ''}" data-w="${w}"><span class="rule-if">${ifIcon(w)}</span><span class="rule-to"></span><button class="ptile rule-slot" data-w="${w}"></button></div>`).join('')}</div>
       <span class="rule-until">${swirlSvg()}${opIcon('chest')}</span>
       <div class="chooser" hidden></div>
     </div>${controlsHtml({ undo: false })}</div></div>`;
@@ -350,6 +381,7 @@ function mountRegel(root, t, api) {
   const ruleEl = root.querySelector('.rule');
   const chooser = ruleEl.querySelector('.chooser');
   const sailBtn = root.querySelector('.sail');
+  const complete = () => rows.every(w => rule[w]);
   let fails = 0, busy = false;
 
   function render() {
@@ -358,7 +390,7 @@ function mountRegel(root, t, api) {
       s.className = `ptile rule-slot ${op ? 'op-' + op : 'empty'}${fixed(s.dataset.w) ? ' fixed' : ''}`;
       s.innerHTML = op ? opIcon(op) : '';
     });
-    sailBtn.classList.toggle('ready', !!(rule.blocked && rule.free));
+    sailBtn.classList.toggle('ready', complete());
   }
   render();
   if (t.demo) sailBtn.classList.add('ready');
@@ -381,15 +413,17 @@ function mountRegel(root, t, api) {
     chooser.dataset.w = slot.dataset.w;
     chooser.innerHTML = REL.map(op => `<button class="ptile op-${op}" data-c="${op}">${opIcon(op)}</button>`).join('');
     chooser.hidden = false;
-    chooser.style.top = (slot.offsetTop + slot.offsetHeight + 6) + 'px';
-    chooser.style.left = Math.max(0, slot.offsetLeft - 60) + 'px';
+    // Die Auswahl öffnet sich über dem Feld, damit Koko sie nicht verdeckt.
+    const row = slot.closest('.rule-row');
+    chooser.style.bottom = (ruleEl.offsetHeight - row.offsetTop + 6) + 'px';
+    chooser.style.left = Math.max(0, row.offsetLeft + slot.offsetLeft - 60) + 'px';
   });
 
   sailBtn.addEventListener('click', () => sail());
 
   async function sail(solution = false) {
     if (busy || !api.alive()) return;
-    if (!rule.blocked || !rule.free) {
+    if (!complete()) {
       const empty = ruleEl.querySelector('.rule-slot.empty');
       shake(empty);
       api.koko.say(P('prog_leer'));
@@ -407,7 +441,7 @@ function mountRegel(root, t, api) {
       await boards[i].play(r.steps, {
         alive: api.alive,
         speed: 0.6,
-        onStep: s => ruleEl.querySelectorAll('.rule-row').forEach(row => row.classList.toggle('run', row.querySelector('.rule-slot').dataset.w === s.path[0])),
+        onStep: s => ruleEl.querySelectorAll('.rule-row').forEach(row => row.classList.toggle('run', row.dataset.w === s.path[0])),
       });
       if (!api.alive()) return;
       ruleEl.querySelectorAll('.rule-row.run').forEach(n => n.classList.remove('run'));
@@ -429,7 +463,7 @@ function mountRegel(root, t, api) {
         sailBtn.disabled = false;
         await api.koko.say(r.result === 'loop' ? P('prog_kreis') : P('prog_ausguck_karte'));
         if (fails >= 2 && api.alive()) {
-          ['blocked', 'free'].forEach(w => { if (rule[w] !== t.solution[w]) ruleEl.querySelector(`.rule-slot[data-w="${w}"]`).classList.add('hint'); });
+          t.types.forEach(w => { if (rule[w] !== t.solution[w]) ruleEl.querySelector(`.rule-slot[data-w="${w}"]`).classList.add('hint'); });
           api.koko.say(P('prog_hilfe_regel'));
         }
         return;
