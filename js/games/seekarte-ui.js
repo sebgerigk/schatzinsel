@@ -194,7 +194,7 @@ export function createPalette(host, names, onPick) {
  * Die Plan-Leiste. slots: wie viele Plätze. choices: was im Auswahlfenster zum Austauschen angeboten wird.
  * editable: false für Kokos fertige Pläne (zum Lesen).
  */
-export function createPlan(host, { slots = 10, choices = [], editable = true, onChange = () => {}, onCount = () => {} } = {}) {
+export function createPlan(host, { slots = 10, choices = [], editable = true, onChange = () => {}, onCount = () => {}, allow = () => true, onDenied = () => {} } = {}) {
   let prog = [];
   let locked = !editable;
   host.classList.add('plan');
@@ -226,24 +226,38 @@ export function createPlan(host, { slots = 10, choices = [], editable = true, on
 
   function changed() { closeChooser(); render(); onChange(prog); }
 
-  function add(name) {
-    const node = nodeFor(name);
-    const open = lastOpenLoop();
-    if (open && node.op !== 'loop') { open.body.push(node); changed(); return true; }
-    if (open && node.op === 'loop') return false;     // Strudel im Strudel gibt es nicht
-    if (prog.length >= slots) return false;
-    prog.push(node);
+  /**
+   * Eine Änderung nur übernehmen, wenn allow() sie erlaubt (z. B. bei „Fehler finden": nicht den ganzen Plan neu legen).
+   * Liefert true, false (geht nicht, z. B. voll) oder null (nicht erlaubt).
+   */
+  function attempt(change) {
+    const before = JSON.stringify(prog);
+    if (change() === false) return false;
+    if (!allow(prog)) { prog = JSON.parse(before); closeChooser(); render(); onDenied(); return null; }
     changed();
     return true;
   }
 
+  function add(name) {
+    const node = nodeFor(name);
+    return attempt(() => {
+      const open = lastOpenLoop();
+      if (open && node.op !== 'loop') { open.body.push(node); return true; }
+      if (open && node.op === 'loop') return false;     // Strudel im Strudel gibt es nicht
+      if (prog.length >= slots) return false;
+      prog.push(node);
+      return true;
+    });
+  }
+
   function undo() {
-    const last = prog[prog.length - 1];
-    if (!last) return false;
-    if (last.op === 'loop' && last.body.length) last.body.pop();
-    else prog.pop();
-    changed();
-    return true;
+    return attempt(() => {
+      const last = prog[prog.length - 1];
+      if (!last) return false;
+      if (last.op === 'loop' && last.body.length) last.body.pop();
+      else prog.pop();
+      return true;
+    });
   }
 
   function elFor(path) {
@@ -271,20 +285,21 @@ export function createPlan(host, { slots = 10, choices = [], editable = true, on
     const choice = e.target.closest('.chooser [data-c]');
     if (choice) {
       const path = chooser.dataset.p.split('.').map(Number);
-      sfx('pop');
-      if (choice.dataset.c === 'trash') prog.splice(path[0], 1);
-      else if (path.length === 2) prog[path[0]].body[path[1]] = nodeFor(choice.dataset.c);
-      else prog[path[0]] = nodeFor(choice.dataset.c);
-      changed();
+      const ok = attempt(() => {
+        if (choice.dataset.c === 'trash') prog.splice(path[0], 1);
+        else if (path.length === 2) prog[path[0]].body[path[1]] = nodeFor(choice.dataset.c);
+        else prog[path[0]] = nodeFor(choice.dataset.c);
+      });
+      if (ok) sfx('pop');
       return;
     }
     const badge = e.target.closest('.loop-badge');
     if (badge) {
       const i = Number(badge.closest('.ploop').dataset.p);
-      prog[i].n = prog[i].n >= 4 ? 2 : prog[i].n + 1;
-      sfx('swirl');
-      onCount(NUMWORDS[prog[i].n]);
-      changed();
+      if (attempt(() => { prog[i].n = prog[i].n >= 4 ? 2 : prog[i].n + 1; })) {
+        sfx('swirl');
+        onCount(NUMWORDS[prog[i].n]);
+      }
       return;
     }
     const t = e.target.closest('.ptile[data-p], .ploop[data-p]');

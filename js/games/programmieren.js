@@ -217,6 +217,19 @@ function mountProbe(root, t, api) {
 
 /* ---------- Planen und Fehler finden ---------- */
 
+/** Wie viele Plättchen muss man ändern, einfügen oder wegnehmen, um von Plan a zu Plan b zu kommen? */
+function edits(a, b) {
+  const x = flatten(a).map(n => n.op), y = flatten(b).map(n => n.op);
+  let row = y.map((_, j) => j + 1);
+  row.unshift(0);
+  for (let i = 1; i <= x.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= y.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[y.length];
+}
+
 function mountPlan(root, t, api) {
   root.innerHTML = `<div class="prog ${t.mode}"><div class="prog-main">
       <div class="board-box"></div><div class="palette ${t.mode === 'rel' ? 'wheel' : 'dpad'}"></div></div>
@@ -224,6 +237,9 @@ function mountPlan(root, t, api) {
   const board = createBoard(root.querySelector('.board-box'), t.lv, { mode: t.mode, ship: getState().ship });
   const sailBtn = root.querySelector('.sail');
   let fails = 0, busy = false, edited = t.type !== 'fehler';
+  // „Fehler finden": Kokos Plan darf nur repariert, nicht neu gelegt werden. Erlaubt sind so viele
+  // Änderungen, wie die Reparatur braucht, und eine mehr zum Ausprobieren.
+  const budget = t.type === 'fehler' ? Math.min(...t.an.solutions.map(sol => edits(t.broken, sol))) + 1 : Infinity;
 
   const plan = createPlan(root.querySelector('.plan-host'), {
     slots: t.type === 'fehler' ? Math.max(t.slots, t.broken.length + 2) : t.slots,
@@ -237,10 +253,14 @@ function mountPlan(root, t, api) {
       sailBtn.classList.toggle('ready', flatten(plan.program).length > 0);
     },
     onCount: word => api.koko.talk(word),
+    allow: t.type === 'fehler' ? p => edits(p, t.broken) <= budget : undefined,
+    onDenied: () => { sfx('wrong'); shake(root.querySelector('.plan-slots')); api.koko.say(P('prog_fehler_nur')); },
   });
   const pal = createPalette(root.querySelector('.palette'), t.palette, (name, btn) => {
     if (busy) return;
-    if (!plan.add(name)) {
+    const added = plan.add(name);
+    if (added === null) return;   // „Fehler finden": nicht erlaubt, Koko erklärt es schon
+    if (!added) {
       sfx('wrong');
       shake(btn);
       if (plan.full()) api.koko.say(P(t.sizes.length ? 'prog_strudel_platz' : 'prog_voll'));
@@ -296,6 +316,14 @@ function mountPlan(root, t, api) {
   }
 
   function hint() {
+    if (t.type === 'fehler') {
+      // Auf das Plättchen zeigen, an dem Kokos Plan von der nächstgelegenen Lösung abweicht.
+      const cur = plan.program;
+      const sol = t.an.solutions.reduce((best, s) => (edits(cur, s) < edits(cur, best) ? s : best));
+      let at = 0;
+      while (at < cur.length && at < sol.length && cur[at].op === sol[at].op) at++;
+      if (at < cur.length) { plan.mark([at], 'hint'); api.koko.say(P('prog_fehler_tap')); return; }
+    }
     const h = nextHint(plan.program, t.an.solutions);
     if (!h) return;
     const want = h.solution[h.at];
