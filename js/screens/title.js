@@ -1,4 +1,4 @@
-// Startbildschirm. Der große Knopf schaltet auf iOS zugleich den Ton frei.
+// Startbildschirm. Der grosse Knopf schaltet auf iOS zugleich den Ton frei.
 import { register, go } from '../engine/router.js';
 import { unlockAudio, sfx } from '../engine/audio.js';
 import { shipSvg, skySvg, palm } from '../art/world.js';

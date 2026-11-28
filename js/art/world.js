@@ -60,7 +60,7 @@ const SHIP_EXTRAS = {
     <path d="M214 160 V187 M206 169 H222 M203 180 Q205 191 214 191 Q223 191 225 180" fill="none" stroke="#c5ccd6" stroke-width="3"/>`,
   schatz: () => `<path d="M188 138 Q188 124 201 124 Q214 124 214 138Z" fill="#b97a45" stroke-width="3"/>
     <rect x="188" y="136" width="26" height="14" rx="2" fill="#a3642f" stroke-width="3"/><rect x="197.5" y="132" width="7" height="8" rx="1.5" fill="${GOLD}" stroke-width="2"/>`,
-  // Ehren-Schatz der Programmierinsel: großes Steuerrad auf einem Pfosten
+  // Ehren-Schatz der Programmierinsel: grosses Steuerrad auf einem Pfosten
   steuerrad: () => `<rect x="103" y="124" width="10" height="27" rx="2" fill="${WOOD2}" stroke-width="3"/>
     <g transform="translate(108 122)">
     ${[0, 45, 90, 135].map(a => `<g transform="rotate(${a})"><path d="M0 -22 V22" stroke-width="7"/><path d="M0 -22 V22" stroke="${WOOD}" stroke-width="3"/>

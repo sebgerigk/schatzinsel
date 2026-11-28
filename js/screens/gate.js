@@ -7,7 +7,7 @@ export function openGate(onPass) {
   let a, b, entry = '';
   const el = h(`<div class="gate">
     <div class="gate-card panel">
-      <button class="gate-close" aria-label="Schließen">${ICON.cross}</button>
+      <button class="gate-close" aria-label="Schliessen">${ICON.cross}</button>
       <p class="gate-title">Nur für Eltern</p>
       <p class="gate-q"></p>
       <div class="gate-entry"></div>

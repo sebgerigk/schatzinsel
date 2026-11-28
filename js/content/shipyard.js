@@ -13,8 +13,8 @@ export const SHIPYARD = [
   {
     cat: 'segel', title: 'Segel',
     items: [
-      { id: 'rot', name: 'Rot-weiß', price: 0 },
-      { id: 'blau', name: 'Blau-weiß', price: 5 },
+      { id: 'rot', name: 'Rot-weiss', price: 0 },
+      { id: 'blau', name: 'Blau-weiss', price: 5 },
       { id: 'sonne', name: 'Sonnensegel', price: 8 },
       { id: 'regenbogen', name: 'Regenbogen', price: 15 },
       { id: 'pirat', name: 'Piratensegel', price: 20 },

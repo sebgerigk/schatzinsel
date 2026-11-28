@@ -1,4 +1,4 @@
-// Schreibinsel: Wörter bauen, fehlende Laute finden, Groß-/Kleinschreibung, Diktat mit Plättchen und Tastatur.
+// Schreibinsel: Wörter bauen, fehlende Laute finden, Gross-/Kleinschreibung, Diktat mit Plättchen und Tastatur.
 // (Das Nachspuren einzelner Buchstaben gibt es weiterhin als Aufgabenart 'trace', es liegt aber nicht mehr auf dem Weg.)
 import { shuffle, pick, shake } from '../engine/util.js';
 import { content, P, NUMWORDS } from '../engine/content.js';
@@ -25,7 +25,7 @@ function lautGap(word) {
   for (const [re, options] of LAUTE) {
     const m = re.exec(word);
     if (!m) continue;
-    const fix = o => (m.index === 0 ? o[0].toUpperCase() + o.slice(1) : o);   // am Wortanfang groß
+    const fix = o => (m.index === 0 ? o[0].toUpperCase() + o.slice(1) : o);   // am Wortanfang gross
     found.push({ start: m.index, len: m[0].length, answer: m[0], options: options.map(fix) });
   }
   return found.length ? pick(found) : null;
@@ -201,7 +201,7 @@ function mountTrace(root, t, api) {
     finished = true;
     svg.classList.add('complete');
     const clean = moveCount === 0 || offCount / moveCount < 0.3;
-    const spoken = /\d/.test(t.ch) ? NUMWORDS[Number(t.ch)] : t.ch === 'ß' ? 'Eszett' : t.ch.toUpperCase();
+    const spoken = /\d/.test(t.ch) ? NUMWORDS[Number(t.ch)] : t.ch.toUpperCase();
     markSeen('z:' + t.ch);
     await api.correct({ target: svg, say: spoken });
     api.done(clean);
@@ -279,7 +279,7 @@ function mountGap(root, t, api) {
   });
 }
 
-/* ---------- Groß oder klein? ---------- */
+/* ---------- Gross oder klein? ---------- */
 
 function mountGross(root, t, api) {
   const upper = t.text[0].toUpperCase() + t.text.slice(1);
@@ -312,7 +312,7 @@ function mountGross(root, t, api) {
 
 /* ---------- Wort mit der Buchstaben-Tastatur schreiben ---------- */
 
-const TASTEN = [...'abcdefghijklmnopqrstuvwxyzäöüß'];
+const TASTEN = [...'abcdefghijklmnopqrstuvwxyzäöü'];   // Schweizer Schreibweise: ohne Eszett-Taste
 
 function mountType(root, t, api, withPicture) {
   const word = t.w.w;
@@ -337,7 +337,7 @@ function mountType(root, t, api, withPicture) {
     if (key.dataset.c === letters[pos].toLowerCase()) {
       sfx('pop');
       keys.forEach(k => k.classList.remove('hint'));
-      slots[pos].textContent = letters[pos];   // Großbuchstabe am Wortanfang kommt von selbst
+      slots[pos].textContent = letters[pos];   // Grossbuchstabe am Wortanfang kommt von selbst
       slots[pos].classList.remove('next');
       slots[pos].classList.add('set');
       pos++;

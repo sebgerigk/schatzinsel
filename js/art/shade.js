@@ -2,7 +2,7 @@
 // Jede gefüllte Form (Pfad, Rechteck, Kreis, Ellipse) bekommt statt der flachen Farbe einen sanften
 // Verlauf (oben links heller, unten dunkler) und einen Umriss im dunkleren Ton der eigenen Farbe
 // statt überall derselben dunklen Linie. So wirken die Bilder plastischer, ohne dass jede Zeichnung
-// einzeln angepasst werden muss. Ausgenommen: Weiß, die Umrissfarbe selbst, Glanzlichter und
+// einzeln angepasst werden muss. Ausgenommen: Weiss, die Umrissfarbe selbst, Glanzlichter und
 // Schattierungen (stroke="none") sowie halbdurchsichtige Formen (Schatten).
 const NS = 'http://www.w3.org/2000/svg';
 const INK = '#3b2a20';
@@ -14,7 +14,7 @@ let defs = null;
 const hex = h => (h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h).toLowerCase();
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const toHex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
-/** t > 0: Richtung Weiß, t < 0: Richtung Ink (nicht Schwarz – das wirkt weicher). */
+/** t > 0: Richtung Weiss, t < 0: Richtung Ink (nicht Schwarz – das wirkt weicher). */
 function mix(h, t) {
   const c = rgb(h);
   const to = t > 0 ? [255, 255, 255] : rgb(INK);

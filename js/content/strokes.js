@@ -47,7 +47,7 @@ export const STROKES = {
   8: ['M50 20 Q26 20 26 43 Q26 60 50 68 Q78 78 78 98 Q78 120 50 120 Q22 120 22 98 Q22 78 50 68 Q74 60 74 43 Q74 20 50 20'],
   9: ['M76 48 Q76 20 50 20 Q24 20 24 48 Q24 74 50 74 Q76 74 76 48 L76 90 Q74 120 48 120 Q32 120 26 108'],
 
-  // Große Umlaute: etwas niedriger, damit die Punkte Platz haben
+  // Grosse Umlaute: etwas niedriger, damit die Punkte Platz haben
   'Ä': ['M50 36 L20 120', 'M50 36 L80 120', 'M31 90 L69 90', PUNKT(35, 14), PUNKT(65, 14)],
   'Ö': ['M50 36 Q20 36 20 78 Q20 120 50 120 Q80 120 80 78 Q80 36 50 36', PUNKT(37, 14), PUNKT(63, 14)],
   'Ü': ['M24 36 L24 88 Q24 120 50 120 Q76 120 76 88 L76 36', PUNKT(37, 14), PUNKT(63, 14)],
@@ -82,8 +82,7 @@ export const STROKES = {
   'ä': [BAUCH_LINKS, 'M68 70 L68 120', PUNKT(39, 50), PUNKT(59, 50)],
   'ö': [KLEIN_O, PUNKT(40, 50), PUNKT(60, 50)],
   'ü': [...KLEIN_U, PUNKT(40, 50), PUNKT(60, 50)],
-  'ß': ['M34 120 L34 44 Q34 20 51 20 Q66 20 66 38 Q66 54 50 62 Q70 68 70 92 Q70 120 50 120 Q44 120 40 116'],
 };
 
 /** Kleinbuchstaben brauchen das höhere Raster mit Unterlinie. */
-export const isLower = ch => ch === 'ß' || ch !== ch.toUpperCase();
+export const isLower = ch => ch !== ch.toUpperCase();

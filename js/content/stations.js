@@ -31,8 +31,8 @@ export const ISLANDS = {
       { id: 'schreiben-luecke', title: 'Welcher Laut fehlt?', game: 'schreiben', opts: { kind: 'gap' } },
       { id: 'schreiben-doppelt', title: 'Einer oder zwei?', game: 'schreiben', opts: { kind: 'doppel' } },
       { id: 'schreiben-hoeren', title: 'Hören und bauen', game: 'schreiben', opts: { kind: 'hoeren', maxLen: 5 } },
-      // lower: true -> wird ausgeblendet, wenn „nur Großbuchstaben" eingeschaltet ist
-      { id: 'schreiben-grossklein', title: 'Groß oder klein?', lower: true, game: 'schreiben', opts: { kind: 'gross' } },
+      // lower: true -> wird ausgeblendet, wenn „nur Grossbuchstaben" eingeschaltet ist
+      { id: 'schreiben-grossklein', title: 'Gross oder klein?', lower: true, game: 'schreiben', opts: { kind: 'gross' } },
       { id: 'schreiben-tippen', title: 'Wörter schreiben', game: 'schreiben', opts: { kind: 'tippen', maxLen: 5 } },
       { id: 'schreiben-diktat', title: 'Diktat', game: 'schreiben', opts: { kind: 'diktat', maxLen: 7 } },
     ],

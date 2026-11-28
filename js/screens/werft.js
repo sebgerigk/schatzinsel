@@ -1,5 +1,5 @@
 // Die Werft: hier gibt das Kind seine Goldmünzen aus und schmückt sein Schiff.
-// Ablauf: Teil antippen = anprobieren (Vorschau am großen Schiff), dann „Kaufen".
+// Ablauf: Teil antippen = anprobieren (Vorschau am grossen Schiff), dann „Kaufen".
 // Was schon gekauft ist, lässt sich jederzeit kostenlos wechseln.
 import { register, go } from '../engine/router.js';
 import { getState, isOwned, buyPart, equipPart, hasFlag, setFlag } from '../engine/storage.js';
@@ -150,7 +150,7 @@ register('werft', el => {
     koko.say(pick(P('werft_bought')));
   });
 
-  // Das große Schiff antippen: Glocke, Horn oder Lied erklingen, die Tiere an Bord bewegen sich.
+  // Das grosse Schiff antippen: Glocke, Horn oder Lied erklingen, die Tiere an Bord bewegen sich.
   shipBox.addEventListener('click', () => {
     if (trying) return;
     sfx(shipSound(state.ship.extras) || 'sail');

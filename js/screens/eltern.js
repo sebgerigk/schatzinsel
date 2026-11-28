@@ -55,7 +55,7 @@ function progressHtml() {
     <p>Ehren-Schätze in der Werft freigeschaltet: ${honors().filter(h => h.done).length} von ${honors().length}
       (${honors().map(h => `${h.name} ${h.have}/${h.want}`).join(' · ')})</p>
     <p class="hint">Die Kompass-Medaille gibt es auf der Programmierinsel, wenn alle Aufgaben einer Runde mit der kürzesten möglichen Lösung geschafft wurden.</p>
-    <p class="hint">Ein Stern heißt geschafft, drei Sterne heißt: alles beim ersten Versuch richtig.</p>
+    <p class="hint">Ein Stern heisst geschafft, drei Sterne heisst: alles beim ersten Versuch richtig.</p>
     ${tables}`;
 }
 
@@ -87,7 +87,7 @@ function contentHtml() {
     ? 'Erscheint von selbst, sobald Teil 1 geschafft ist. Hier können Sie ihn vorher einschalten oder ganz ausblenden.'
     : 'Von Ihnen ' + (s.progPart2 ? 'eingeschaltet' : 'ausgeblendet') + '. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen – eher ab Ende der ersten Klasse.')}
     <h3>Schwierigkeit</h3>
-    ${toggle('caps', 'Nur Großbuchstaben', s.caps, 'Alle Texte in Großbuchstaben; Aufgaben zur Groß- und Kleinschreibung entfallen.')}
+    ${toggle('caps', 'Nur Grossbuchstaben', s.caps, 'Alle Texte in Grossbuchstaben; Aufgaben zur Gross- und Kleinschreibung entfallen.')}
     ${toggle('unlockAll', 'Alle Stationen freischalten', s.unlockAll, 'Ihr Kind kann jede Station sofort wählen, ohne die davor zu schaffen.')}
     </section></div>`;
 }

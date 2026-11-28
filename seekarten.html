@@ -39,7 +39,7 @@
       if (!lv.start || !lv.goal) errs.push('Start oder Schatz fehlt');
       if (!an) errs.push('nicht lösbar');
       else {
-        if (an.length < cfg.len[0] || an.length > cfg.len[1]) errs.push(`Länge ${an.length} außerhalb ${cfg.len.join('–')}`);
+        if (an.length < cfg.len[0] || an.length > cfg.len[1]) errs.push(`Länge ${an.length} ausserhalb ${cfg.len.join('–')}`);
         const slots = cfg.slots || (cfg.tight ? an.minSlots + 1 : 10);
         if (an.minSlots > slots) errs.push(`braucht ${an.minSlots} Plätze, hat ${slots}`);
         if (cfg.slots && an.length <= cfg.slots) errs.push('geht auch ohne Strudel');

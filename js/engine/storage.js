@@ -1,4 +1,4 @@
-// Spielstand – liegt ausschließlich lokal auf dem Gerät.
+// Spielstand – liegt ausschliesslich lokal auf dem Gerät.
 // Er wird doppelt gesichert: in localStorage und in einer IndexedDB. Beim Start gilt die neuere Fassung.
 // So geht nichts verloren, wenn das Gerät einen der beiden Speicher leert oder nicht rechtzeitig schreibt.
 import { SHIPYARD, MOVED_FROM_SCHAETZE } from '../content/shipyard.js';
@@ -250,7 +250,7 @@ export function buyPart(cat, item, multi) {
   return true;
 }
 
-/** Einstellung ändern, z. B. setSetting('caps', true) für „nur Großbuchstaben". */
+/** Einstellung ändern, z. B. setSetting('caps', true) für „nur Grossbuchstaben". */
 export function setSetting(key, value) {
   state.settings = { ...settings(), [key]: value };
   save();

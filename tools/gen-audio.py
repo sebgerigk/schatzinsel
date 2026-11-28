@@ -30,7 +30,7 @@ BITRATE = 64000
 TAIL_MS = 80          # Stille am Ende: so kurz, dass Koko gleich weitermachen kann
 FADE_MS = 15          # sanftes Ausblenden gegen Knackser
 TARGET_DB = -16.0     # Lautstärke des gesprochenen Teils, damit alle Clips gleich laut wirken
-MAX_BOOST_DB = 4.0    # Zischlaute (Dachchchch) nicht übermäßig anheben
+MAX_BOOST_DB = 4.0    # Zischlaute (Dachchchch) nicht übermässig anheben
 MAX_CUT_DB = 3.0
 PEAK_DB = -1.0        # nie lauter als knapp unter Vollaussteuerung
 
@@ -48,7 +48,7 @@ def load(name):
 # Vertippt sich das Kind, spricht Koko das Wort noch einmal und dehnt dabei
 # den Laut, an dem der Fehler passiert ist: Schnecke -> „Schneeeeeeeecke".
 # Die Stimme dehnt nur, was ausgeschrieben dasteht. Das klappt gut bei
-# Selbstlauten, mäßig bei m, n, l, f, sch und ch – Laute wie k, t, p oder s
+# Selbstlauten, mässig bei m, n, l, f, sch und ch – Laute wie k, t, p oder s
 # lassen sich gar nicht halten. Dort macht Koko stattdessen eine kleine Pause
 # vor dem Laut (Ra-kete), bei doppelten Mitlauten an der Silbengrenze (Son-ne).
 
@@ -149,7 +149,6 @@ def collect():
         texts.append(story["q"])
     texts.extend(load("extras.json")["nichtNomen"])
     texts.extend("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ")
-    texts.append("Eszett")
     texts.extend(NUMBERS)
     for per_letter in emphasis_table().values():
         texts.extend(per_letter)

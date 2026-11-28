@@ -16,7 +16,7 @@ import { ICON, coinSvg, starSvg } from '../art/icons.js';
 
 let greeted = false;
 
-/** Gepunktete Wege vom Schiff zu jeder Insel (Inseln stehen gleichmäßig verteilt, jede zweite etwas tiefer). */
+/** Gepunktete Wege vom Schiff zu jeder Insel (Inseln stehen gleichmässig verteilt, jede zweite etwas tiefer). */
 function route(n) {
   return Array.from({ length: n }, (_, i) => {
     const x = 2 + 96 * (i + 0.5) / n;
@@ -60,7 +60,7 @@ register('map', el => {
     <header class="hud">
       <div class="plank">Schatzkarte</div>
       <div class="hud-right">
-        <button class="caps-toggle" role="switch" aria-checked="${caps}" aria-label="Nur Großbuchstaben">
+        <button class="caps-toggle" role="switch" aria-checked="${caps}" aria-label="Nur Grossbuchstaben">
           <span class="opt opt-mixed">Abc</span><span class="opt opt-caps">ABC</span>
         </button>
         <div class="coins">${coinSvg()}<b>${state.coins}</b></div>
@@ -82,7 +82,7 @@ register('map', el => {
     koko.say(P('schatz_neu'));
   } else if (!greeted) { greeted = true; koko.say(P('map')); } else koko.show(P('map_again'));
 
-  // Konfettikanone: nach einer Runde mit Münzen schießt das Schiff Konfetti.
+  // Konfettikanone: nach einer Runde mit Münzen schiesst das Schiff Konfetti.
   if (takeCelebration() && on('konfetti')) {
     setTimeout(() => {
       const ship = el.querySelector('.map-ship');
@@ -94,7 +94,7 @@ register('map', el => {
   preload(shown.map(id => P(ISLANDS[id].welcome)));
   el.querySelector('.parents').addEventListener('click', () => openGate(() => go('eltern')));
 
-  // Schalter „nur Großbuchstaben": gilt sofort für alle Wörter, Sätze und Texte.
+  // Schalter „nur Grossbuchstaben": gilt sofort für alle Wörter, Sätze und Texte.
   const toggle = el.querySelector('.caps-toggle');
   toggle.addEventListener('click', () => {
     const on = toggle.getAttribute('aria-checked') !== 'true';
@@ -102,7 +102,7 @@ register('map', el => {
     setSetting('caps', on);
     applySettings();
     sfx('pop');
-    // Sternezahl anpassen: mit Großbuchstaben entfallen die Stationen für kleine Buchstaben.
+    // Sternezahl anpassen: mit Grossbuchstaben entfallen die Stationen für kleine Buchstaben.
     shown.forEach(id => {
       const vis = visibleStations(ISLANDS[id], getState());
       const box = el.querySelector(`.island-${id} .isl-stars`);

@@ -178,7 +178,7 @@ const ANGELN = [
     + sunAt(100, 18, 9),
 ];
 
-/* ---------- 11. Eine Blume gießen ---------- */
+/* ---------- 11. Eine Blume giessen ---------- */
 const flower = c => `${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 7).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 7).toFixed(1)}" r="6" fill="${c}"/>`).join('')}<circle r="5" fill="${GOLD}"/>`;
 const pot = wet => `<path d="M46 70 H74 L70 92 H50Z" fill="#d9764a"/><path d="M44 65 H76 V71 H44Z" fill="#c4643c"/><ellipse cx="60" cy="66" rx="13" ry="2.4" fill="${wet ? '#5a3b22' : '#b88a5c'}" stroke="none"/>`;
 const wilted = `<path d="M60 66 Q61 44 76 44 Q84 46 84 54" fill="none" stroke="#9aa86a" stroke-width="3.5"/>

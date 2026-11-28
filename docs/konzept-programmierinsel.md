@@ -33,7 +33,7 @@ Die erste Fassung war vom Schwierigkeitsgrad her passend, aber zu **eng**: ein e
 | Problem der 1. Fassung | Änderung |
 |---|---|
 | Nur fertige Rätsel lösen, nichts selbst gestalten | **Kartentisch** mit „Malen mit dem Schiff" und „Rätsel bauen" (Abschnitt 5) |
-| Schleifen mit Bildschirm-Pfeilen sind bloß Abkürzungen fürs Zählen („→ ×3") | Schleifen bleiben in Teil 1 als Einstieg, ihr eigentlicher Sinn kommt im **Steuerrad-Teil**: (vorwärts, drehen) × 4 fährt eine Runde um eine Insel |
+| Schleifen mit Bildschirm-Pfeilen sind bloss Abkürzungen fürs Zählen („→ ×3") | Schleifen bleiben in Teil 1 als Einstieg, ihr eigentlicher Sinn kommt im **Steuerrad-Teil**: (vorwärts, drehen) × 4 fährt eine Runde um eine Insel |
 | Drehen links/rechts vorschnell ausgeschlossen | Gibt es jetzt, aber erst in Teil 2 und mit Hilfen (Abschnitt 3.4). Bodenroboter wie Bee-Bot arbeiten schon im Kindergarten so |
 | „Wenn … dann" mit Bojen war nur eine Zuordnung Farbe → Richtung, keine echte Bedingung | Ersetzt durch den **Ausguck**: „Wenn vorne ein Felsen ist, drehe dich" – das Schiff prüft selbst. Und: **ein Plan, drei Karten** zeigt, dass eine Regel viele Fälle löst |
 | „Kokos Spruch" (Funktionen): zweite Plan-Leiste, zu voller Bildschirm, wenig Gewinn mit sechs | Gestrichen; später möglich (Abschnitt 10) |
@@ -129,7 +129,7 @@ Neues Plättchen: der **Strudel** – eine Seilschlaufe mit einem Platz für ein
 Der Strudel fasst jetzt **zwei Plättchen**: (→ ↑) × 3 ergibt eine Treppe zwischen Felsen. Die Verbindung zu Station 6 ist gewollt: erst das Muster sehen, dann es wiederholen lassen.
 
 **9 · Schätze sortieren** (`prog-waage`) – *Vergleichen und Sortieren, ohne Schiff*
-Drei, später vier Schatzsäcke sollen vom leichtesten zum schwersten aufs Regal. Man sieht nicht, wie schwer sie sind, sondern kann immer **zwei** auf die Waage legen (antippen); die Waage neigt sich. Dann zieht oder tippt das Kind die Säcke in die Reihenfolge. Geprüft wird nur das Ergebnis; die Kompass-Medaille gibt es, wenn das Kind mit wenigen Wiegevorgängen auskommt. Bei den ersten Aufgaben sind die Säcke noch verschieden groß (man kann es sehen), später gleich groß.
+Drei, später vier Schatzsäcke sollen vom leichtesten zum schwersten aufs Regal. Man sieht nicht, wie schwer sie sind, sondern kann immer **zwei** auf die Waage legen (antippen); die Waage neigt sich. Dann zieht oder tippt das Kind die Säcke in die Reihenfolge. Geprüft wird nur das Ergebnis; die Kompass-Medaille gibt es, wenn das Kind mit wenigen Wiegevorgängen auskommt. Bei den ersten Aufgaben sind die Säcke noch verschieden gross (man kann es sehen), später gleich gross.
 
 **10 · Steuerrad** (`prog-steuerrad`) – *Drehen aus Sicht des Schiffs*
 Neue Plättchen: **vorwärts** (Pfeil in Fahrtrichtung, am Schiffsbug), **links drehen** und **rechts drehen** (gebogene Pfeile). Das Schiff wird dafür von oben gezeigt, mit gut sichtbarem Bug (Abschnitt 6). Erste Aufgaben: Der Schatz liegt geradeaus, links oder rechts neben dem Schiff – erst drehen, dann vorwärts. Hilfen in Abschnitt 3.4.
@@ -138,7 +138,7 @@ Neue Plättchen: **vorwärts** (Pfeil in Fahrtrichtung, am Schiffsbug), **links 
 Wege mit zwei bis drei Kurven, eine Münze. Hier zeigt sich, ob das Kind den Blickwinkel wechseln kann; deshalb zwei Stationen dafür.
 
 **12 · Rund um die Insel** (`prog-rundfahrt`) – *Schleife mit Sinn*
-In der Mitte der Karte liegt eine kleine Insel, Münzen an allen vier Ecken. (vorwärts, vorwärts, rechts drehen) × 4 umrundet sie. Mit Bildschirm-Pfeilen geht das nicht als Wiederholung – erst mit dem Steuerrad wird klar, warum Schleifen mächtig sind. Spätere Aufgaben: größere Inseln, Rechtecke, eine halbe Runde.
+In der Mitte der Karte liegt eine kleine Insel, Münzen an allen vier Ecken. (vorwärts, vorwärts, rechts drehen) × 4 umrundet sie. Mit Bildschirm-Pfeilen geht das nicht als Wiederholung – erst mit dem Steuerrad wird klar, warum Schleifen mächtig sind. Spätere Aufgaben: grössere Inseln, Rechtecke, eine halbe Runde.
 
 **13 · Der Ausguck** (`prog-ausguck`) – *echte Bedingung und Verallgemeinerung*
 Neues Plättchen: der **Ausguck** – ein Fernrohr, das schaut, was vor dem Schiff liegt. Für jedes Hindernis gibt es eine eigene Zeile: „Felsen vorne → …", „Insel vorne → …", später „Eisberg vorne → …"; dazu fest „Wasser → vorwärts". Er steckt fest in einem Strudel „bis zum Schatz". Das Kind wählt, wie das Schiff jedem Hindernis ausweicht – und das wechselt von Aufgabe zu Aufgabe (z. B. Felsen → links, Insel → rechts; in der nächsten Aufgabe andersherum). Welche Kombination stimmt, verraten die Karten. Der Clou: **Derselbe Plan wird nacheinander auf drei verschiedenen Karten** getestet. Ein einziger Plan, der alle drei schafft – das ist die wichtigste Idee hinter Bedingungen. Die erste Aufgabe zeigt es vor: Koko hat den Plan schon gelegt, das Kind sieht ihn auf drei Karten funktionieren.
@@ -187,7 +187,7 @@ Feste Regel gegen Überladung: **eine** Plan-Leiste, **höchstens fünf** Plätt
 2. Das Schiff fährt Feld für Feld (ca. 450 ms, Ton `step`); das gerade ausgeführte Plättchen leuchtet, im Strudel leuchten die Zähl-Punkte nacheinander. Eine gepunktete Spur bleibt zurück.
 3. Ergebnis:
    - **Schatz erreicht** (mit allen Münzen): Truhe öffnet sich, `api.correct()`. Übrige Plättchen werden grau, das zählt nicht als Fehler.
-   - **Felsen / Kartenrand:** Schiff stößt an und wackelt (`bump`), das schuldige Plättchen wird rot.
+   - **Felsen / Kartenrand:** Schiff stösst an und wackelt (`bump`), das schuldige Plättchen wird rot.
    - **Plan zu Ende:** eine leere Planke blinkt. **Münze vergessen:** die Münze glitzert.
    - **Im Kreis gefahren** (nur Ausguck): Abbruch nach 40 Schritten.
 
@@ -250,10 +250,10 @@ Für „Fehler finden" und „Wo landet es?" wird aus der Lösung einer Karte au
 Ein eigener Bildschirm (`js/screens/kartentisch.js`), erreichbar über einen Tisch-Knopf am Inselweg. Keine Sterne, keine Fehler, kein Zeitdruck. Zwei Bereiche:
 
 **Malen mit dem Schiff** (ab Station 3)
-Große Karte (10 × 7) ohne Felsen. Das Schiff zieht eine **Farbspur**; der Vorrat hat die Pfeile, den Strudel und drei Farbtöpfe (Farbe wechseln) plus „Spur aus" (springen ohne Malen). Das Kind legt einen Plan und sieht, welches Bild entsteht. Wer möchte, tippt auf eine Vorlage (ein blasses Viereck, ein L, eine Treppe, ein Herz aus Kästchen) und versucht, sie nachzufahren – Koko freut sich, wenn es passt, aber nichts ist Pflicht. Ab Station 11 gibt es das Steuerrad auch hier. Bilder werden als Plan gespeichert (klein) und lassen sich in einer Bildergalerie wieder abspielen; höchstens 12, das älteste fällt heraus.
+Grosse Karte (10 × 7) ohne Felsen. Das Schiff zieht eine **Farbspur**; der Vorrat hat die Pfeile, den Strudel und drei Farbtöpfe (Farbe wechseln) plus „Spur aus" (springen ohne Malen). Das Kind legt einen Plan und sieht, welches Bild entsteht. Wer möchte, tippt auf eine Vorlage (ein blasses Viereck, ein L, eine Treppe, ein Herz aus Kästchen) und versucht, sie nachzufahren – Koko freut sich, wenn es passt, aber nichts ist Pflicht. Ab Station 11 gibt es das Steuerrad auch hier. Bilder werden als Plan gespeichert (klein) und lassen sich in einer Bildergalerie wieder abspielen; höchstens 12, das älteste fällt heraus.
 
 **Rätsel bauen** (ab Station 3)
-Das Kind setzt auf eine leere 6 × 5-Karte Start, Schatz, Felsen und Münzen (antippen = setzen / entfernen). Der Knopf „Geht das?" lässt das Spiel prüfen, ob das Rätsel lösbar ist: Wenn ja, wackelt die Truhe fröhlich; wenn nein, sagt Koko „Da kommt kein Schiff durch!". Gespeicherte Rätsel stehen in einer Truhe „Meine Rätsel" (bis zu 12). Jemand anderes – Mama, Papa, ein Geschwister – löst es dann mit dem normalen Planungs-Bildschirm, und Ihr Kind schaut zu. Gerade das Zuschauen, wie jemand anders an *seinem* Rätsel knobelt, ist für viele Kinder die größte Freude.
+Das Kind setzt auf eine leere 6 × 5-Karte Start, Schatz, Felsen und Münzen (antippen = setzen / entfernen). Der Knopf „Geht das?" lässt das Spiel prüfen, ob das Rätsel lösbar ist: Wenn ja, wackelt die Truhe fröhlich; wenn nein, sagt Koko „Da kommt kein Schiff durch!". Gespeicherte Rätsel stehen in einer Truhe „Meine Rätsel" (bis zu 12). Jemand anderes – Mama, Papa, ein Geschwister – löst es dann mit dem normalen Planungs-Bildschirm, und Ihr Kind schaut zu. Gerade das Zuschauen, wie jemand anders an *seinem* Rätsel knobelt, ist für viele Kinder die grösste Freude.
 
 **Münzen:** Damit der Kartentisch nicht zum Münzen-Sammeln missbraucht wird, gibt es dort keine; oder höchstens eine pro Tag fürs erste gespeicherte Bild (Frage an Sie, Abschnitt 11).
 
@@ -263,7 +263,7 @@ Das Kind setzt auf eine leere 6 × 5-Karte Start, Schatz, Felsen und Münzen (an
 
 Alles wie in `js/art/world.js`: dicke Kontur (`INK`, 4 px, runde Ecken), flache Farben aus der vorhandenen Palette, keine Emoji.
 
-**Die Insel auf der Karte** (`ISLAND_ART.programmieren`): ein großes hölzernes **Steuerrad** halb im Sand, ein **Wegweiser** mit drei Pfeil-Brettern, eine aufgerollte **Schatzkarte** mit gepunkteter Linie und rotem Kreuz, eine Palme. Band-Farbe Türkis.
+**Die Insel auf der Karte** (`ISLAND_ART.programmieren`): ein grosses hölzernes **Steuerrad** halb im Sand, ein **Wegweiser** mit drei Pfeil-Brettern, eine aufgerollte **Schatzkarte** mit gepunkteter Linie und rotem Kreuz, eine Palme. Band-Farbe Türkis.
 
 **Seekarte:** abgerundete Wasserkacheln in zwei Blautönen, kurze Wellenlinien, Holzrahmen mit Nieten. Felsen als graubraune Brocken mit Gischt, Riffe als flache Korallen, kleine Inseln als Sandhügel mit Mini-Palme (`palm()` verkleinert). Truhe (`chestParts()`), Münzen (`coin()`) gibt es schon.
 
@@ -305,7 +305,7 @@ Alles wie in `js/art/world.js`: dicke Kontur (`INK`, 4 px, runde Ecken), flache 
 - **Neu: „Programmierinsel Teil 2 (Steuerrad)"** ein/aus, Standard: aus, bis Teil 1 geschafft ist; dann schaltet es sich ein, sofern Sie es nicht ausdrücklich ausgeschaltet haben.
 - **Fortschritt:** Tabelle automatisch; zusätzlich Spalte „Medaille" und unter „Geübt": Rätsel gelöst, Bilder gemalt, eigene Rätsel gebaut.
 - **Optional:** Fahrtempo langsam / normal.
-- **„Nur Großbuchstaben":** hier ohne Bedeutung, im Spiel steht kein Text. Keine Station braucht `lower: true`.
+- **„Nur Grossbuchstaben":** hier ohne Bedeutung, im Spiel steht kein Text. Keine Station braucht `lower: true`.
 
 ### Neue Sätze für Koko
 
@@ -364,14 +364,14 @@ Dazu einzelne Wörter: „hoch", „runter", „links", „rechts", „rot", „
 
 ## 8. Risiken
 
-- **Aufwand.** Drei neue Spielmodule, ein neuer Bildschirm, neue Grafik (Schiff von oben, Waage, Ablauf-Bilder), 120–180 handgebaute Karten. Das ist mit Abstand das größte Stück der App. Deshalb Etappen (Abschnitt 9), nach denen jeweils Schluss sein kann.
+- **Aufwand.** Drei neue Spielmodule, ein neuer Bildschirm, neue Grafik (Schiff von oben, Waage, Ablauf-Bilder), 120–180 handgebaute Karten. Das ist mit Abstand das grösste Stück der App. Deshalb Etappen (Abschnitt 9), nach denen jeweils Schluss sein kann.
 - **Drehen aus Sicht des Schiffs** kann für ein Kind mit sechs noch zu früh sein. Teil 2 ist deshalb getrennt, ausblendbar und hat eigene Hilfen. Wenn es nicht klappt, bleibt Teil 1 ein vollständiges Angebot.
 - **Der Ausguck** (Station 13) ist anspruchsvoll, auch mit vorgegebenem Gerüst. Gut möglich, dass er erst in der zweiten Klasse passt.
 - **Ablauf-Bilder:** Für Station 1 braucht es 8–10 Bildfolgen à 3–4 Bilder. Wo vorhandene Grafik nicht reicht, ist das spürbare Zeichenarbeit.
 - **Kartentisch ohne Rahmen:** Manche Kinder wissen bei freiem Spiel nicht, was sie tun sollen. Deshalb die Vorlagen und die Rätsel-Truhe.
 - **Links und rechts in Teil 1:** absolute Pfeile mit Farbrand, Probefahrt, Koko sagt die Richtung.
 - **Feste Sprachclips:** Koko kann nicht sagen, *welches* Plättchen falsch ist; das muss die Grafik zeigen.
-- **Bildschirmgröße:** Karte + Vorrat + Leiste auf 1024 × 768 ist eng; Plättchen nicht unter ca. 64 px. Muss am iPad geprüft werden.
+- **Bildschirmgrösse:** Karte + Vorrat + Leiste auf 1024 × 768 ist eng; Plättchen nicht unter ca. 64 px. Muss am iPad geprüft werden.
 - **Medaille als Druck:** Für ehrgeizige Kinder kann sie frustrieren. Deshalb erst nach drei Sternen erwähnt und ohne Einfluss auf Münzen.
 - **Testen ohne Node:** Logik in `seekarte.js` getrennt halten und über eine Prüfseite im Browser testen (alle Karten lösbar, Lösungslängen plausibel, Generator erzeugt nur lösbare Karten).
 
@@ -428,12 +428,12 @@ Alle 14 Stationen, der Kartentisch, die Kompass-Medaille, die Einstellungen im E
 **Wo die Umsetzung vom Konzept abweicht oder es genauer festlegt:**
 
 - **Vorläufige Antworten auf die offenen Fragen** (alle leicht zu ändern): Die Insel ist sofort sichtbar und lässt sich im Elternbereich ausblenden. Teil 2 erscheint von selbst, sobald „Schätze sortieren" geschafft ist, oder wenn Sie ihn einschalten. Ein Fehllauf pro Rätsel ist frei. Am Kartentisch gibt es keine Münzen. Koko sagt beim Legen keine Richtungswörter.
-- **Strudel mit fester Größe:** Statt einen Strudel „zu schließen", gibt es ihn je Station in fester Größe (ein Platz bei „Wiederholen", zwei bei „Treppen", drei und vier bei „Rund um die Insel"). Die nächsten Plättchen füllen ihn automatisch. Das ist einfacher zu bedienen.
+- **Strudel mit fester Grösse:** Statt einen Strudel „zu schliessen", gibt es ihn je Station in fester Grösse (ein Platz bei „Wiederholen", zwei bei „Treppen", drei und vier bei „Rund um die Insel"). Die nächsten Plättchen füllen ihn automatisch. Das ist einfacher zu bedienen.
 - **Plättchen ändern:** In allen Stationen öffnet ein Tipp auf ein gelegtes Plättchen eine kleine Auswahl zum Austauschen oder Wegwerfen; ⌫ nimmt das letzte weg.
-- **Fehler finden:** Die erste Fahrt mit Kokos kaputtem Plan zählt nicht als Fehlversuch. Rot markiert wird das Plättchen, an dem das Schiff anstößt – nicht unbedingt das, das falsch ist. Den Unterschied herauszufinden, ist Teil der Aufgabe. Kokos Plan lässt sich nur reparieren, nicht neu legen: Erlaubt sind so viele geänderte, eingefügte oder weggenommene Plättchen, wie die Reparatur braucht, und eines mehr zum Ausprobieren. Wer mehr ändern will, hört von Koko: „Kokos Plan ist fast richtig! Ändere nur die Stelle, die falsch ist.“ Die Hilfe nach zwei Fehlversuchen zeigt direkt auf das falsche Plättchen.
+- **Fehler finden:** Die erste Fahrt mit Kokos kaputtem Plan zählt nicht als Fehlversuch. Rot markiert wird das Plättchen, an dem das Schiff anstösst – nicht unbedingt das, das falsch ist. Den Unterschied herauszufinden, ist Teil der Aufgabe. Kokos Plan lässt sich nur reparieren, nicht neu legen: Erlaubt sind so viele geänderte, eingefügte oder weggenommene Plättchen, wie die Reparatur braucht, und eines mehr zum Ausprobieren. Wer mehr ändern will, hört von Koko: „Kokos Plan ist fast richtig! Ändere nur die Stelle, die falsch ist.“ Die Hilfe nach zwei Fehlversuchen zeigt direkt auf das falsche Plättchen.
 - **Der Ausguck:** Eine Zeile je Hindernis (Felsen, Insel, Eisberg); „Wasser → vorwärts" steht fest, weil jedes andere Plättchen das Schiff im Kreis drehen würde. Aufgabe 1 ist eine Vorführung mit Felsen und Insel (die beiden weichen verschieden aus), in Aufgabe 2 ist nur das Felsen-Feld zu wählen, in Aufgabe 3 beide, in Aufgabe 4 und 5 kommen Eisberge dazu. Die Ausweich-Richtungen werden je Aufgabe neu ausgelost (nie dieselbe Kombination zweimal hintereinander, bei drei Hindernissen nie alle gleich). Die drei Karten erzeugt ein Generator passend zur ausgelosten Regel; er prüft, dass genau diese eine Regel alle drei Karten schafft. Die Prüfseite testet das stichprobenartig.
 - **Waage:** Zwischen zwei benachbarten Säcken liegt ein Waage-Knopf; nach dem Wiegen wird er zum Tausch-Knopf (das Prinzip von Bubblesort). Die Medaille gibt es mit höchstens 3 bzw. 6 Wiegevorgängen.
 - **Probefahrt:** Schnelle Tipps hintereinander werden der Reihe nach gefahren, nicht verschluckt.
 - **Zufallskarten** kommen bei „Erst planen" und „Lange Reise" erst dazu, wenn alle handgebauten Karten mindestens zweimal gespielt wurden.
 
-**Bekannte Grenzen / als Nächstes:** auf dem iPad prüfen (Größe der Plättchen, Lesbarkeit der Karten, Tempo); die Bildfolgen für „Was kommt zuerst?" (vor allem Banane und Angeln) sind schlicht und könnten schöner werden; mehr handgebaute Karten für Teil 2.
+**Bekannte Grenzen / als Nächstes:** auf dem iPad prüfen (Grösse der Plättchen, Lesbarkeit der Karten, Tempo); die Bildfolgen für „Was kommt zuerst?" (vor allem Banane und Angeln) sind schlicht und könnten schöner werden; mehr handgebaute Karten für Teil 2.

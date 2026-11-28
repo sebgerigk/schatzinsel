@@ -36,7 +36,7 @@ function layout(count, w, h, vmin) {
   return { pts, colW, m, font };
 }
 
-/** Gepunkteter Weg durch alle Plätze; am Ende einer Reihe eine Kehre nach außen. */
+/** Gepunkteter Weg durch alle Plätze; am Ende einer Reihe eine Kehre nach aussen. */
 function routePath(pts, colW) {
   let d = `M${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) {
@@ -93,7 +93,7 @@ register('island', (el, { island }) => {
   el.appendChild(koko.el);
   if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
 
-  // Stationen auf die Fläche verteilen – neu, sobald sich die Größe ändert (iPad drehen).
+  // Stationen auf die Fläche verteilen – neu, sobald sich die Grösse ändert (iPad drehen).
   const scroller = el.querySelector('.stations');
   const buttons = [...el.querySelectorAll('.station')];
   const goalEl = el.querySelector('.goal');

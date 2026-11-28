@@ -136,7 +136,7 @@ export function runRule(lv, rule, { maxSteps = 60 } = {}) {
     seen.add(state);
     const ax = x + VEC[face][0], ay = y + VEC[face][1];
     const which = lookAhead(lv, ax, ay);
-    // Den Kartenrand meldet der Ausguck nicht – das Schiff stößt dagegen.
+    // Den Kartenrand meldet der Ausguck nicht – das Schiff stösst dagegen.
     if (which === 'edge') {
       steps.push({ x, y, face, kind: 'edge', path: [which], iter: 0, tx: ax, ty: ay });
       return { steps, result: 'edge', blame: null };
@@ -222,7 +222,7 @@ export function shortest(lv, mode = 'abs', { limit = 400 } = {}) {
 }
 
 /**
- * Schreibt eine Folge von ops möglichst kurz als Plan. sizes: erlaubte Strudel-Größen (z. B. [1] oder [2, 3]).
+ * Schreibt eine Folge von ops möglichst kurz als Plan. sizes: erlaubte Strudel-Grössen (z. B. [1] oder [2, 3]).
  * objective 'tiles' (wenig Plättchen) oder 'slots' (wenig Plätze in der Leiste).
  */
 export function compress(seq, sizes = [], objective = 'tiles') {
@@ -320,7 +320,7 @@ export function randomWalk(lv, mode, len) {
   return null;
 }
 
-/** Wo das Schiff am Ende eines Plans steht (oder null, wenn es vorher anstößt). */
+/** Wo das Schiff am Ende eines Plans steht (oder null, wenn es vorher anstösst). */
 export function endOf(lv, ops) {
   const r = run({ ...lv, goal: null }, ops.map(op => ({ op })));
   if (r.result === 'rock' || r.result === 'edge') return null;

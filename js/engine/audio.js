@@ -24,7 +24,7 @@ export function unlockAudio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    // „playback": größerer Puffer in der Tonausgabe. Sprache startet dadurch ein paar
+    // „playback": grösserer Puffer in der Tonausgabe. Sprache startet dadurch ein paar
     // Hundertstelsekunden später, stockt aber nicht, wenn das iPad gerade viel zeichnet.
     try { ctx = new AC({ latencyHint: 'playback' }); } catch { ctx = new AC(); }
     master = ctx.createGain();
@@ -97,7 +97,7 @@ function playBuffer(buf) {
     // Erst sprechen, wenn der Soundeffekt (Klingeln, Fanfare …) ausgeklungen ist.
     const delay = Math.min(0.9, Math.max(0, busyUntil - ctx.currentTime - 0.15));
     // Spricht Koko gleich im Anschluss weiter, ist die Tonausgabe schon wach: Den Vorlauf
-    // fast ganz überspringen, damit die Sätze fließend ineinander übergehen statt Stück für Stück.
+    // fast ganz überspringen, damit die Sätze fliessend ineinander übergehen statt Stück für Stück.
     const chained = lastVoiceEnd >= 0 && ctx.currentTime - lastVoiceEnd < 1.2;
     const offset = chained ? Math.max(0, (leads.get(buf) || 0) - 0.06) : 0;
     let done = false;
