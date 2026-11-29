@@ -40,23 +40,25 @@ export const ISLANDS = {
   rechnen: {
     name: 'Recheninsel',
     welcome: 'welcome_rechnen',
+    // Stufen: 1) bis 10 · 2) Zahlenraum 20 ohne Zehnerübergang · 3) Verdoppeln/Halbieren als Brücke,
+    // dann über den Zehner (Plus, dann Minus über die Umkehraufgaben) · 4) Anwenden und Grössen.
     stations: [
       { id: 'rechnen-plus10', title: 'Plus bis 10', game: 'rechnen', opts: { kind: 'plus10' } },
       { id: 'rechnen-minus10', title: 'Minus bis 10', game: 'rechnen', opts: { kind: 'minus10' } },
       // Zahlenhaus enthält die Zehnerfreunde (Dach 10)
       { id: 'rechnen-zahlenhaus', title: 'Zahlenhaus', game: 'zahlen', opts: { kind: 'haus' } },
-      { id: 'rechnen-doppelt', title: 'Verdoppeln', game: 'rechnen', opts: { kind: 'double' } },
       // Zahlenseil enthält die Nachbarzahlen
       { id: 'rechnen-zahlenseil', title: 'Zahlenseil', game: 'zahlen', opts: { kind: 'strahl' } },
       { id: 'rechnen-plus20', title: 'Plus bis 20', game: 'rechnen', opts: { kind: 'plus20' } },
-      { id: 'rechnen-ueber10', title: 'Über die 10', game: 'rechnen', opts: { kind: 'cross10' } },
       { id: 'rechnen-minus20', title: 'Minus bis 20', game: 'rechnen', opts: { kind: 'minus20' } },
-      // Aufgabenfamilie enthält „Welche Zahl fehlt?"
+      { id: 'rechnen-doppelt', title: 'Verdoppeln', game: 'rechnen', opts: { kind: 'double' } },
+      { id: 'rechnen-haelfte', title: 'Halbieren', game: 'rechnen', opts: { kind: 'half' } },
+      { id: 'rechnen-ueber10', title: 'Über die 10', game: 'rechnen', opts: { kind: 'cross10' } },
+      // Aufgabenfamilie enthält „Welche Zahl fehlt?" und bringt Minus über die 10 (Umkehraufgaben)
       { id: 'rechnen-familie', title: 'Aufgaben\u00adfamilie', game: 'zahlen', opts: { kind: 'familie' } },
+      { id: 'rechnen-mauer', title: 'Zahlen\u00admauer', game: 'zahlen', opts: { kind: 'mauer' } },
       { id: 'rechnen-kette', title: 'Rechenkette', game: 'zahlen', opts: { kind: 'kette' } },
       { id: 'rechnen-geschichten', title: 'Rechen\u00adgeschichten', game: 'zahlen', opts: { kind: 'geschichte' } },
-      { id: 'rechnen-haelfte', title: 'Halbieren', game: 'rechnen', opts: { kind: 'half' } },
-      { id: 'rechnen-mauer', title: 'Zahlen\u00admauer', game: 'zahlen', opts: { kind: 'mauer' } },
       { id: 'rechnen-uhr', title: 'Uhr', game: 'zahlen', opts: { kind: 'uhr' } },
       // Geld: Schweizer Franken und Rappen
       { id: 'rechnen-franken', title: 'Wie viel Geld?', game: 'zahlen', opts: { kind: 'franken' } },

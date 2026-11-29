@@ -11,7 +11,8 @@ const GEN = {
   minus10: () => { const a = rnd(2, 10); return { a, b: rnd(1, a - 1), op: '-', hide: 'c' }; },
   plus20: () => { const a = rnd(10, 18); return { a, b: rnd(1, Math.min(9, 20 - a)), op: '+', hide: 'c' }; },
   cross10: () => { const a = rnd(3, 9); return { a, b: rnd(11 - a, 9), op: '+', hide: 'c' }; },
-  minus20: () => { const a = rnd(11, 20); return { a, b: rnd(1, 9), op: '-', hide: 'c' }; },
+  // ohne Zehnerübergang (16 − 4); über den Zehner geht es erst in der Aufgabenfamilie
+  minus20: () => { const a = rnd(11, 20); return { a, b: rnd(1, Math.min(9, a - 10)), op: '-', hide: 'c' }; },
   // Verdoppeln: 6 + 6 = _
   double: () => { const a = rnd(1, 10); return { a, b: a, op: '+', hide: 'c', layout: 'double' }; },
   // Halbieren: Die Hälfte von 12 = _

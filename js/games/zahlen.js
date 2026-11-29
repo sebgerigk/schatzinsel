@@ -113,9 +113,14 @@ function makeUhr(i) {
  * Anfangs fehlen nur die oberen Steine, später auch ein Stein weiter unten.
  */
 function makeMauer(i) {
-  const bottom = [rnd(1, 6), rnd(1, 6), rnd(1, 6)];
-  const mid = [bottom[0] + bottom[1], bottom[1] + bottom[2]];
-  const top = mid[0] + mid[1];
+  // Der Deckstein bleibt im Zahlenraum: anfangs höchstens 10, dann höchstens 20.
+  const max = i < 2 ? 10 : 20;
+  let bottom, mid, top;
+  do {
+    bottom = [rnd(1, 6), rnd(1, i < 2 ? 3 : 6), rnd(1, 6)];
+    mid = [bottom[0] + bottom[1], bottom[1] + bottom[2]];
+    top = mid[0] + mid[1];
+  } while (top > max || (i >= 2 && top <= 10));
   const pattern = i < 3 ? 'oben' : pick(['unten', 'rechts']);
   // Was fehlt: [Reihe, Platz]; Reihe 0 = unten
   const hide = {
