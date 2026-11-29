@@ -104,13 +104,16 @@ register('round', (el, { island, idx }) => {
 
   async function finish() {
     const ratio = firstTry / tasks.length;
-    const stars = ratio === 1 ? 3 : ratio >= 0.6 ? 2 : 1;
+    // Einen Stern gibt es erst, wenn mindestens die Hälfte beim ersten Versuch richtig war –
+    // sonst liesse sich die Insel einfach durchtippen (Münzen und Freischalten ohne zu lernen).
+    const stars = ratio === 1 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.5 ? 1 : 0;
     const medalGame = !!(game.hasMedal && game.hasMedal(station.opts));
     const hadMedal = !!(getState().medals || {})[station.id];
-    const medal = medalGame && allBest;
+    const medal = medalGame && allBest && stars > 0;
     const coins = awardStation(station.id, stars, medal);
     const hasNext = idx + 1 < isl.stations.length;
     area.innerHTML = '';
+    if (stars === 0) return tryAgain();
     const panel = h(`<div class="result panel">
       <div class="result-chest">${chestSvg()}</div>
       <div class="result-stars">${[1, 2, 3].map(k => `<span class="rs ${k <= stars ? 'on' : ''}">${starSvg(k <= stars)}</span>`).join('')}</div>
@@ -155,6 +158,24 @@ register('round', (el, { island, idx }) => {
       if (alive && medalGame && stars === 3 && !hadMedal) koko.say(P('prog_medaille_tipp'));
     }
     void hasNext;
+  }
+
+  /** Weniger als die Hälfte richtig: kein Stern, keine Münze – Koko macht Mut, gleich nochmal zu spielen. */
+  async function tryAgain() {
+    const panel = h(`<div class="result panel retry">
+      <div class="result-chest">${chestSvg()}</div>
+      <div class="result-stars">${[1, 2, 3].map(() => `<span class="rs">${starSvg(false)}</span>`).join('')}</div>
+      <div class="result-actions">
+        <button class="btn plain cont">${ICON.back}<span>Zur Insel</span></button>
+        <button class="btn green again">${ICON.again}<span>Nochmal</span></button>
+      </div>
+    </div>`);
+    area.appendChild(panel);
+    panel.querySelector('.again').addEventListener('click', () => { sfx('tap'); go('round', { island, idx }); });
+    panel.querySelector('.cont').addEventListener('click', () => { sfx('tap'); go('island', { island }); });
+    sfx('pop');
+    panel.classList.add('ready');
+    await koko.say(P('result0'));
   }
 
   next();

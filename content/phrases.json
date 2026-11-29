@@ -146,5 +146,6 @@
   "uhr_hint": "Schau auf den kurzen roten Zeiger. Zu welcher Zahl zeigt er?",
   "uhr_halb_hint": "Bei halb nimmt man die Zahl, die als Nächstes kommt.",
   "result_voll": "Super gespielt! An dieser Station hast du schon alle Münzen gesammelt. Neue Stationen bringen neue Münzen!",
-  "result_letzte": "Super gespielt! Das waren die letzten Münzen an dieser Station. Neue Stationen bringen neue Münzen!"
+  "result_letzte": "Super gespielt! Das waren die letzten Münzen an dieser Station. Neue Stationen bringen neue Münzen!",
+  "result0": "Fast! Probier es gleich nochmal. Wenn du die Hälfte richtig hast, bekommst du einen Stern."
 }

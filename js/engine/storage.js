@@ -191,7 +191,7 @@ export function awardStation(id, stars, medal = false) {
   state.earned = state.earned || {};
   state.earned[id] = (state.earned[id] || 0) + coins;
   state.coins += coins;
-  celebrate = true;
+  if (coins > 0) celebrate = true;   // Konfettikanone auf der Karte nur nach einer Runde mit Münzen
   if (medal) { state.medals = state.medals || {}; state.medals[id] = true; }
   state.played[id] = (state.played[id] || 0) + 1;
   state.last = state.last || {};

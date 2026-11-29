@@ -45,6 +45,7 @@ svg { display: block; }
 .btn:active { transform: translateY(.6vmin); box-shadow: 0 .3vmin 0 var(--ink); }
 .btn.green { background: var(--green); }
 .btn.gold { background: var(--gold); color: var(--ink); }
+.btn.plain { background: var(--cream); color: var(--ink); }
 .btn.big { font-size: clamp(26px, 5vmin, 46px); padding: .5em 1.3em; }
 
 .round-btn {
