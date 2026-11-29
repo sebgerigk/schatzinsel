@@ -1,6 +1,6 @@
 // Eine Runde an einer Station: Aufgaben nacheinander, Fortschritt, Belohnung am Ende.
 import { register, go } from '../engine/router.js';
-import { awardStation, getState } from '../engine/storage.js';
+import { awardStation, getState, coinsLeft } from '../engine/storage.js';
 import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
 import { h, pick, wait, withTimeout, shake, burst, confetti } from '../engine/util.js';
@@ -140,7 +140,9 @@ register('round', (el, { island, idx }) => {
     }
     panel.classList.add('ready');
     // Wiederholt mit schon drei Sternen: Koko erklärt, warum es nur eine Münze gibt.
-    const resultKey = coins < stars ? 'result_repeat' : 'result' + stars;
+    // Was Koko sagt: alle Münzen dieser Station schon gesammelt / die letzten Münzen / Wiederholung / Sterne
+    const full = coinsLeft(station.id) === 0;
+    const resultKey = coins === 0 ? 'result_voll' : full ? 'result_letzte' : coins < stars ? 'result_repeat' : 'result' + stars;
     if (medal) {
       await wait(300);
       if (!alive) return;

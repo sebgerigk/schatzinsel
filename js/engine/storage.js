@@ -39,6 +39,8 @@ async function dbPut(key, value) {
 
 const defaults = () => ({
   coins: 0, stars: {}, played: {}, seen: {}, last: {},
+  // Münzen, die an jeder Station schon verdient wurden (höchstens COINS_PER_STATION)
+  earned: {},
   // Einstellungen aus dem Elternbereich
   settings: {
     caps: false, limitMin: 0, unlockAll: false, islands: { lesen: true, schreiben: true, rechnen: true, programmieren: true },
@@ -122,6 +124,10 @@ function migrate(st) {
     st.coins += Math.max(0, oldPrice - cat.items.find(x => x.id === id).price);
   }
   st.owned = owned;
+  // Ältere Spielstände kennen die Münzen je Station nicht. Mindestens so viele, wie die Station Sterne hat,
+  // hat das Kind dort sicher schon bekommen – das zählt als verdient (einmalig, nur wo noch nichts steht).
+  const earned = st.earned || (st.earned = {});
+  for (const [id, n] of Object.entries(st.stars || {})) if (earned[id] === undefined) earned[id] = Math.min(n, COINS_PER_STATION);
   // Aufgelöste Stationen: Sterne, Spielzahl und letztes Datum gehen auf die Station über, in der sie aufgingen.
   // Die alten Einträge bleiben stehen; so darf das beliebig oft laufen.
   for (const [from, to] of Object.entries(MERGED)) {
@@ -170,10 +176,20 @@ export function settings() {
   return { ...base, ...own, islands: { ...base.islands, ...(own.islands || {}) } };
 }
 
+/** Höchstens so viele Münzen gibt es insgesamt an einer Station – sonst liesse sie sich endlos abernten. */
+export const COINS_PER_STATION = 6;
+
+/** Wie viele Münzen es an dieser Station noch zu verdienen gibt. */
+export const coinsLeft = id => Math.max(0, COINS_PER_STATION - ((state.earned || {})[id] || 0));
+
 /** Trägt eine geschaffte Station ein. Jede Runde bringt Münzen (zurückgegeben), die beste Wertung bleibt. */
 export function awardStation(id, stars, medal = false) {
-  // Eine Station, die schon drei Sterne hat, bringt beim Wiederholen höchstens noch eine Münze.
-  const coins = (state.stars[id] || 0) >= 3 ? Math.min(stars, 1) : stars;
+  // Eine Station, die schon drei Sterne hat, bringt beim Wiederholen höchstens noch eine Münze –
+  // und insgesamt gibt es an einer Station nie mehr als COINS_PER_STATION.
+  const wanted = (state.stars[id] || 0) >= 3 ? Math.min(stars, 1) : stars;
+  const coins = Math.min(wanted, coinsLeft(id));
+  state.earned = state.earned || {};
+  state.earned[id] = (state.earned[id] || 0) + coins;
   state.coins += coins;
   celebrate = true;
   if (medal) { state.medals = state.medals || {}; state.medals[id] = true; }
