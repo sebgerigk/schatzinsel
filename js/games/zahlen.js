@@ -1,5 +1,6 @@
 // Recheninsel, zweiter Teil: Zahlenhaus (mit Zehnerfreunden), Zahlenseil (mit Nachbarzahlen),
-// Aufgabenfamilie, Rechenkette, Rechengeschichten, Zahlenmauer, Uhr und Geld (Franken und Rappen).
+// Aufgabenfamilie, Rechenkette, Rechengeschichten, Zahlenmauer, Uhr, Geld (Franken und Rappen) und als
+// Übergang zur 2. Klasse: Zehner und Einer, Rechnen mit Zehnern, Einmaleins (2er, 5er, 10er).
 // Eingabe meist über die Zahlentasten;
 // mehrere Lücken werden nacheinander gefüllt (die aktive leuchtet, antippen wählt eine andere).
 import { INK, rnd, pick, shuffle, wait, burst } from '../engine/util.js';
@@ -18,15 +19,21 @@ const INTRO = {
 const FIRST = {
   'haus-zehn': 'haus_zehn', 'strahl-tap': 'strahl_intro', 'strahl-nachbar': 'nachbarn_intro',
   'uhr-read': 'uhr_intro', 'uhr-set': 'uhr_stellen', 'uhr-half': 'uhr_halb',
+  'ze-zaehlen': 'ze_intro', 'ze-tafel': 'ze_tafel', 'ze-legen': 'ze_legen',
+  'mal-reihe': 'mal_intro', 'mal-sprung': 'mal_sprung', 'mal-rechnen': 'mal_rechnen',
 };
 const AGAIN = {
   'strahl-tap': 'strahl_tap', 'strahl-read': 'strahl_read', 'strahl-nachbar': 'strahl_nachbar',
   'uhr-read': 'uhr_wie', 'uhr-set': 'uhr_stellen_kurz', 'uhr-half': 'uhr_wie',
+  'ze-zaehlen': 'ze_wie', 'ze-tafel': 'ze_tafel_kurz', 'ze-legen': 'ze_legen_kurz',
+  'mal-reihe': 'mal_reihe', 'mal-sprung': 'mal_wie', 'mal-rechnen': 'mal_wie',
 };
 const HINT = {
   haus: 'haus_hint', strahl: 'strahl_hint', nachbar: 'nachbarn_hint', mauer: 'mauer_hint', familie: 'familie_hint',
   kette: 'kette_hint', geschichte: 'calc_hint', franken: 'franken_hint', rappen: 'rappen_hint', uhr: 'uhr_hint', halb: 'uhr_halb_hint',
+  ze: 'ze_hint', zehner: 'zehner_hint', mal: 'mal_hint',
 };
+const INTRO2 = { ze: 'ze_intro', zehner: 'zehner_intro', mal: 'mal_intro' };
 
 /* ---------- Aufgaben erzeugen ---------- */
 
@@ -158,6 +165,93 @@ function makeBezahlen(i) {
   return { pic: word.pic, name: word.w, price: i < 2 ? rnd(3, 9) : rnd(6, 20) };
 }
 
+/* ---------- 2. Klasse ---------- */
+
+/** Zehner und Einer: Stangen und Würfel zählen, Stellenwerttafel, selbst legen. Zahlen bis 50, dann bis 99. */
+const ZE_MODES = ['zaehlen', 'zaehlen', 'tafel', 'legen', 'tafel', 'legen'];
+function makeZE(i) {
+  const max = i < 3 ? 50 : 99;
+  const n = rnd(11, max);
+  return { mode: ZE_MODES[i % ZE_MODES.length], n };
+}
+
+/**
+ * Rechnen mit Zehnern bis 100: erst reine Zehner (30 + 40), dann Zehner zu einer Zahl (47 + 20),
+ * dann Einer ohne Zehnerübergang (43 + 5).
+ */
+function makeZehner(i) {
+  const plus = Math.random() < 0.5;
+  if (i < 3) {
+    if (plus) { const a = rnd(1, 8) * 10; return { a, b: rnd(1, 10 - a / 10) * 10, op: '+' }; }
+    const a = rnd(3, 10) * 10; return { a, b: rnd(1, a / 10 - 1) * 10, op: '-' };
+  }
+  let a;
+  do a = rnd(12, 89); while (a % 10 === 0);
+  if (i < 6) {
+    if (plus) return { a, b: rnd(1, Math.max(1, Math.floor((99 - a) / 10))) * 10, op: '+' };
+    return { a, b: rnd(1, Math.floor(a / 10)) * 10, op: '-' };
+  }
+  const e = a % 10;
+  if (plus && e < 9) return { a, b: rnd(1, 9 - e), op: '+' };
+  return { a, b: rnd(1, e), op: '-' };
+}
+
+/** Einmaleins mit der 2er-, 10er- und 5er-Reihe: Reihe ergänzen, Sprünge zählen, dann Malaufgaben gemischt. */
+const MAL_PLAN = [['reihe', 2], ['sprung', 2], ['reihe', 10], ['sprung', 10], ['reihe', 5], ['sprung', 5], ['rechnen'], ['rechnen']];
+function makeMal(i) {
+  const [mode, fixed] = MAL_PLAN[i % MAL_PLAN.length];
+  const step = fixed || pick([2, 5, 10]);
+  if (mode === 'reihe') {
+    const from = rnd(0, 4);
+    const holes = shuffle([1, 2, 3, 4, 5]).slice(0, 2).sort((x, y) => x - y);
+    return { mode, step, from, holes };
+  }
+  return { mode, step, k: rnd(2, 10) };
+}
+
+/** Zehnerstangen und Einerwürfel. */
+function blocksSvg(tens, ones) {
+  const S = 15, gap = 9, bw = S + 2;
+  let s = '', x = 4;
+  for (let t = 0; t < tens; t++, x += bw + gap) {
+    for (let k = 0; k < 10; k++) s += `<rect x="${x}" y="${4 + k * S}" width="${bw}" height="${S}" fill="#8cc8ff" stroke="${INK}" stroke-width="2"/>`;
+    s += `<rect x="${x}" y="4" width="${bw}" height="${10 * S}" fill="none" stroke="${INK}" stroke-width="3.5" rx="2"/>`;
+  }
+  if (ones) x += tens ? 10 : 0;
+  for (let k = 0; k < ones; k++) {
+    const cx = x + (k % 3) * (S + 5), cy = 4 + 10 * S - S - Math.floor(k / 3) * (S + 5);
+    s += `<rect x="${cx}" y="${cy}" width="${S}" height="${S}" rx="2" fill="#ffcb3d" stroke="${INK}" stroke-width="2.5"/>`;
+  }
+  const w = Math.max(40, x + (ones ? Math.min(3, ones) * (S + 5) : 0) + 4);
+  return `<svg class="blocks-svg" viewBox="0 0 ${w} ${10 * S + 8}" style="--w:${w}" aria-hidden="true">${s}</svg>`;
+}
+
+/** Ein Haufen Einerwürfel (je drei nebeneinander, von unten gestapelt), im selben Massstab wie blocksSvg. */
+function pileSvg(n) {
+  const S = 15, rows = Math.max(1, Math.ceil(n / 3)), h = rows * (S + 5) + 4;
+  let s = '';
+  for (let k = 0; k < n; k++) {
+    s += `<rect x="${2 + (k % 3) * (S + 5)}" y="${h - 2 - S - Math.floor(k / 3) * (S + 5)}" width="${S}" height="${S}" rx="2" fill="#ffcb3d" stroke="${INK}" stroke-width="2.5"/>`;
+  }
+  return `<svg class="pile-svg" viewBox="0 0 ${3 * (S + 5)} ${h}" style="height:calc(var(--bar-h) * ${(h / 158).toFixed(3)})" aria-hidden="true">${s}</svg>`;
+}
+
+/** Zahlenseil mit gleich grossen Sprüngen: Knoten bei jedem Vielfachen, beschriftet nur 0, Mitte und Ende. */
+function sprungSvg(step, k) {
+  const W = 1000, pad = 40, n = 10, dx = (W - 2 * pad) / n, x = j => pad + j * dx;
+  let s = `<path d="M${pad - 20} 110 H${W - pad + 20}" stroke="#b0703f" stroke-width="12" stroke-linecap="round"/>`;
+  for (let j = 0; j <= n; j++) {
+    const big = j % 5 === 0;
+    s += `<circle cx="${x(j)}" cy="110" r="${big ? 15 : 10}" fill="${big ? '#8a5530' : '#b0703f'}" stroke="${INK}" stroke-width="3"/>`;
+    if (big) s += `<text x="${x(j)}" y="160" text-anchor="middle" font-size="34" font-weight="800" fill="${INK}" font-family="ui-rounded, Arial Rounded MT Bold, sans-serif">${j * step}</text>`;
+  }
+  for (let j = 0; j < k; j++) {
+    s += `<path d="M${x(j) + 6} 96 Q${(x(j) + x(j + 1)) / 2} ${30} ${x(j + 1) - 6} 96" fill="none" stroke="#d8372a" stroke-width="6" stroke-linecap="round"/>`;
+    s += `<path d="M${x(j + 1) - 20} 86 L${x(j + 1) - 6} 96 L${x(j + 1) - 22} 100" fill="none" stroke="#d8372a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return `<svg class="seil-svg" viewBox="0 10 ${W} 165" aria-hidden="true">${s}</svg>`;
+}
+
 /* ---------- Grafik: Franken und Rappen ---------- */
 
 const COIN_SIZE = { 1: 0.8, 2: 0.92, 5: 1.08, r10: 0.72, r20: 0.78, r50: 0.66 };
@@ -205,7 +299,7 @@ const slot = i => `<span class="slot" data-s="${i}"></span>`;
  * Jede Lücke wird beim Haken für sich geprüft; nach zwei Fehlern zeigt Koko die Zahl.
  * Die Aufgabe ist fertig, wenn alle Lücken stimmen.
  */
-function fillSlots(root, answers, api, { hint, onWrong = () => {}, onSettle = () => {} } = {}) {
+function fillSlots(root, answers, api, { hint, onWrong = () => {}, onSettle = () => {}, maxLen = 2 } = {}) {
   const els = answers.map((_, i) => root.querySelector(`.slot[data-s="${i}"]`));
   const done = answers.map(() => false);
   const tries = answers.map(() => 0);
@@ -275,7 +369,7 @@ function fillSlots(root, answers, api, { hint, onWrong = () => {}, onSettle = ()
     if (k === 'ok') return submit();
     sfx('tap');
     if (k === 'del') entry = entry.slice(0, -1);
-    else if (entry.length < 2) entry = entry === '0' ? k : entry + k;
+    else if (entry.length < maxLen) entry = entry === '0' ? k : entry + k;
     render();
   });
   els.forEach((el, i) => el.addEventListener('click', () => { sfx('tap'); select(i); }));
@@ -587,10 +681,119 @@ function mountUhr(root, t, api) {
   });
 }
 
+function mountZE(root, t, api) {
+  const tens = Math.floor(t.n / 10), ones = t.n % 10;
+  if (t.mode === 'zaehlen') {
+    root.innerHTML = `<div class="calc"><div class="calc-left">
+        <div class="blocks panel">${blocksSvg(tens, ones)}</div>
+        <div class="equation panel small"><span class="eq-text">Das sind</span>${slot(0)}</div>
+      </div>${numpad()}</div>`;
+    fillSlots(root, [t.n], api, { hint: HINT.ze });
+    return;
+  }
+  if (t.mode === 'tafel') {
+    root.innerHTML = `<div class="calc"><div class="calc-left">
+        <div class="equation panel">${t.n}</div>
+        <div class="ze-tafel panel"><div class="ze-col"><b>Z</b>${slot(0)}</div><div class="ze-col"><b>E</b>${slot(1)}</div></div>
+      </div>${numpad()}</div>`;
+    fillSlots(root, [tens, ones], api, { hint: HINT.ze });
+    return;
+  }
+  // Legen: Stangen und Würfel dazulegen, antippen nimmt sie wieder weg
+  root.innerHTML = `<div class="ze-legen">
+      <div class="want panel">${t.n}</div>
+      <div class="ze-table panel" aria-label="Tisch"></div>
+      <div class="pay-row">
+        <button class="ze-add" data-v="10" aria-label="Zehnerstange">${blocksSvg(1, 0)}<span>+10</span></button>
+        <button class="ze-add" data-v="1" aria-label="Würfel"><svg class="cube-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2.5" fill="#ffcb3d" stroke="${INK}" stroke-width="2.5"/></svg><span>+1</span></button>
+        <button class="key key-ok pay-ok" aria-label="Fertig" disabled>${ICON.check}</button>
+      </div>
+    </div>`;
+  const table = root.querySelector('.ze-table');
+  const okBtn = root.querySelector('.pay-ok');
+  let bars = 0, cubes = 0, tries = 0, locked = false;
+  const render = () => {
+    // Jede Stange ist ein eigener Knopf; die Würfel liegen als ein Haufen – antippen nimmt einen weg.
+    table.innerHTML = `${Array.from({ length: bars }, () => `<button class="ze-item" data-v="10" aria-label="Stange zurücklegen">${blocksSvg(1, 0)}</button>`).join('')}
+      ${cubes ? `<button class="ze-item ze-pile" data-v="1" aria-label="Würfel zurücklegen">${pileSvg(cubes)}</button>` : ''}`;
+    okBtn.disabled = !bars && !cubes;
+  };
+  render();
+  root.querySelector('.pay-row').addEventListener('click', e => {
+    const add = e.target.closest('.ze-add');
+    if (!add || locked) return;
+    if (add.dataset.v === '10' ? bars >= 10 : cubes >= 19) { sfx('wrong'); return; }
+    sfx('pop');
+    if (add.dataset.v === '10') bars++; else cubes++;
+    render();
+  });
+  table.addEventListener('click', e => {
+    const item = e.target.closest('.ze-item');
+    if (!item || locked) return;
+    sfx('tap');
+    if (item.dataset.v === '10') bars--; else cubes--;
+    render();
+  });
+  okBtn.addEventListener('click', async () => {
+    if (locked) return;
+    const sum = bars * 10 + cubes;
+    if (bars === tens && cubes === ones) {
+      locked = true;
+      await api.correct({ target: table });
+      api.done(tries === 0);
+      return;
+    }
+    tries++;
+    const say = sum === t.n ? 'ze_buendeln' : sum > t.n ? 'ze_zuviel' : 'ze_zuwenig';
+    if (tries < 3) { api.wrong({ target: table, say: P(say) }); return; }
+    locked = true;
+    sfx('wrong');
+    bars = tens; cubes = ones;
+    render();
+    await Promise.all([api.koko.say(P('solution')), wait(2200)]);
+    api.done(false);
+  });
+}
+
+function mountZehner(root, t, api) {
+  root.innerHTML = `<div class="calc"><div class="calc-left">
+      <div class="equation panel"><span>${t.a}</span><span class="op">${t.op === '+' ? '+' : '−'}</span><span>${t.b}</span><span class="op">=</span>${slot(0)}</div>
+    </div>${numpad()}</div>`;
+  fillSlots(root, [t.op === '+' ? t.a + t.b : t.a - t.b], api, { hint: HINT.zehner, maxLen: 3 });
+}
+
+function mountMal(root, t, api) {
+  if (t.mode === 'reihe') {
+    const cells = Array.from({ length: 6 }, (_, j) => {
+      const v = (t.from + j) * t.step;
+      const hole = t.holes.indexOf(j);
+      return `<span class="r-cell">${hole < 0 ? v : slot(hole)}</span>`;
+    }).join('');
+    root.innerHTML = `<div class="calc"><div class="calc-left">
+        <div class="reihe panel">${cells}</div>
+      </div>${numpad()}</div>`;
+    fillSlots(root, t.holes.map(j => (t.from + j) * t.step), api, { hint: HINT.mal, maxLen: 3 });
+    return;
+  }
+  const eq = `<div class="equation panel"><span>${t.k}</span><span class="op">·</span><span>${t.step}</span><span class="op">=</span>${slot(0)}</div>`;
+  if (t.mode === 'sprung') {
+    root.innerHTML = `<div class="strahl-read">
+        <div class="seil panel">${sprungSvg(t.step, t.k)}</div>
+        <div class="strahl-row">${eq}${numpad()}</div>
+      </div>`;
+  } else {
+    root.innerHTML = `<div class="calc"><div class="calc-left">${eq}
+        <div class="seil panel is-hidden mal-hint">${sprungSvg(t.step, t.k)}</div>
+      </div>${numpad()}</div>`;
+  }
+  const help = root.querySelector('.mal-hint');
+  fillSlots(root, [t.k * t.step], api, { hint: HINT.mal, maxLen: 3, onWrong: () => help && help.classList.remove('is-hidden') });
+}
+
 /* ---------- Schnittstelle für die Runde ---------- */
 
 export const zahlen = {
-  intro: (opts, t) => P((t.first && FIRST[t.kind]) || AGAIN[t.kind] || INTRO[opts.kind]),
+  intro: (opts, t) => P((t.first && FIRST[t.kind]) || AGAIN[t.kind] || INTRO[opts.kind] || INTRO2[opts.kind]),
 
   makeTasks({ kind, n }) {
     // Aufgabenart je Aufgabe (z. B. strahl-tap); first: das erste Mal in dieser Runde
@@ -603,6 +806,9 @@ export const zahlen = {
     if (kind === 'uhr') return mark(distinct(n || 6, makeUhr).map(t => ({ ...t, kind: 'uhr-' + t.mode })));
     if (kind === 'familie') return distinct(n || 5, makeFamilie).map(t => ({ ...t, kind }));
     if (kind === 'kette') return distinct(n || 5, makeKette).map(t => ({ ...t, kind }));
+    if (kind === 'ze') return mark(distinct(n || 6, makeZE).map(t => ({ ...t, kind: 'ze-' + t.mode })));
+    if (kind === 'zehner') return distinct(n || 8, makeZehner).map(t => ({ ...t, kind }));
+    if (kind === 'mal') return mark(distinct(n || 8, makeMal).map(t => ({ ...t, kind: 'mal-' + t.mode })));
     if (kind === 'mauer') return distinct(n || 5, makeMauer).map(t => ({ ...t, kind }));
     if (kind === 'franken') return distinct(n || 6, makeFranken).map(t => ({ ...t, kind }));
     if (kind === 'rappen') return distinct(n || 6, makeRappen).map(t => ({ ...t, kind }));
@@ -621,6 +827,9 @@ export const zahlen = {
     if (kind === 'familie') return mountFamilie(root, t, api);
     if (kind === 'kette') return mountKette(root, t, api);
     if (kind === 'uhr') return mountUhr(root, t, api);
+    if (kind === 'ze') return mountZE(root, t, api);
+    if (kind === 'zehner') return mountZehner(root, t, api);
+    if (kind === 'mal') return mountMal(root, t, api);
     if (kind === 'mauer') return mountMauer(root, t, api);
     if (kind === 'geschichte') return mountGeschichte(root, t, api);
     if (kind === 'franken') return mountZaehlen(root, t, api, 'Fr.');

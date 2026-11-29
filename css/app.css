@@ -501,6 +501,30 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .hour-btn.ok { background: rgba(69, 181, 101, .45); }
 .hour-btn.shown { background: rgba(255, 203, 61, .65); animation: pulse 1.2s ease-in-out infinite; }
 
+/* 2. Klasse: Zehner und Einer, Einmaleins */
+.blocks { padding: 1.6vmin 2.4vmin; }
+.blocks .blocks-svg { height: min(30vmin, 34vh); width: auto; display: block; }
+.ze-tafel { display: flex; gap: 0; padding: 0; overflow: hidden; font-family: var(--read); font-weight: 700; font-size: clamp(36px, 8vmin, 72px); }
+.ze-col { display: flex; flex-direction: column; align-items: center; gap: .1em; padding: .1em .5em .2em; }
+.ze-col + .ze-col { border-left: 4px solid var(--ink); }
+.ze-col b { font-family: var(--ui); font-size: .5em; color: #6b5a48; }
+.ze-col:first-child b { color: #2f6fb5; }
+.ze-col:last-child b { color: #b47b00; }
+.ze-legen { display: flex; flex-direction: column; align-items: center; gap: 2.2vmin; width: 100%; }
+.ze-legen .want { font-family: var(--read); font-weight: 700; font-size: clamp(40px, 9vmin, 80px); line-height: 1.15; padding: .04em .6em; background: #fff; }
+.ze-table { --bar-h: 26vmin; min-height: calc(var(--bar-h) + 3vmin); width: min(84vw, 110vmin); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 1vmin; padding: 1.4vmin; background: #e8c88c; }
+.ze-item .blocks-svg { height: var(--bar-h); width: auto; display: block; }
+.ze-pile { margin-left: 2vmin; }
+.ze-pile .pile-svg { width: auto; display: block; }
+.cube-icon { width: 6vmin; height: 6vmin; }
+.ze-add { display: flex; align-items: flex-end; gap: 1vmin; padding: 1vmin 1.6vmin; background: #fff; border: 4px solid var(--ink); border-radius: 2vmin; box-shadow: 0 .8vmin 0 var(--ink); font-weight: 900; font-size: clamp(20px, 4vmin, 36px); }
+.ze-add:active { transform: translateY(.5vmin); box-shadow: 0 .3vmin 0 var(--ink); }
+.ze-add .blocks-svg { height: 12vmin; width: auto; }
+.reihe { display: flex; align-items: center; gap: .3em; padding: .2em .5em; font-family: var(--read); font-weight: 700; font-size: clamp(30px, 6.4vmin, 58px); line-height: 1.15; }
+.r-cell { min-width: 1.6em; display: grid; place-items: center; }
+.reihe .slot { min-width: 1.6em; height: 1.1em; }
+.mal-hint.is-hidden { visibility: hidden; }
+
 /* ---------- Lesen ---------- */
 .read { display: flex; flex-direction: column; align-items: center; gap: 4.4vmin; }
 .syl0 { color: #1f5fbf; }

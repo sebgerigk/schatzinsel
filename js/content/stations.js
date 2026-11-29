@@ -41,7 +41,8 @@ export const ISLANDS = {
     name: 'Recheninsel',
     welcome: 'welcome_rechnen',
     // Stufen: 1) bis 10 · 2) Zahlenraum 20 ohne Zehnerübergang · 3) Verdoppeln/Halbieren als Brücke,
-    // dann über den Zehner (Plus, dann Minus über die Umkehraufgaben) · 4) Anwenden und Grössen.
+    // dann über den Zehner (Plus, dann Minus über die Umkehraufgaben) · 4) Anwenden und Grössen ·
+    // 5) Übergang zur 2. Klasse (bis 100, Einmaleins).
     stations: [
       { id: 'rechnen-plus10', title: 'Plus bis 10', game: 'rechnen', opts: { kind: 'plus10' } },
       { id: 'rechnen-minus10', title: 'Minus bis 10', game: 'rechnen', opts: { kind: 'minus10' } },
@@ -64,6 +65,10 @@ export const ISLANDS = {
       { id: 'rechnen-franken', title: 'Wie viel Geld?', game: 'zahlen', opts: { kind: 'franken' } },
       { id: 'rechnen-bezahlen', title: 'Im Hafenladen', game: 'zahlen', opts: { kind: 'bezahlen' } },
       { id: 'rechnen-rappen', title: 'Rappen', game: 'zahlen', opts: { kind: 'rappen' } },
+      // Übergang zur 2. Klasse: Zahlenraum 100 und das erste Einmaleins
+      { id: 'rechnen-ze', title: 'Zehner und Einer', game: 'zahlen', opts: { kind: 'ze' } },
+      { id: 'rechnen-zehner', title: 'Rechnen mit Zehnern', game: 'zahlen', opts: { kind: 'zehner' } },
+      { id: 'rechnen-einmaleins', title: 'Einmaleins', game: 'zahlen', opts: { kind: 'mal' } },
     ],
   },
   programmieren: {
