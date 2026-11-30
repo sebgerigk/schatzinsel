@@ -49,7 +49,8 @@ function einfachGap(word) {
 const INTRO = { trace: 'trace_intro', tiles: 'tiles_intro', gap: 'gap_intro', doppel: 'doppel_intro', hoeren: 'hoeren_intro', gross: 'gross_intro', tippen: 'tippen_intro', diktat: 'diktat_intro' };
 
 export const schreiben = {
-  intro: opts => P(INTRO[opts.kind]),
+  // Im Diktat erklärt Koko die Pfeil-Taste (bei „nur Grossbuchstaben" gibt es sie nicht).
+  intro: opts => P(opts.kind === 'diktat' && document.documentElement.classList.contains('caps') ? 'diktat_intro_caps' : INTRO[opts.kind]),
   /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
   label(t) {
     if (t.kind === 'gross') return `${t.noun ? t.text : t.text.toLowerCase()} (${t.noun ? 'gross' : 'klein'})`;
@@ -507,7 +508,7 @@ function mountDiktat(root, t, api) {
     const { dist, ops } = compareWords(same(text), same(word));
     if (fixing) {
       // Berichtigung: abschreiben. Zählt nicht mehr für die Sterne, aber das richtige Wort bleibt hängen.
-      if (dist <= 1) {
+      if (dist === 0) {
         locked = true;
         markSeen('d:' + word);
         root.querySelector('.dk-line').classList.add('ok');
@@ -535,22 +536,13 @@ function mountDiktat(root, t, api) {
       api.done(true);
       return;
     }
+    // Nur ein fehlerfreies Wort zählt (auch Gross/klein): sonst vergleichen und richtig abschreiben.
     showCompare(ops);
-    if (dist === 1) {
-      // Ein Buchstabe daneben zählt noch als geschafft – Koko zeigt trotzdem, wie es richtig ist.
-      locked = true;
-      markSeen('d:' + word);
-      const onlyCase = text.toLowerCase() === word.toLowerCase();
-      await Promise.all([api.koko.say(P(onlyCase ? 'diktat_gross' : 'diktat_fast')), wait(2200)]);
-      if (!api.alive()) return;
-      api.done(true);
-      return;
-    }
-    // Mehr als ein Buchstabe anders: vergleichen, dann richtig abschreiben.
     sfx('wrong');
     shake(root.querySelector('.dk-line'));
     locked = true;
-    await api.koko.say(P(klang(text) === klang(word) ? 'diktat_gut_gehoert' : 'diktat_vergleich'));
+    const onlyCase = !caps && text.toLowerCase() === word.toLowerCase();
+    await api.koko.say(P(onlyCase ? 'diktat_gross' : klang(text) === klang(word) ? 'diktat_gut_gehoert' : 'diktat_vergleich'));
     if (!api.alive()) return;
     api.koko.say(P('diktat_abschreiben'));
     fixing = true;

@@ -5,7 +5,7 @@ import { register, go } from '../engine/router.js';
 import { getState, settings, hasFlag, setFlag } from '../engine/storage.js';
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
-import { shake } from '../engine/util.js';
+import { shake, pick } from '../engine/util.js';
 import { ISLANDS, visibleStations, areasOf } from '../content/stations.js';
 import { sceneSvg, chestSvg } from '../art/world.js';
 import { createKoko } from '../art/koko.js';
@@ -59,11 +59,12 @@ function signSvg(dir, target) {
     strand: '<circle cx="62" cy="38" r="12" fill="#ffcb3d"/>',
     dschungel: '<path d="M62 50 Q44 38 62 18 Q80 38 62 50Z" fill="#45b565"/><path d="M62 48 V24" fill="none" stroke-width="2.5"/>',
     hoehle: '<path d="M52 50 L58 26 L64 20 L70 50Z" fill="#7fd3f0"/><path d="M64 50 L70 32 L76 50Z" fill="#ff9ecf"/>',
+    vulkan: '<path d="M46 52 L58 28 H66 L78 52Z" fill="#8a5a44"/><path d="M58 28 Q62 22 66 28Z" fill="#ff7a2e"/><circle cx="62" cy="18" r="5" fill="#fff"/>',
   }[target] || '';
   const board = dir > 0 ? 'M14 16 H96 L114 38 L96 60 H14Z' : 'M106 16 H24 L6 38 L24 60 H106Z';
   return `<svg class="sign-svg" viewBox="0 0 120 124" aria-hidden="true"><g stroke="#3b2a20" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     <rect x="54" y="52" width="12" height="68" rx="3" fill="#8a5530"/>
-    <path d="${board}" fill="#d9a066"/>${icon}</g></svg>`;
+    <g class="sign-face"><path d="${board}" fill="#d9a066"/>${icon}</g></g></svg>`;
 }
 
 register('island', (el, { island, area: wantArea }) => {
@@ -114,7 +115,7 @@ register('island', (el, { island, area: wantArea }) => {
           <span class="st-title">${s.title}</span>
         </button>`;
       }).join('')}
-      ${lastArea ? `<div class="goal ${allDone ? 'open' : ''}">${chestSvg()}</div>`
+      ${lastArea ? `<button class="goal ${allDone ? 'open' : ''}" aria-label="Schatztruhe">${chestSvg()}</button>`
         : `<button class="area-sign next-sign ${nextOpen ? 'open' : 'locked'}" data-go="${ai + 1}" aria-label="Weiter: ${areas[ai + 1].name}">${signSvg(1, areas[ai + 1].id)}<span class="st-title">${nextOpen ? '' : ICON.lock}${areas[ai + 1].name}</span></button>`}
     </div></div>`;
 
@@ -136,6 +137,9 @@ register('island', (el, { island, area: wantArea }) => {
     scroller.style.setProperty('--colw', colW + 'px');
     scroller.style.setProperty('--font', font + 'px');
     placed.forEach((b, i) => { b.style.left = pts[i].x + 'px'; b.style.top = pts[i].y + 'px'; });
+    // Der Wegweiser ins nächste Gebiet zeigt in die Laufrichtung: Ungerade Reihen laufen nach links.
+    const face = el.querySelector('.next-sign .sign-face');
+    if (face) face.setAttribute('transform', pts[pts.length - 1].r % 2 === 1 ? 'translate(120 0) scale(-1 1)' : '');
     route.setAttribute('viewBox', `0 0 ${w} ${h}`);
     route.querySelector('path').setAttribute('d', routePath(pts, colW));
   }
@@ -146,6 +150,14 @@ register('island', (el, { island, area: wantArea }) => {
   el.querySelector('.back').addEventListener('click', () => { sfx('tap'); go('map'); });
   if (table) el.querySelector('.tisch-btn').addEventListener('click', () => { sfx('pop'); go('kartentisch'); });
   scroller.addEventListener('click', e => {
+    // Die Schatztruhe am Ende der Insel: geht auf, wenn alle Stationen geschafft sind.
+    const goal = e.target.closest('.goal');
+    if (goal) {
+      sfx(allDone ? 'correct' : 'tap');
+      wiggle(goal);
+      koko.say(P(allDone ? 'truhe_offen' : 'truhe_zu'));
+      return;
+    }
     const sign = e.target.closest('.area-sign');
     if (sign) {
       const k = Number(sign.dataset.go);
@@ -166,5 +178,26 @@ register('island', (el, { island, area: wantArea }) => {
     sfx('pop');
     go('round', { island, idx: list[i].idx });
   });
+  // Tiere im Bild liegen auch unter der Stationsfläche – deshalb hört der ganze Bildschirm zu.
+  el.addEventListener('click', e => { if (!e.target.closest('button, .koko')) tickle(e); });
+
+  /** Tiere im Bild (Krebs, Seestern, Schmetterling …): Antippen lässt sie hüpfen, Koko sagt etwas dazu. */
+  function tickle(e) {
+    const hit = [...el.querySelectorAll('.scene .deco')].find(d => {
+      const r = d.getBoundingClientRect();
+      return e.clientX >= r.left - 12 && e.clientX <= r.right + 12 && e.clientY >= r.top - 12 && e.clientY <= r.bottom + 12;
+    });
+    if (!hit) return;
+    sfx('pop');
+    wiggle(hit.querySelector('.deco-body') || hit);
+    koko.say(pick(P('deko_' + hit.dataset.deko)));
+  }
   return () => ro.disconnect();
 });
+
+/** Kurzes Hüpfen (CSS-Klasse wird neu gesetzt, damit es auch beim zweiten Antippen wieder hüpft). */
+function wiggle(node) {
+  node.classList.remove('wiggle');
+  void node.getBoundingClientRect();
+  node.classList.add('wiggle');
+}

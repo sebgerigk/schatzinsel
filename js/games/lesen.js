@@ -208,7 +208,7 @@ export const lesen = {
 function mountChoice(root, t, api) {
   const showPics = t.kind !== 'bildwort';   // Antwortkarten sind Bilder
   const prompt = t.kind === 'wortbild' ? `<div class="prompt panel word-card">${sylHtml(t.w)}</div>`
-    : t.kind === 'anlaut' ? `<div class="prompt panel word-card anlaut">${anlaut(t.w.w)}</div>`
+    : t.kind === 'anlaut' ? `<div class="prompt panel word-card anlaut letter">${letterHtml(anlaut(t.w.w))}</div>`
       : `<div class="prompt panel pic-card">${picture(t.w.pic)}</div>`;
   root.innerHTML = `<div class="read ${t.kind}">
     ${prompt}
@@ -217,10 +217,13 @@ function mountChoice(root, t, api) {
     </div>
   </div>`;
   const seenKey = (t.kind === 'anlaut' ? 'a:' : 'l:') + t.w.w;
+  // Bei „Wie fängt es an?" nennt Koko nach einem Fehler das getippte Bild mit gedehntem Anfang –
+  // so merkt das Kind, wie es heisst und dass es anders anfängt.
+  const onWrong = t.kind === 'anlaut' ? btn => api.koko.sayAs(btn.dataset.w, stressed(btn.dataset.w, 0)) : null;
   onPick(root, t.w.w, api, async btn => {
     markSeen(seenKey);
     await api.correct({ target: btn, say: t.w.w });
-  });
+  }, null, onWrong);
 }
 
 /**
@@ -249,6 +252,15 @@ function onPick(root, rightWord, api, onRight, onAny, onWrong) {
   });
 }
 
+/**
+ * Nach einem Fehler: „Hör genau hin!" (steht auch in der Blase), dann das Wort mit gedehntem Laut.
+ * Das Wort selbst steht nicht in der Blase – sonst wäre der Buchstabe verraten.
+ */
+async function hearAgain(api, word, at) {
+  await api.koko.say(P('hoer_genau'));
+  if (api.alive()) api.koko.talk(stressed(word, at));
+}
+
 /** Grossbuchstabe mit kleinem daneben: „M m" (bei „nur Grossbuchstaben" nur „M"). */
 const letterHtml = L => `${L}<span class="lo">${L.toLowerCase()}</span>`;
 
@@ -266,7 +278,7 @@ function mountBuchstabe(root, t, api) {
     locked = true;
     markSeen('bu:' + word);
     await api.correct({ target: btn, say: word });
-  }, null, () => api.koko.talk(stressed(word, 0)));
+  }, null, () => hearAgain(api, word, 0));
 }
 
 /** Wo hörst du es? Am Anfang, in der Mitte oder am Ende – drei Kästchen wie im Arbeitsheft. */
@@ -288,7 +300,7 @@ function mountLautort(root, t, api) {
     locked = true;
     markSeen('lo:' + word + t.ch);
     await api.correct({ target: btn, say: word });
-  }, null, () => api.koko.talk(stressed(word, t.at)));
+  }, null, () => hearAgain(api, word, t.at));
 }
 
 /** Silben klatschen: Bei jeder Silbe einmal auf die Hände tippen, dann auf den Haken. */
@@ -396,25 +408,34 @@ function mountPost(root, t, api) {
   };
   root.innerHTML = `<div class="read post">
     <div class="story panel">
-      <button class="listen-btn listen" aria-label="Vorlesen">${ICON.sound}</button>
+      <button class="listen-btn listen" aria-label="Vorlesen" hidden>${ICON.sound}</button>
       ${story.lines.map(l => `<p>${l}</p>`).join('')}
     </div>
     <div class="question">${story.q}</div>
     <div class="choices">${story.options.map(option).join('')}</div>
   </div>`;
-  // Vorlesen ist eine Hilfe: Koko liest Satz für Satz und danach die Frage.
+  // Zuerst liest das Kind selbst; Koko liest nur die Frage vor. Vorlesen der Geschichte ist die Hilfe
+  // nach einer falschen Antwort (dann zählt die Aufgabe ohnehin nicht mehr als erster Versuch).
   let reading = 0;
-  root.querySelector('.listen').addEventListener('click', async () => {
+  const listen = root.querySelector('.listen');
+  const read = async (lines) => {
     const id = ++reading;
-    for (const line of [...story.lines, story.q]) {
+    for (const line of lines) {
       if (id !== reading || !api.alive()) return;
       await speak(line);
     }
-  });
+  };
+  api.ready.then(() => { if (api.alive()) read([story.q]); });
+  listen.addEventListener('click', () => read([...story.lines, story.q]));
   onPick(root, story.answer, api, async btn => {
     markSeen('g:' + story.id);
     await api.correct({ target: btn, say: story.answer });
-  }, () => { reading++; });
+  }, () => { reading++; }, async () => {
+    listen.hidden = false;
+    listen.classList.add('pulse-btn');
+    await api.koko.say(P('post_vorlesen'));
+    if (api.alive()) read([...story.lines, story.q]);
+  });
 }
 
 function mountSatz(root, t, api) {

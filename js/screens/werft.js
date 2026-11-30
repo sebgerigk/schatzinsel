@@ -43,13 +43,26 @@ register('werft', el => {
       <div class="shop-tabs" role="tablist">
         ${SHIPYARD.map((c, i) => `<button class="shop-tab${c.special ? ' special' : ''}" role="tab" data-i="${i}">${c.title}</button>`).join('')}
       </div>
-      <div class="shop-items"></div>
+      <div class="shop-scroll">
+        <div class="shop-items"></div>
+        <button class="scroll-more" aria-label="Weiter unten gibt es mehr"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M6 6 L20 18 L34 6" fill="none" stroke="#3b2a20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div class="shop-buy"></div>
     </section>`;
 
   const shipBox = el.querySelector('.werft-ship');
   const itemsBox = el.querySelector('.shop-items');
   const buyBox = el.querySelector('.shop-buy');
+  // Gibt es in der Liste weiter unten noch Teile? Dann unten ein Schatten und ein Pfeil (antippen scrollt).
+  const scrollBox = el.querySelector('.shop-scroll');
+  const updateMore = () => scrollBox.classList.toggle('more', itemsBox.scrollHeight - itemsBox.scrollTop - itemsBox.clientHeight > 6);
+  itemsBox.addEventListener('scroll', updateMore, { passive: true });
+  el.querySelector('.scroll-more').addEventListener('click', () => {
+    sfx('tap');
+    itemsBox.scrollBy({ top: itemsBox.clientHeight * 0.7, behavior: 'smooth' });
+  });
+  const moreObserver = new ResizeObserver(updateMore);
+  moreObserver.observe(itemsBox);
   const coinsEl = el.querySelector('.coins b');
   const koko = createKoko();
   el.appendChild(koko.el);
@@ -87,6 +100,7 @@ register('werft', el => {
       const fresh = n && n.done && !owned && !hasFlag('schatzGesehen', item.id);
       return `<button class="${cls}" data-i="${i}">${picture(c, item)}<span class="item-name">${item.name}</span>${tag}${fresh ? '<span class="item-new">Neu!</span>' : ''}</button>`;
     }).join('');
+    requestAnimationFrame(updateMore);
     if (c.special) c.items.forEach(item => { if (item.needs && need(item).done) setFlag('schatzGesehen', item.id); });
     if (trying) {
       const enough = state.coins >= trying.item.price;
@@ -163,4 +177,5 @@ register('werft', el => {
 
   el.querySelector('.back').addEventListener('click', () => { sfx('tap'); go('map'); });
   render();
+  return () => moreObserver.disconnect();
 });

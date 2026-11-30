@@ -75,10 +75,12 @@ export function createKoko() {
   const bubble = el.querySelector('.bubble');
   const span = bubble.querySelector('span');
   let last = '';
+  let lastSpoken = '';
   let talkId = 0;
 
   function show(text) {
     last = text;
+    lastSpoken = text;
     span.textContent = text;
     bubble.hidden = false;
     bubble.classList.remove('pop');
@@ -89,6 +91,13 @@ export function createKoko() {
   async function say(text) {
     show(text);
     await talk(text);
+  }
+
+  /** Zeigt ein Wort in der Blase und spricht es anders, z. B. mit gedehntem Anfangslaut. */
+  async function sayAs(shown, spoken) {
+    show(shown);
+    lastSpoken = spoken;
+    await talk(spoken);
   }
 
   /** Spricht, ohne die Sprechblase zu ändern – z. B. ein Wort, das das Kind gerade schreibt. */
@@ -106,9 +115,9 @@ export function createKoko() {
   }
 
   // Antippen von Koko oder der Sprechblase wiederholt den letzten Satz.
-  const repeat = () => { sfx('tap'); if (last) say(last); };
+  const repeat = () => { sfx('tap'); if (last) sayAs(last, lastSpoken || last); };
   bird.addEventListener('click', repeat);
   bubble.addEventListener('click', repeat);
 
-  return { el, say, talk, show, cheer };
+  return { el, say, sayAs, talk, show, cheer };
 }

@@ -186,7 +186,7 @@ register('round', (el, { island, idx }) => {
       <div class="result-stars">${[1, 2, 3].map(() => `<span class="rs">${starSvg(false)}</span>`).join('')}</div>
       <div class="result-actions">
         <button class="btn gold again pulse-btn">${ICON.again}<span>Nochmal</span></button>
-        <button class="btn green cont">${ICON.check}<span>Weiter</span></button>
+        <button class="btn plain cont">${ICON.back}<span>Zur Insel</span></button>
       </div>
     </div>`);
     area.appendChild(panel);

@@ -377,18 +377,18 @@ export function sceneSvg(area = 'strand') {
   ${palm(52, 452, 2.1)}
   ${palm(982, 430, 1.9, -1)}
   <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-    <polygon points="${starPoints(930, 690, 26, 11)}" fill="#ff8a66"/>
+    <g class="deco" data-deko="seestern"><g class="deco-body"><polygon points="${starPoints(930, 690, 26, 11)}" fill="#ff8a66"/></g></g>
     <g transform="translate(690 734)">
       <path d="M-22 10 Q-26 -18 0 -20 Q26 -18 22 10Z" fill="#ffd6e4"/>
       <path d="M0 -20 V10 M-12 -16 L-9 10 M12 -16 L9 10" stroke-width="3" fill="none"/>
     </g>
-    <g class="crab" transform="translate(820 722)">
+    <g class="crab deco" data-deko="krebs" transform="translate(820 722)"><g class="deco-body">
       <path d="M-26 -4 l-12 -10 M26 -4 l12 -10 M-22 8 l-12 6 M22 8 l12 6" fill="none"/>
       <circle cx="-40" cy="-18" r="7" fill="${CORAL}"/><circle cx="40" cy="-18" r="7" fill="${CORAL}"/>
       <ellipse cx="0" cy="0" rx="26" ry="17" fill="${CORAL}"/>
       <circle cx="-8" cy="-4" r="3" fill="${INK}" stroke="none"/><circle cx="8" cy="-4" r="3" fill="${INK}" stroke="none"/>
       <path d="M-6 6 Q0 11 6 6" fill="none" stroke-width="3"/>
-    </g>
+    </g></g>
   </g>
   </svg>`;
 }
@@ -450,10 +450,10 @@ function jungleSvg() {
     ${leaf(520, -14, 165, 1.2)}${leaf(660, 0, 190, 1.05, G1)}${leaf(790, -10, 172, 1.25)}${leaf(930, 20, 200, 1.2, G1)}${leaf(1000, 60, 215, 1.3)}
     ${fern(70, 768, 1.3)}${fern(960, 768, 1.25, -1)}${fern(520, 790, 0.9)}
     ${flower(150, 660, '#ff6f91')}${flower(890, 650, '#ff9f43')}${flower(330, 720, '#ff6f91')}
-    <g class="butterfly" transform="translate(760 560)">
+    <g class="butterfly deco" data-deko="schmetterling" transform="translate(760 560)"><g class="deco-body">
       <ellipse cx="-12" cy="-6" rx="13" ry="10" fill="#7fd3f0"/><ellipse cx="12" cy="-6" rx="13" ry="10" fill="#7fd3f0"/>
       <ellipse cx="-9" cy="9" rx="8" ry="7" fill="#b08cf0"/><ellipse cx="9" cy="9" rx="8" ry="7" fill="#b08cf0"/>
-      <path d="M0 -14 V16" stroke-width="5"/></g>
+      <path d="M0 -14 V16" stroke-width="5"/></g></g>
   </g>
   </svg>`;
 }
@@ -500,9 +500,9 @@ function caveSvg() {
     ${torch(96, 250)}${torch(928, 250)}
     ${crystals(110, 768, 1.1, ['#7fd3f0', '#a8e6ff'])}${crystals(930, 768, 1.05, ['#ff9ecf', '#ffc4e1'])}${crystals(560, 790, 0.6, ['#b08cf0', '#d3bdfa'])}
     <g transform="translate(330 712)"><ellipse rx="26" ry="10" fill="#8f82ad"/><ellipse cx="34" cy="6" rx="16" ry="7" fill="#8f82ad"/></g>
-    <g class="glint" transform="translate(780 700)">
+    <g class="glint deco" data-deko="gold" transform="translate(780 700)"><g class="deco-body">
       <path d="M-16 0 L16 0 L12 -18 L-12 -18Z" fill="${WOOD}"/><path d="M-12 -18 Q0 -30 12 -18Z" fill="${GOLD}"/>
-      <path d="M22 -34 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4Z" fill="#fff" stroke-width="2.5"/></g>
+      <path d="M22 -34 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4Z" fill="#fff" stroke-width="2.5"/></g></g>
   </g>
   </svg>`;
 }
@@ -531,7 +531,7 @@ function volcanoSvg() {
   <g fill="#a87a5e" opacity=".7"><ellipse cx="260" cy="470" rx="22" ry="7"/><ellipse cx="640" cy="620" rx="28" ry="8"/><ellipse cx="820" cy="470" rx="18" ry="6"/><ellipse cx="420" cy="660" rx="22" ry="7"/></g>
   <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     ${rocks}
-    <ellipse cx="540" cy="752" rx="90" ry="22" fill="#ff8f3a"/><ellipse cx="540" cy="752" rx="54" ry="11" fill="#ffd27a" stroke="none"/>
+    <g class="deco" data-deko="lava"><g class="deco-body"><ellipse cx="540" cy="752" rx="90" ry="22" fill="#ff8f3a"/><ellipse cx="540" cy="752" rx="54" ry="11" fill="#ffd27a" stroke="none"/></g></g>
     ${fern(120, 768, 0.9)}${fern(910, 768, 0.85, -1)}
   </g>
   </svg>`;

@@ -1,7 +1,7 @@
 // Schatzkarte: Auswahl der Inseln.
 import { register, go } from '../engine/router.js';
 import { getState, settings, hasFlag, setFlag, takeCelebration } from '../engine/storage.js';
-import { burst } from '../engine/util.js';
+import { burst, pick } from '../engine/util.js';
 import { SHIPYARD } from '../content/shipyard.js';
 import { achievement } from '../content/schaetze.js';
 import { shipSound } from './werft.js';
@@ -65,7 +65,7 @@ register('map', el => {
     </header>
     <div class="islands n${shown.length}">${islands}</div>
     <button class="map-ship" aria-label="Mein Schiff">${shipSvg(state.ship)}<span class="ship-label">Mein Schiff</span></button>
-    <div class="map-compass">${compassSvg()}</div>`;
+    <button class="map-compass" aria-label="Kompass">${compassSvg()}</button>`;
 
   const koko = createKoko();
   el.appendChild(koko.el);
@@ -98,6 +98,16 @@ register('map', el => {
 
   // Mit Glocke, Horn oder Lied an Bord klingt das Schiff beim Losfahren zur Werft.
   el.querySelector('.map-ship').addEventListener('click', () => { sfx(shipSound(state.ship.extras) || 'sail'); go('werft'); });
+
+  // Der Kompass: Antippen lässt ihn wackeln, Koko erzählt etwas dazu.
+  el.querySelector('.map-compass').addEventListener('click', e => {
+    const c = e.currentTarget;
+    sfx('pop');
+    c.classList.remove('wiggle');
+    void c.offsetWidth;
+    c.classList.add('wiggle');
+    koko.say(pick(P('deko_kompass')));
+  });
 
   el.querySelector('.islands').addEventListener('click', e => {
     const btn = e.target.closest('.island');
