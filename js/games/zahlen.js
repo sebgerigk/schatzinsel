@@ -150,11 +150,13 @@ function makeFranken(i) {
 }
 
 /** Rappen: 10-, 20- und 50-Rappen-Stücke, zusammen höchstens 90 Rappen. */
-function makeRappen() {
+/** Rappen zählen: zuerst nur 10er und 20er, dann mit dem ½-Stück (50 Rp.), zuletzt auch mit 5 Rappen. */
+function makeRappen(i) {
+  const coins = i < 2 ? [10, 10, 20, 20] : i < 4 ? [10, 10, 20, 20, 50] : [5, 10, 10, 20, 20, 50];
   for (;;) {
-    const money = Array.from({ length: rnd(2, 5) }, () => pick([10, 10, 20, 20, 50])).sort((a, b) => b - a);
+    const money = Array.from({ length: rnd(2, 5) }, () => pick(coins)).sort((a, b) => b - a);
     const sum = money.reduce((a, b) => a + b, 0);
-    if (sum <= 90) return { money, sum };
+    if (sum <= 95 && (i < 2 || money.includes(i < 4 ? 50 : 5))) return { money, sum };
   }
 }
 
@@ -261,18 +263,25 @@ function sprungSvg(step, k) {
 
 /* ---------- Grafik: Franken und Rappen ---------- */
 
-const COIN_SIZE = { 1: 0.8, 2: 0.92, 5: 1.08, r10: 0.72, r20: 0.78, r50: 0.66 };
+// Grössen ungefähr wie die echten Münzen (5 Fr. ≈ 31 mm … 5 Rp. ≈ 17 mm)
+const COIN_SIZE = { 1: 0.8, 2: 0.92, 5: 1.08, r5: 0.62, r10: 0.72, r20: 0.78, r50: 0.66 };
 
-/** Eine Schweizer Münze (vereinfacht): silbern, mit Wert und Einheit. */
+/**
+ * Eine Schweizer Münze (vereinfacht): silbern mit Wert und Einheit. Wie bei den echten Münzen
+ * trägt das 50-Rappen-Stück „½ Fr." und das 5-Rappen-Stück ist golden.
+ */
 export function coin(value, unit = 'Fr.') {
   const s = COIN_SIZE[unit === 'Fr.' ? value : 'r' + value] || 0.8;
-  const label = String(value);
+  const half = unit === 'Rp.' && value === 50;
+  const gold = unit === 'Rp.' && value === 5;
+  const label = half ? '½' : String(value);
+  const [rim, face, line] = gold ? ['#e7c35a', '#f6dd8e', '#c49a2a'] : ['#d7dce3', '#eef1f5', '#9aa3ae'];
   return `<svg class="money coin" viewBox="0 0 100 100" style="--s:${s}" aria-label="${value} ${unit === 'Fr.' ? 'Franken' : 'Rappen'}">
-    <circle cx="50" cy="50" r="46" fill="#d7dce3" stroke="${INK}" stroke-width="4"/>
-    <circle cx="50" cy="50" r="37" fill="#eef1f5" stroke="#9aa3ae" stroke-width="3" stroke-dasharray="2 5"/>
+    <circle cx="50" cy="50" r="46" fill="${rim}" stroke="${INK}" stroke-width="4"/>
+    <circle cx="50" cy="50" r="37" fill="${face}" stroke="${line}" stroke-width="3" stroke-dasharray="2 5"/>
     <path d="M28 30 Q38 20 52 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-    <text x="50" y="${unit === 'Fr.' ? 58 : 56}" text-anchor="middle" font-size="${label.length > 1 ? 34 : 42}" font-weight="900" fill="${INK}" font-family="ui-rounded, Arial Rounded MT Bold, sans-serif">${label}</text>
-    <text x="50" y="78" text-anchor="middle" font-size="15" font-weight="800" fill="#59616b" font-family="ui-rounded, Arial Rounded MT Bold, sans-serif">${unit}</text>
+    <text x="50" y="${unit === 'Fr.' || half ? 58 : 56}" text-anchor="middle" font-size="${label.length > 1 ? 34 : 42}" font-weight="900" fill="${INK}" font-family="ui-rounded, Arial Rounded MT Bold, sans-serif">${label}</text>
+    <text x="50" y="78" text-anchor="middle" font-size="15" font-weight="800" fill="#59616b" font-family="ui-rounded, Arial Rounded MT Bold, sans-serif">${half ? 'Fr.' : unit}</text>
   </svg>`;
 }
 
@@ -305,8 +314,9 @@ const slot = i => `<span class="slot" data-s="${i}"></span>`;
  * Lücken (Elemente mit .slot[data-s]) über die Zahlentasten füllen.
  * Jede Lücke wird beim Haken für sich geprüft; nach zwei Fehlern zeigt Koko die Zahl.
  * Die Aufgabe ist fertig, wenn alle Lücken stimmen.
+ * failed: true, wenn das Kind schon vorher einen Fehler gemacht hat (zählt dann nicht als erster Versuch).
  */
-function fillSlots(root, answers, api, { hint, onWrong = () => {}, onSettle = () => {}, maxLen = 2 } = {}) {
+function fillSlots(root, answers, api, { hint, onWrong = () => {}, onSettle = () => {}, maxLen = 2, failed = () => false } = {}) {
   const els = answers.map((_, i) => root.querySelector(`.slot[data-s="${i}"]`));
   const done = answers.map(() => false);
   const tries = answers.map(() => 0);
@@ -349,7 +359,7 @@ function fillSlots(root, answers, api, { hint, onWrong = () => {}, onSettle = ()
       api.done(false);
     } else {
       await api.correct({ target: els[i] });
-      api.done(wrongs === 0);
+      api.done(wrongs === 0 && !failed());
     }
   }
   function submit() {
@@ -505,22 +515,40 @@ function mountMauer(root, t, api) {
   fillSlots(root, answers, api, { hint: HINT.mauer });
 }
 
+const sign = op => (op === '-' ? '−' : '+');
+/** Die passende Rechnung einer Rechengeschichte und die mit der anderen Rechenart (grössere Zahl zuerst). */
+function rechnungen(story) {
+  const right = { a: story.a, b: story.b, op: story.op };
+  const other = story.op === '-' ? { a: story.a, b: story.b, op: '+' } : { a: Math.max(story.a, story.b), b: Math.min(story.a, story.b), op: '-' };
+  return { right, other };
+}
+
+/**
+ * Rechengeschichte: Koko liest vor. Zuerst wählt das Kind die passende Rechnung (14 − 8 oder 14 + 8),
+ * dann rechnet es sie aus. Eine falsche Wahl zählt wie ein Fehler beim ersten Versuch.
+ */
 function mountGeschichte(root, t, api) {
   const story = t.story;
+  const { right, other } = rechnungen(story);
+  const options = shuffle([right, other]);
+  const text = e => `${e.a} ${sign(e.op)} ${e.b}`;
   root.innerHTML = `<div class="calc"><div class="calc-left">
       <div class="story panel calc-story">
         <button class="listen-btn listen" aria-label="Vorlesen">${ICON.sound}</button>
         ${story.lines.map(l => `<p>${l}</p>`).join('')}
         <p class="q">${story.q}</p>
       </div>
-      <div class="equation panel small">${slot(0)}</div>
-      <button class="hint-btn">${ICON.bulb}<span>Hilfe</span></button>
+      <div class="rechnung-wahl">${options.map((e, k) => `<button class="choice panel choice-word rechnung" data-k="${k}">${text(e)}</button>`).join('')}</div>
+      <div class="equation panel small is-hidden"><span>${right.a}</span><span class="op">${sign(right.op)}</span><span>${right.b}</span><span class="op">=</span>${slot(0)}</div>
+      <button class="hint-btn" hidden>${ICON.bulb}<span>Hilfe</span></button>
       <div class="frame panel is-hidden">${frameSvg({ a: story.a, b: story.b, op: story.op, hide: 'c' })}</div>
     </div>${numpad()}</div>`;
-  let reading = 0;
+  const keys = [...root.querySelectorAll('.numpad .key:not(.key-ok)')];
+  keys.forEach(k => { k.disabled = true; });
+  let chosen = false, choseWrong = false, reading = 0;
   const read = async () => {
     const id = ++reading;
-    for (const line of [...story.lines, story.q]) {
+    for (const line of [...story.lines, story.q, ...(chosen ? [] : [P('geschichte_welche')])]) {
       if (id !== reading || !api.alive()) return;
       await speak(line);
     }
@@ -531,8 +559,30 @@ function mountGeschichte(root, t, api) {
   const hintBtn = root.querySelector('.hint-btn');
   const showFrame = () => { frame.classList.remove('is-hidden'); hintBtn.hidden = true; };
   hintBtn.addEventListener('click', () => { sfx('pop'); showFrame(); });
+
+  root.querySelector('.rechnung-wahl').addEventListener('click', e => {
+    const btn = e.target.closest('.rechnung');
+    if (!btn || chosen || btn.disabled) return;
+    reading++;
+    if (options[Number(btn.dataset.k)] !== right) {
+      choseWrong = true;
+      btn.disabled = true;
+      btn.classList.add('no');
+      api.wrong({ target: btn, say: P('geschichte_rechnung_hint') });
+      return;
+    }
+    chosen = true;
+    sfx('correct');
+    burst(btn, { n: 8, spread: 60 });
+    // Die gewählte Rechnung wandert in die Gleichung; jetzt sind die Zahlentasten dran.
+    root.querySelector('.rechnung-wahl').hidden = true;
+    root.querySelector('.equation').classList.remove('is-hidden');
+    hintBtn.hidden = false;
+    keys.forEach(k => { k.disabled = false; });
+    api.koko.say(P('geschichte_rechnen'));
+  });
   const answer = story.op === '+' ? story.a + story.b : story.a - story.b;
-  fillSlots(root, [answer], api, { hint: HINT.geschichte, onWrong: () => { reading++; showFrame(); } });
+  fillSlots(root, [answer], api, { hint: HINT.geschichte, onWrong: () => { reading++; showFrame(); }, failed: () => choseWrong });
   markSeen('r:' + story.id);
 }
 
@@ -824,7 +874,7 @@ export const zahlen = {
     if (kind === 'ze') return `Zahl ${t.n}`;
     if (kind === 'zehner') return `${t.a} ${t.op === '-' ? '−' : '+'} ${t.b}`;
     if (kind === 'mal') return t.mode === 'reihe' ? `${t.step}er-Reihe` : `${t.k} · ${t.step}`;
-    if (kind === 'geschichte') return t.story.q;
+    if (kind === 'geschichte') { const r = rechnungen(t.story).right; return `${t.story.q} (${r.a} ${sign(r.op)} ${r.b})`; }
     return null;
   },
 

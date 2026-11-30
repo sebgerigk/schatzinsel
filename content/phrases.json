@@ -132,14 +132,14 @@
   "strahl_hint": "Die dicken Knoten sind fünf, zehn und fünfzehn. Zähle von dort aus weiter.",
   "mauer_intro": "Das ist eine Zahlenmauer. Zwei Steine nebeneinander ergeben zusammen den Stein darüber.",
   "mauer_hint": "Zwei Steine nebeneinander sind zusammen so viel wie der Stein darüber.",
-  "geschichte_intro": "Hör gut zu! Ich erzähle dir eine Rechengeschichte.",
+  "geschichte_intro": "Hör gut zu! Ich erzähle dir eine Rechengeschichte. Welche Rechnung passt dazu?",
   "franken_intro": "Wie viel Geld ist das? Zähle alle Franken zusammen.",
   "franken_hint": "Zähle zuerst die Scheine, dann die Münzen.",
   "bezahlen_intro": "Willkommen im Hafenladen! Leg genau so viel Geld hin, wie es kostet. Dann tippe auf den Haken.",
   "bezahlen_zuviel": "Das ist zu viel. Tippe auf eine Münze auf dem Tisch, dann kommt sie zurück.",
   "bezahlen_zuwenig": "Das reicht noch nicht. Leg noch etwas dazu.",
-  "rappen_intro": "Das sind Rappen. Hundert Rappen sind ein Franken. Wie viele Rappen sind das?",
-  "rappen_hint": "Zähle in Zehnerschritten: zehn, zwanzig und so weiter.",
+  "rappen_intro": "Das sind Rappen. Hundert Rappen sind ein Franken, ein halber Franken sind 50 Rappen. Wie viele Rappen sind das?",
+  "rappen_hint": "Fang mit dem grössten Stück an. Das Stück mit dem halben Franken ist 50 Rappen. Dann zähle in Zehnerschritten weiter.",
   "haus_zehn": "Jetzt steht die Zehn auf dem Dach! Welche Zahlen ergeben zusammen zehn? Das sind Zehnerfreunde.",
   "strahl_nachbar": "Welche Zahlen wohnen neben der Möwe?",
   "familie_intro": "Das ist eine Aufgabenfamilie. Drei Zahlen gehören zusammen. Mit ihnen gibt es zwei Plusaufgaben und zwei Minusaufgaben.",
@@ -214,5 +214,8 @@
   "lage_hint_ou": "Schau noch einmal. Oben ist beim Himmel, unten beim Deck.",
   "spiegel_intro": "Das ist ein Spiegel. Male die andere Seite genau gleich, wie im Spiegel.",
   "spiegel_hint": "Schau, wie weit das Kästchen vom Spiegel weg ist.",
-  "gebiet_vulkan": "Hurra! Der Weg zum Vulkan ist frei!"
+  "gebiet_vulkan": "Hurra! Der Weg zum Vulkan ist frei!",
+  "geschichte_welche": "Welche Rechnung passt? Tippe sie an.",
+  "geschichte_rechnung_hint": "Schau genau: Kommt etwas dazu, rechnet man plus. Geht etwas weg, rechnet man minus.",
+  "geschichte_rechnen": "Genau! Jetzt rechne aus."
 }

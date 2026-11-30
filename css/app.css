@@ -411,6 +411,13 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .key-ok { background: var(--green); color: #fff; }
 .key-ok:disabled { background: #cfe6d5; color: #fff; }
 
+/* Rechengeschichten: zuerst die passende Rechnung wählen */
+.rechnung-wahl { display: flex; gap: 3vmin; justify-content: center; }
+.rechnung-wahl[hidden] { display: none; }
+.equation.is-hidden { display: none; }   /* erst nach der Wahl der Rechnung, sonst verrät sie die Lösung */
+.choice-word.rechnung { min-width: 24vmin; font-size: clamp(30px, 6.4vmin, 58px); }
+.numpad .key:disabled:not(.key-ok) { opacity: .4; }
+
 /* ---------- Recheninsel: Wie viele? (Blitzblick) und Grösser oder kleiner? ---------- */
 .blitz, .vergleich { display: flex; flex-direction: column; align-items: center; gap: 4vmin; }
 .blitz-board { position: relative; display: grid; place-items: center; min-width: 44vmin; min-height: 30vmin; padding: 2.4vmin 3vmin; background: #fff; overflow: hidden; }
