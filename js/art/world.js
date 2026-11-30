@@ -343,7 +343,10 @@ const gulls = (x, y) => `<g class="gulls" fill="none" stroke="${INK}" stroke-wid
   <path d="M${x} ${y} q10 -10 20 0 q10 -10 20 0"/><path d="M${x + 60} ${y - 30} q7 -7 14 0 q7 -7 14 0"/></g>`;
 
 /** Strand-Hintergrund für den Stationen-Bildschirm. */
-export function sceneSvg() {
+/** Hintergrund eines Inselgebiets: Strand, Dschungel oder Höhle. */
+export function sceneSvg(area = 'strand') {
+  if (area === 'dschungel') return jungleSvg();
+  if (area === 'hoehle') return caveSvg();
   return `<svg class="scene-svg" viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6f5"/><stop offset="1" stop-color="#e6f9ff"/></linearGradient>
@@ -385,6 +388,120 @@ export function sceneSvg() {
       <circle cx="-8" cy="-4" r="3" fill="${INK}" stroke="none"/><circle cx="8" cy="-4" r="3" fill="${INK}" stroke="none"/>
       <path d="M-6 6 Q0 11 6 6" fill="none" stroke-width="3"/>
     </g>
+  </g>
+  </svg>`;
+}
+
+/* ---------- Dschungel ---------- */
+
+/** Ein grosses Blatt mit Mittelrippe, Spitze nach oben, gedreht um rot Grad. */
+function leaf(x, y, rot, s = 1, fill = G2) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <path d="M0 0 Q-34 -60 0 -130 Q34 -60 0 0Z" fill="${fill}"/>
+    <path d="M0 -8 Q2 -60 0 -118" fill="none" stroke-width="3"/></g>`;
+}
+
+/** Herabhängende Liane mit kleinen Blättern. */
+function vine(x, len, sway = 1) {
+  let s = `<path d="M${x} -10 Q${x + 26 * sway} ${len / 2} ${x} ${len}" fill="none" stroke="#3d7f3f" stroke-width="7" stroke-linecap="round"/>`;
+  for (let k = 1; k < len / 46; k++) {
+    const y = k * 46, side = k % 2 ? 1 : -1, cx = x + Math.sin((y / len) * Math.PI) * 13 * sway;
+    s += `<ellipse cx="${cx + side * 14}" cy="${y}" rx="14" ry="8" transform="rotate(${side * 30} ${cx + side * 14} ${y})" fill="${G1}"/>`;
+  }
+  return s;
+}
+
+function fern(x, y, s = 1, flip = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})">
+    ${[-62, -38, -14, 10, 34].map(r => leaf(0, 0, r, 0.9, r % 2 ? G1 : G3)).join('')}</g>`;
+}
+
+function flower(x, y, color) {
+  return `<g transform="translate(${x} ${y})">
+    ${[0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-11" rx="8" ry="12" transform="rotate(${r})" fill="${color}"/>`).join('')}
+    <circle r="6" fill="${GOLD}"/></g>`;
+}
+
+function jungleSvg() {
+  return `<svg class="scene-svg" viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="jungleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f0a8"/><stop offset=".5" stop-color="#9fd486"/><stop offset="1" stop-color="#6fbf72"/></linearGradient>
+    <linearGradient id="pathG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d49a"/><stop offset="1" stop-color="#d1b26c"/></linearGradient>
+  </defs>
+  <rect width="1024" height="768" fill="url(#jungleG)"/>
+  <g fill="#7cc483" opacity=".7">
+    <rect x="150" y="60" width="38" height="420" rx="16"/><rect x="420" y="40" width="30" height="400" rx="14"/>
+    <rect x="690" y="70" width="34" height="420" rx="15"/><rect x="860" y="50" width="28" height="400" rx="12"/>
+    <circle cx="170" cy="90" r="90"/><circle cx="435" cy="60" r="80"/><circle cx="705" cy="96" r="96"/><circle cx="875" cy="70" r="70"/>
+  </g>
+  <path d="M0 330 Q260 290 520 318 Q800 350 1024 300 V768 H0Z" fill="#5fae62"/>
+  <path d="M0 360 Q260 320 520 348 Q800 380 1024 330 V768 H0Z" fill="url(#pathG)"/>
+  <g fill="#c8a764" opacity=".6">
+    <ellipse cx="260" cy="430" rx="22" ry="7"/><ellipse cx="640" cy="630" rx="26" ry="8"/><ellipse cx="840" cy="440" rx="18" ry="6"/><ellipse cx="420" cy="580" rx="20" ry="6"/>
+  </g>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 768 V180 Q22 120 60 110 Q98 120 100 180 V768Z" fill="${WOOD}"/>
+    <path d="M40 260 q14 30 0 60 M70 420 q-14 30 0 60" fill="none" stroke="${WOOD2}" stroke-width="5"/>
+    <path d="M1006 768 V200 Q1002 130 964 120 Q926 130 924 200 V768Z" fill="${WOOD}"/>
+    <path d="M984 300 q-14 30 0 60 M954 470 q14 30 0 60" fill="none" stroke="${WOOD2}" stroke-width="5"/>
+    ${vine(130, 230)}${vine(330, 150, -1)}${vine(610, 190)}${vine(880, 250, -1)}
+    ${leaf(40, 60, 150, 1.3)}${leaf(120, 20, 200, 1.1, G1)}${leaf(250, -10, 170, 1.2)}${leaf(380, 0, 195, 1, G1)}
+    ${leaf(520, -14, 165, 1.2)}${leaf(660, 0, 190, 1.05, G1)}${leaf(790, -10, 172, 1.25)}${leaf(930, 20, 200, 1.2, G1)}${leaf(1000, 60, 215, 1.3)}
+    ${fern(70, 768, 1.3)}${fern(960, 768, 1.25, -1)}${fern(520, 790, 0.9)}
+    ${flower(150, 660, '#ff6f91')}${flower(890, 650, '#ff9f43')}${flower(330, 720, '#ff6f91')}
+    <g class="butterfly" transform="translate(760 560)">
+      <ellipse cx="-12" cy="-6" rx="13" ry="10" fill="#7fd3f0"/><ellipse cx="12" cy="-6" rx="13" ry="10" fill="#7fd3f0"/>
+      <ellipse cx="-9" cy="9" rx="8" ry="7" fill="#b08cf0"/><ellipse cx="9" cy="9" rx="8" ry="7" fill="#b08cf0"/>
+      <path d="M0 -14 V16" stroke-width="5"/></g>
+  </g>
+  </svg>`;
+}
+
+/* ---------- Höhle ---------- */
+
+function crystals(x, y, s, colors) {
+  const [c1, c2] = colors;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-40 0 L-30 -70 L-14 -84 L-6 0Z" fill="${c1}"/><path d="M-30 -70 L-22 -40 L-14 -84" fill="#fff" opacity=".45" stroke="none"/>
+    <path d="M-8 0 L0 -120 L18 -138 L24 0Z" fill="${c2}"/><path d="M0 -120 L8 -70 L18 -138" fill="#fff" opacity=".45" stroke="none"/>
+    <path d="M22 0 L34 -60 L48 -66 L52 0Z" fill="${c1}"/></g>`;
+}
+
+function torch(x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <circle cx="0" cy="-58" r="46" fill="#ffd56b" opacity=".25" stroke="none"/>
+    <path d="M-8 0 L-12 -40 H12 L8 0Z" fill="${WOOD}"/>
+    <path class="flame" d="M0 -92 Q-22 -62 -12 -46 Q0 -36 12 -46 Q22 -62 0 -92Z" fill="#ff9f43"/>
+    <path d="M0 -76 Q-10 -60 -5 -50 Q0 -46 5 -50 Q10 -60 0 -76Z" fill="${GOLD}" stroke="none"/></g>`;
+}
+
+function caveSvg() {
+  const stalactites = [[40, 120], [130, 80], [210, 150], [300, 90], [390, 130], [480, 70], [570, 140], [650, 90], [740, 160], [830, 100], [920, 140], [1000, 90]]
+    .map(([x, h]) => `<path d="M${x - 34} -10 L${x} ${h} L${x + 34} -10Z" fill="#6f6589"/>`).join('');
+  return `<svg class="scene-svg" viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="caveG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8678a6"/><stop offset=".55" stop-color="#a596c2"/><stop offset="1" stop-color="#b9abd2"/></linearGradient>
+    <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4c8e4"/><stop offset="1" stop-color="#c1b3d8"/></linearGradient>
+  </defs>
+  <rect width="1024" height="768" fill="url(#caveG)"/>
+  <g fill="#9a8cb8" opacity=".7">
+    <ellipse cx="200" cy="250" rx="160" ry="90"/><ellipse cx="560" cy="210" rx="190" ry="80"/><ellipse cx="880" cy="260" rx="150" ry="90"/>
+  </g>
+  <path d="M0 340 Q260 300 520 330 Q800 362 1024 312 V768 H0Z" fill="#9c8eba"/>
+  <path d="M0 368 Q260 328 520 358 Q800 390 1024 340 V768 H0Z" fill="url(#floorG)"/>
+  <g fill="#a99bc6" opacity=".7">
+    <ellipse cx="250" cy="440" rx="20" ry="7"/><ellipse cx="660" cy="640" rx="26" ry="8"/><ellipse cx="830" cy="450" rx="16" ry="6"/><ellipse cx="430" cy="600" rx="22" ry="7"/>
+  </g>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    ${stalactites}
+    <path d="M0 768 V160 Q40 210 30 300 Q20 420 60 520 Q70 640 30 768Z" fill="#6f6589"/>
+    <path d="M1024 768 V170 Q984 230 996 320 Q1008 430 966 540 Q952 650 990 768Z" fill="#6f6589"/>
+    ${torch(96, 250)}${torch(928, 250)}
+    ${crystals(110, 768, 1.1, ['#7fd3f0', '#a8e6ff'])}${crystals(930, 768, 1.05, ['#ff9ecf', '#ffc4e1'])}${crystals(560, 790, 0.6, ['#b08cf0', '#d3bdfa'])}
+    <g transform="translate(330 712)"><ellipse rx="26" ry="10" fill="#8f82ad"/><ellipse cx="34" cy="6" rx="16" ry="7" fill="#8f82ad"/></g>
+    <g class="glint" transform="translate(780 700)">
+      <path d="M-16 0 L16 0 L12 -18 L-12 -18Z" fill="${WOOD}"/><path d="M-12 -18 Q0 -30 12 -18Z" fill="${GOLD}"/>
+      <path d="M22 -34 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4Z" fill="#fff" stroke-width="2.5"/></g>
   </g>
   </svg>`;
 }

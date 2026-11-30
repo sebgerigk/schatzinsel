@@ -1,11 +1,12 @@
-// Insel-Bildschirm: der Weg mit den Stationen. Er schlängelt sich in Reihen über den Strand
-// (quer zwei, hochkant mehr), damit alle Stationen ohne Wischen zu sehen sind.
+// Insel-Bildschirm: ein Gebiet der Insel (Strand, Dschungel, Höhle) mit höchstens 7 Stationen.
+// Der Weg schlängelt sich in Reihen über den Boden; am Ende führt ein Wegweiser ins nächste Gebiet,
+// das sich öffnet, sobald die letzte Station davor geschafft ist.
 import { register, go } from '../engine/router.js';
-import { getState, settings } from '../engine/storage.js';
+import { getState, settings, hasFlag, setFlag } from '../engine/storage.js';
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
 import { shake } from '../engine/util.js';
-import { ISLANDS, visibleStations } from '../content/stations.js';
+import { ISLANDS, visibleStations, areasOf } from '../content/stations.js';
 import { sceneSvg, chestSvg } from '../art/world.js';
 import { createKoko } from '../art/koko.js';
 import { ICON, coinSvg, starSvg } from '../art/icons.js';
@@ -52,25 +53,51 @@ function routePath(pts, colW) {
   return d;
 }
 
-register('island', (el, { island }) => {
+/** Wegweiser ins nächste (dir 1) oder vorige (dir -1) Gebiet, mit kleinem Bild des Ziels. */
+function signSvg(dir, target) {
+  const icon = {
+    strand: '<circle cx="62" cy="38" r="12" fill="#ffcb3d"/>',
+    dschungel: '<path d="M62 50 Q44 38 62 18 Q80 38 62 50Z" fill="#45b565"/><path d="M62 48 V24" fill="none" stroke-width="2.5"/>',
+    hoehle: '<path d="M52 50 L58 26 L64 20 L70 50Z" fill="#7fd3f0"/><path d="M64 50 L70 32 L76 50Z" fill="#ff9ecf"/>',
+  }[target] || '';
+  const board = dir > 0 ? 'M14 16 H96 L114 38 L96 60 H14Z' : 'M106 16 H24 L6 38 L24 60 H106Z';
+  return `<svg class="sign-svg" viewBox="0 0 120 124" aria-hidden="true"><g stroke="#3b2a20" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="54" y="52" width="12" height="68" rx="3" fill="#8a5530"/>
+    <path d="${board}" fill="#d9a066"/>${icon}</g></svg>`;
+}
+
+register('island', (el, { island, area: wantArea }) => {
   const isl = ISLANDS[island];
   const state = getState();
-  const list = visibleStations(isl, state);
-  const n = list.length;
+  const list = visibleStations(isl, state);   // alle sichtbaren Stationen: für Nummern und Freischalten
+  const areas = areasOf(isl, state);
   const stars = s => state.stars[s.id] || 0;
   const unlockAll = settings().unlockAll;   // Einstellung der Eltern
   // Offen: die erste Station, jede nach einer geschafften – und jede schon geschaffte (auch wenn davor eine neue eingefügt wurde).
   const unlocked = i => unlockAll || i === 0 || stars(list[i - 1]) > 0 || stars(list[i]) > 0;
+  const posOf = st => list.findIndex(x => x.id === st.id);
+  const areaOpen = k => k === 0 || unlocked(posOf(areas[k].list[0]));
   const allDone = list.every(s => stars(s) > 0);
   const nextIdx = list.findIndex(s => !(stars(s) > 0));
+  // Welches Gebiet? Das gewünschte, wenn es offen ist; sonst das mit der nächsten Station; sonst das letzte.
+  let ai = areas.findIndex(a => a.id === wantArea);
+  if (ai < 0 || !areaOpen(ai)) ai = nextIdx < 0 ? areas.length - 1 : areas.findIndex(a => a.list.some(s => s.id === list[nextIdx].id));
+  if (ai < 0) ai = 0;
+  const area = areas[ai];
+  const lastArea = ai === areas.length - 1;
+  const nextOpen = !lastArea && areaOpen(ai + 1);
+  // Ein neues Gebiet wird beim ersten Besuch angesagt.
+  const freshArea = ai > 0 && !hasFlag('gebiet', island + ':' + area.id);
+  if (ai > 0) setFlag('gebiet', island + ':' + area.id);
   // Der Kartentisch (freies Spielen) steht auf der Programmierinsel, sobald die „Lange Reise" geschafft ist.
   const table = island === 'programmieren' && (unlockAll || state.stars['prog-reise'] > 0);
 
+  const items = area.list.map(posOf);   // Plätze in list
   el.innerHTML = `
-    <div class="scene">${sceneSvg()}</div>
+    <div class="scene">${sceneSvg(area.id)}</div>
     <header class="hud">
       <button class="round-btn back" aria-label="Zurück zur Karte">${ICON.back}</button>
-      <div class="plank">${isl.name}</div>
+      <div class="plank">${isl.name}<span class="area-name">${area.name}</span></div>
       <div class="hud-right">
         ${table ? `<button class="round-btn tisch-btn" aria-label="Kartentisch">${tableSvg()}</button>` : ''}
         <div class="coins">${coinSvg()}<b>${state.coins}</b></div>
@@ -78,38 +105,37 @@ register('island', (el, { island }) => {
     </header>
     <div class="stations"><div class="track">
       <svg class="route" aria-hidden="true"><path/></svg>
-      ${list.map((s, i) => {
-        const open = unlocked(i);
+      ${ai > 0 ? `<button class="area-sign back-sign" data-go="${ai - 1}" aria-label="Zurück: ${areas[ai - 1].name}">${signSvg(-1, areas[ai - 1].id)}<span class="st-title">${areas[ai - 1].name}</span></button>` : ''}
+      ${items.map(i => {
+        const s = list[i], open = unlocked(i);
         return `<button class="station ${open ? 'open' : 'locked'} ${i === nextIdx ? 'next' : ''}" data-i="${i}">
           <span class="medal">${open ? i + 1 : ICON.lock}</span>
           <span class="st-stars">${[1, 2, 3].map(k => starSvg(k <= stars(s))).join('')}${(state.medals || {})[s.id] ? medalSvg() : ''}</span>
           <span class="st-title">${s.title}</span>
         </button>`;
       }).join('')}
-      <div class="goal ${allDone ? 'open' : ''}">${chestSvg()}</div>
+      ${lastArea ? `<div class="goal ${allDone ? 'open' : ''}">${chestSvg()}</div>`
+        : `<button class="area-sign next-sign ${nextOpen ? 'open' : 'locked'}" data-go="${ai + 1}" aria-label="Weiter: ${areas[ai + 1].name}">${signSvg(1, areas[ai + 1].id)}<span class="st-title">${nextOpen ? '' : ICON.lock}${areas[ai + 1].name}</span></button>`}
     </div></div>`;
 
   const koko = createKoko();
   el.appendChild(koko.el);
-  if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
+  if (freshArea) koko.say(P('gebiet_' + area.id));
+  else if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
 
-  // Stationen auf die Fläche verteilen – neu, sobald sich die Grösse ändert (iPad drehen).
+  // Alles auf die Fläche verteilen – neu, sobald sich die Grösse ändert (iPad drehen).
   const scroller = el.querySelector('.stations');
-  const buttons = [...el.querySelectorAll('.station')];
-  const goalEl = el.querySelector('.goal');
+  const placed = [...el.querySelectorAll('.track > button, .track > .goal')];
   const route = el.querySelector('.route');
   function place() {
     const w = scroller.clientWidth, h = scroller.clientHeight;
     if (!w || !h) return;
     const vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
-    const { pts, colW, m, font } = layout(n + 1, w, h, vmin);
+    const { pts, colW, m, font } = layout(placed.length, w, h, vmin);
     scroller.style.setProperty('--m', m + 'px');
     scroller.style.setProperty('--colw', colW + 'px');
     scroller.style.setProperty('--font', font + 'px');
-    buttons.forEach((b, i) => { b.style.left = pts[i].x + 'px'; b.style.top = pts[i].y + 'px'; });
-    const g = pts[n];
-    goalEl.style.left = g.x + 'px';
-    goalEl.style.top = g.y + 'px';
+    placed.forEach((b, i) => { b.style.left = pts[i].x + 'px'; b.style.top = pts[i].y + 'px'; });
     route.setAttribute('viewBox', `0 0 ${w} ${h}`);
     route.querySelector('path').setAttribute('d', routePath(pts, colW));
   }
@@ -120,6 +146,14 @@ register('island', (el, { island }) => {
   el.querySelector('.back').addEventListener('click', () => { sfx('tap'); go('map'); });
   if (table) el.querySelector('.tisch-btn').addEventListener('click', () => { sfx('pop'); go('kartentisch'); });
   scroller.addEventListener('click', e => {
+    const sign = e.target.closest('.area-sign');
+    if (sign) {
+      const k = Number(sign.dataset.go);
+      if (!areaOpen(k)) { sfx('wrong'); shake(sign); koko.say(P('gebiet_zu')); return; }
+      sfx('sail');
+      go('island', { island, area: areas[k].id });
+      return;
+    }
     const btn = e.target.closest('.station');
     if (!btn) return;
     const i = Number(btn.dataset.i);

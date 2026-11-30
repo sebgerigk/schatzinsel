@@ -311,6 +311,14 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 }
 .station.locked .st-title { opacity: .7; }
 .goal { position: absolute; translate: -50% -50%; width: calc(var(--m, 13.5vmin) * 1.3); }
+/* Wegweiser in ein anderes Gebiet der Insel */
+.area-sign { position: absolute; translate: -50% calc(var(--m, 13.5vmin) / -2); width: var(--colw, 24vmin); display: flex; flex-direction: column; align-items: center; gap: .5vmin; }
+.sign-svg { width: calc(var(--m, 13.5vmin) * 1.2); height: auto; transition: transform .1s; }
+.area-sign:active .sign-svg { transform: scale(.94); }
+.area-sign.next-sign.open .sign-svg { animation: pulse 1.6s ease-in-out infinite; }
+.area-sign.locked .sign-svg { filter: grayscale(.6); opacity: .8; }
+.area-sign .st-title svg { width: 1em; height: 1em; vertical-align: -.12em; margin-right: .2em; }
+.plank .area-name { display: block; font-size: .55em; line-height: 1.1; opacity: .92; }
 .goal:not(.open) { filter: saturate(.75); }
 
 /* ---------- Schatztruhe ---------- */

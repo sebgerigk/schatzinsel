@@ -170,5 +170,8 @@
   "satz_genau_ja": "Genau! Das stimmt.",
   "satz_genau_nein": "Genau! Das stimmt nicht.",
   "satz_schau": "Schau nochmal:",
-  "strahl_knapp": "Ganz knapp daneben! Schau nochmal genau."
+  "strahl_knapp": "Ganz knapp daneben! Schau nochmal genau.",
+  "gebiet_dschungel": "Hurra! Der Weg in den Dschungel ist frei!",
+  "gebiet_hoehle": "Hurra! Der Weg in die Höhle ist frei!",
+  "gebiet_zu": "Dieser Weg ist noch zu. Schaffe zuerst die Stationen hier!"
 }

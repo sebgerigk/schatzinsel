@@ -4,7 +4,7 @@ import { awardStation, getState, coinsLeft } from '../engine/storage.js';
 import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
 import { h, pick, wait, withTimeout, shake, burst, confetti } from '../engine/util.js';
-import { ISLANDS } from '../content/stations.js';
+import { ISLANDS, visibleStations, areaOfStation } from '../content/stations.js';
 import { rechnen } from '../games/rechnen.js';
 import { lesen } from '../games/lesen.js';
 import { schreiben } from '../games/schreiben.js';
@@ -55,7 +55,22 @@ register('round', (el, { island, idx }) => {
   const dots = [...el.querySelectorAll('.progress i')];
   const koko = createKoko();
   el.appendChild(koko.el);
-  el.querySelector('.back').addEventListener('click', () => { sfx('tap'); go('island', { island }); });
+  const here = areaOfStation(isl, idx);
+  el.querySelector('.back').addEventListener('click', () => { sfx('tap'); go('island', { island, area: here }); });
+
+  /**
+   * „Weiter“: Die nächste Station startet gleich, wenn sie neu ist und im selben Gebiet liegt.
+   * Sonst geht es zur Insel – bei einem frisch geöffneten Gebiet gleich dorthin (Koko sagt es an).
+   */
+  function goOn(gotStar) {
+    const st = getState();
+    const vis = visibleStations(isl, st);
+    const next = vis[vis.findIndex(s => s.idx === idx) + 1];
+    const fresh = gotStar && next && !(st.stars[next.id] > 0);
+    const nextArea = next && areaOfStation(isl, next.idx);
+    if (fresh && nextArea === here) return go('round', { island, idx: next.idx });
+    go('island', { island, area: fresh ? nextArea : here });
+  }
 
   function makeApi(ready) {
     return {
@@ -126,7 +141,7 @@ register('round', (el, { island, idx }) => {
     </div>`);
     area.appendChild(panel);
     panel.querySelector('.again').addEventListener('click', () => { sfx('tap'); go('round', { island, idx }); });
-    panel.querySelector('.cont').addEventListener('click', () => { sfx('tap'); go('island', { island }); });
+    panel.querySelector('.cont').addEventListener('click', () => { sfx('tap'); goOn(true); });
 
     sfx('fanfare');
     confetti();
@@ -172,7 +187,7 @@ register('round', (el, { island, idx }) => {
     </div>`);
     area.appendChild(panel);
     panel.querySelector('.again').addEventListener('click', () => { sfx('tap'); go('round', { island, idx }); });
-    panel.querySelector('.cont').addEventListener('click', () => { sfx('tap'); go('island', { island }); });
+    panel.querySelector('.cont').addEventListener('click', () => { sfx('tap'); goOn(false); });
     sfx('pop');
     panel.classList.add('ready');
     await koko.say(P('result0'));

@@ -6,6 +6,8 @@ export const ISLANDS = {
   lesen: {
     name: 'Leseinsel',
     welcome: 'welcome_lesen',
+    // Gebiete: jedes beginnt mit dieser Station (höchstens 7 Stationen pro Gebiet)
+    areas: [['strand', 'lesen-wortbild'], ['dschungel', 'lesen-ei-ie']],
     stations: [
       { id: 'lesen-wortbild', title: 'Wort und Bild', game: 'lesen', opts: { kind: 'wortbild', maxLen: 5 } },
       { id: 'lesen-bildwort', title: 'Bild und Wort', game: 'lesen', opts: { kind: 'bildwort', maxLen: 5 } },
@@ -25,6 +27,7 @@ export const ISLANDS = {
   schreiben: {
     name: 'Schreibinsel',
     welcome: 'welcome_schreiben',
+    areas: [['strand', 'schreiben-woerter'], ['dschungel', 'schreiben-hoeren']],
     stations: [
       { id: 'schreiben-woerter', title: 'Wörter bauen', game: 'schreiben', opts: { kind: 'tiles', maxLen: 4 } },
       { id: 'schreiben-lang', title: 'Lange Wörter', game: 'schreiben', opts: { kind: 'tiles', minLen: 5 } },
@@ -40,6 +43,8 @@ export const ISLANDS = {
   rechnen: {
     name: 'Recheninsel',
     welcome: 'welcome_rechnen',
+    // Strand: bis 10 und Zahlenraum 20 · Dschungel: über den Zehner und Anwenden · Höhle: Grössen und 2. Klasse
+    areas: [['strand', 'rechnen-plus10'], ['dschungel', 'rechnen-doppelt'], ['hoehle', 'rechnen-uhr']],
     // Stufen: 1) bis 10 · 2) Zahlenraum 20 ohne Zehnerübergang · 3) Verdoppeln/Halbieren als Brücke,
     // dann über den Zehner (Plus, dann Minus über die Umkehraufgaben) · 4) Anwenden und Grössen ·
     // 5) Übergang zur 2. Klasse (bis 100, Einmaleins).
@@ -74,6 +79,8 @@ export const ISLANDS = {
   programmieren: {
     name: 'Programmierinsel',
     welcome: 'welcome_programmieren',
+    // Strand und Dschungel: Teil 1 (Pfeile) · Höhle: Teil 2 (Steuerrad)
+    areas: [['strand', 'prog-ablauf'], ['dschungel', 'prog-muster'], ['hoehle', 'prog-steuerrad']],
     stations: [
       // Teil 1 – Bildschirm-Pfeile (erste Klasse). set: Kartensatz aus content/seekarten.json
       { id: 'prog-ablauf', title: 'Was kommt zuerst?', game: 'denken', opts: { kind: 'ablauf' } },
@@ -103,6 +110,29 @@ export const MERGED = {
   'rechnen-nachbarn': 'rechnen-zahlenseil',
   'rechnen-luecke': 'rechnen-familie',
 };
+
+export const AREA_NAMES = { strand: 'Strand', dschungel: 'Dschungel', hoehle: 'Höhle' };
+export const MAX_PER_AREA = 7;
+
+/**
+ * Die Gebiete einer Insel mit ihren sichtbaren Stationen (leere Gebiete fallen weg, z. B. wenn
+ * Teil 2 der Programmierinsel ausgeblendet ist). list: Stationen wie bei visibleStations.
+ */
+export function areasOf(isl, state) {
+  const visible = visibleStations(isl, state);
+  const starts = isl.areas.map(([id, first]) => ({ id, at: isl.stations.findIndex(s => s.id === first) }));
+  return starts.map((a, k) => ({
+    id: a.id, name: AREA_NAMES[a.id],
+    list: visible.filter(s => s.idx >= a.at && (k + 1 >= starts.length || s.idx < starts[k + 1].at)),
+  })).filter(a => a.list.length);
+}
+
+/** In welchem Gebiet liegt diese Station? */
+export function areaOfStation(isl, stationIdx) {
+  let id = isl.areas[0][0];
+  for (const [aid, first] of isl.areas) if (isl.stations.findIndex(s => s.id === first) <= stationIdx) id = aid;
+  return id;
+}
 
 /** Stationen, die mit den aktuellen Einstellungen gezeigt werden (idx = Platz in der vollen Liste). */
 export function visibleStations(isl, state) {
