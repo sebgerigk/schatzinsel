@@ -199,6 +199,8 @@ function mountSpiegel(root, t, api) {
 
 export const formen = {
   intro: (opts, t) => P(t.kind.startsWith('formen') ? 'formen_' + t.such : t.kind + '_intro'),
+  /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
+  label: t => (t.kind === 'lage' ? P('lage_' + t.frage) : t.kind === 'spiegel' ? 'Spiegelbild ergänzen' : `${NAMEN[t.such]} finden`),
   makeTasks({ kind }) {
     if (kind === 'lage') return makeLage();
     if (kind === 'spiegel') return makeSpiegel();

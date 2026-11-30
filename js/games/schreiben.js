@@ -50,6 +50,13 @@ const INTRO = { trace: 'trace_intro', tiles: 'tiles_intro', gap: 'gap_intro', do
 
 export const schreiben = {
   intro: opts => P(INTRO[opts.kind]),
+  /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
+  label(t) {
+    if (t.kind === 'gross') return `${t.noun ? t.text : t.text.toLowerCase()} (${t.noun ? 'gross' : 'klein'})`;
+    if (t.kind === 'gap' || t.kind === 'doppel') return `${t.w.w} (${t.gap.answer})`;
+    if (t.kind === 'trace') return t.ch;
+    return t.w ? t.w.w : null;
+  },
 
   makeTasks({ kind, chars = '', minLen = 0, maxLen = 99, n, maxLv = 4 }) {
     // maxLv: nur Wörter bis zu dieser Rechtschreib-Stufe (1 lautgetreu … 4 Merkwörter, siehe stufen.js)

@@ -1,6 +1,6 @@
 // Eine Runde an einer Station: Aufgaben nacheinander, Fortschritt, Belohnung am Ende.
 import { register, go } from '../engine/router.js';
-import { awardStation, getState, coinsLeft } from '../engine/storage.js';
+import { awardStation, getState, coinsLeft, noteTask } from '../engine/storage.js';
 import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
 import { h, pick, wait, withTimeout, shake, burst, confetti } from '../engine/util.js';
@@ -95,6 +95,8 @@ register('round', (el, { island, idx }) => {
       done(ok, { best = false } = {}) {
         if (!alive) return;
         if (ok) firstTry++;
+        // Für die Fehlerübersicht der Eltern: die Aufgabe in Klartext (nicht jedes Spiel kann das)
+        if (game.label) noteTask(station.id, game.label(tasks[i]), ok);
         if (!best) allBest = false;
         dots[i].classList.remove('now');
         dots[i].classList.add(ok ? 'done' : 'miss');
@@ -127,7 +129,7 @@ register('round', (el, { island, idx }) => {
     const medalGame = !!(game.hasMedal && game.hasMedal(station.opts));
     const hadMedal = !!(getState().medals || {})[station.id];
     const medal = medalGame && allBest && stars > 0;
-    const coins = awardStation(station.id, stars, medal);
+    const coins = awardStation(station.id, stars, medal, ratio);
     const hasNext = idx + 1 < isl.stations.length;
     area.innerHTML = '';
     if (stars === 0) return tryAgain();

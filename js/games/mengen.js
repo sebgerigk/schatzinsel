@@ -157,6 +157,9 @@ const INTRO = { 'blitz-wuerfel': 'blitz_intro', 'blitz-feld': 'blitz_feld', 'bli
 
 export const mengen = {
   intro: (opts, t) => P(INTRO[t.kind]),
+  /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
+  label: t => (t.kind === 'vergleich' ? `${t.a} ${t.answer} ${t.b}`
+    : `${t.answer} Punkte (${t.mode === 'feld' ? 'Zehnerfeld' : t.mode === 'zwei' ? 'zwei Würfel' : 'Würfel'})`),
   makeTasks({ kind, n }) {
     return kind === 'vergleich' ? makeVergleich(n) : makeBlitz(n);
   },

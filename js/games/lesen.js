@@ -89,8 +89,21 @@ export function lautStellen(word) {
   return out;
 }
 
+const STELLE_NAME = { anfang: 'am Anfang', mitte: 'in der Mitte', ende: 'am Ende' };
+
 export const lesen = {
   intro: (opts, task) => P(task.kind + '_intro'),
+  /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
+  label(t) {
+    if (t.kind === 'buchstabe') return `${t.w.w}: Anfangsbuchstabe ${t.w.w[0]}`;
+    if (t.kind === 'lautort') return `${t.w.w}: ${t.ch.toUpperCase()} ${STELLE_NAME[t.pos]}`;
+    if (t.kind === 'klatschen') return `${t.w.w}: ${sylCount(t.w)} ${sylCount(t.w) > 1 ? 'Silben' : 'Silbe'}`;
+    if (t.kind === 'anlaut') return `${t.w.w}: fängt mit ${anlaut(t.w.w)} an`;
+    if (t.kind === 'reim') return `${t.a.w} – ${t.b.w}`;
+    if (t.s) return t.s.t;
+    if (t.story) return t.story.q;
+    return t.w ? t.w.w : null;
+  },
 
   makeTasks({ kind, minLen = 0, maxLen = 99, match = null, n, maxLv = 4 }) {
     const upTo = w => w.lv <= maxLv;

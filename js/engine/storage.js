@@ -55,6 +55,9 @@ const defaults = () => ({
   // Kompass-Medaillen (Station -> true) und was am Kartentisch entstanden ist
   medals: {},
   werkstatt: { bilder: [], raetsel: [] },
+  // Für den Elternbereich: zuletzt falsch gelöste Aufgaben je Station und wie viel Prozent der letzten Runde
+  // beim ersten Versuch richtig waren
+  errors: {}, score: {},
 });
 
 function load() {
@@ -182,8 +185,27 @@ export const COINS_PER_STATION = 6;
 /** Wie viele Münzen es an dieser Station noch zu verdienen gibt. */
 export const coinsLeft = id => Math.max(0, COINS_PER_STATION - ((state.earned || {})[id] || 0));
 
-/** Trägt eine geschaffte Station ein. Jede Runde bringt Münzen (zurückgegeben), die beste Wertung bleibt. */
-export function awardStation(id, stars, medal = false) {
+/** Höchstens so viele falsch gelöste Aufgaben merkt sich jede Station. */
+const MAX_ERRORS = 6;
+
+/**
+ * Merkt sich eine Aufgabe für die Fehlerübersicht der Eltern: falsch gelöst kommt sie nach vorn,
+ * beim nächsten richtigen Lösen fällt sie wieder heraus. label: die Aufgabe in Klartext („14 − 8").
+ */
+export function noteTask(id, label, ok) {
+  if (!label) return;
+  state.errors = state.errors || {};
+  const list = (state.errors[id] || []).filter(e => e.x !== label);
+  if (!ok) list.unshift({ x: label, d: todayKey() });
+  if (list.length) state.errors[id] = list.slice(0, MAX_ERRORS);
+  else delete state.errors[id];
+}
+
+/**
+ * Trägt eine geschaffte Station ein. Jede Runde bringt Münzen (zurückgegeben), die beste Wertung bleibt.
+ * ratio: Anteil der Aufgaben, die beim ersten Versuch richtig waren.
+ */
+export function awardStation(id, stars, medal = false, ratio = null) {
   // Eine Station, die schon drei Sterne hat, bringt beim Wiederholen höchstens noch eine Münze –
   // und insgesamt gibt es an einer Station nie mehr als COINS_PER_STATION.
   const wanted = (state.stars[id] || 0) >= 3 ? Math.min(stars, 1) : stars;
@@ -197,6 +219,12 @@ export function awardStation(id, stars, medal = false) {
   state.last = state.last || {};
   state.last[id] = todayKey();
   if (stars > (state.stars[id] || 0)) state.stars[id] = stars;
+  if (ratio !== null) {
+    state.score = state.score || {};
+    state.score[id] = Math.round(ratio * 100);
+    // Alles beim ersten Versuch richtig: Die alten Fehler dieser Station sind erledigt.
+    if (ratio === 1 && state.errors) delete state.errors[id];
+  }
   save();
   return coins;
 }

@@ -809,6 +809,24 @@ function mountMal(root, t, api) {
 
 export const zahlen = {
   intro: (opts, t) => P((t.first && FIRST[t.kind]) || AGAIN[t.kind] || INTRO[opts.kind] || INTRO2[opts.kind]),
+  /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
+  label(t) {
+    const kind = t.kind.split('-')[0];
+    if (kind === 'haus') return `Zahlenhaus mit ${t.roof}`;
+    if (kind === 'strahl') return t.mode === 'nachbar' ? `Nachbarn von ${t.n}` : `Zahl ${t.n} am Seil`;
+    if (kind === 'familie') return `Familie ${t.family.join(', ')}`;
+    if (kind === 'kette') return `Rechenkette ab ${t.start}`;
+    if (kind === 'uhr') return `${t.h} Uhr`;
+    if (kind === 'mauer') return `Zahlenmauer mit ${t.rows[t.rows.length - 1][0]}`;
+    if (kind === 'franken') return `${t.sum} Franken`;
+    if (kind === 'rappen') return `${t.sum} Rappen`;
+    if (kind === 'bezahlen') return `${t.name} für ${t.price} Fr.`;
+    if (kind === 'ze') return `Zahl ${t.n}`;
+    if (kind === 'zehner') return `${t.a} ${t.op === '-' ? '−' : '+'} ${t.b}`;
+    if (kind === 'mal') return t.mode === 'reihe' ? `${t.step}er-Reihe` : `${t.k} · ${t.step}`;
+    if (kind === 'geschichte') return t.story.q;
+    return null;
+  },
 
   makeTasks({ kind, n }) {
     // Aufgabenart je Aufgabe (z. B. strahl-tap); first: das erste Mal in dieser Runde

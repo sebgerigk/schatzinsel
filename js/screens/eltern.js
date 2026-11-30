@@ -22,6 +22,23 @@ const honors = () => SHIPYARD.flatMap(c => c.items).filter(item => item.needs)
   .map(item => ({ name: item.name, ...achievement(item.needs, getState()) }));
 const countSeen = prefix => Object.keys(getState().seen || {}).filter(k => k.startsWith(prefix)).length;
 
+/**
+ * Was das Kind noch übt: Stationen, in denen zuletzt weniger als 60 % beim ersten Versuch richtig waren,
+ * und die zuletzt falsch gelösten Aufgaben je Station (sie fallen heraus, sobald sie richtig gelöst werden).
+ */
+function practiceHtml(st) {
+  const score = st.score || {}, errors = st.errors || {};
+  const all = ISLAND_ORDER.flatMap(id => ISLANDS[id].stations.map(s => ({ ...s, island: ISLANDS[id].name })));
+  const title = s => s.title.replace(/\u00ad/g, '');
+  const weak = all.filter(s => score[s.id] !== undefined && score[s.id] < 60);
+  const withErrors = all.filter(s => (errors[s.id] || []).length);
+  const pct = s => (score[s.id] !== undefined ? ` <small>(letzte Runde ${score[s.id]} % beim ersten Versuch richtig)</small>` : '');
+  return `<h3>Das übt Ihr Kind noch</h3>
+    <p>${weak.length ? `<b>Übt noch:</b> ${weak.map(title).join(', ')}` : 'In allen gespielten Stationen war zuletzt mindestens 60 % beim ersten Versuch richtig.'}</p>
+    ${withErrors.length ? `<p>Zuletzt falsch gelöst:</p><ul class="fehler">${withErrors.map(s => `<li><b>${title(s)}</b>${pct(s)}: ${errors[s.id].map(e => e.x).join(' · ')}</li>`).join('')}</ul>
+    <p class="hint">Eine Aufgabe verschwindet aus der Liste, sobald Ihr Kind sie richtig löst. Eine Runde ganz ohne Fehler leert die Liste der Station.</p>` : ''}`;
+}
+
 function progressHtml() {
   const st = getState();
   let total = 0, got = 0, done = 0, count = 0;
@@ -39,6 +56,7 @@ function progressHtml() {
   }).join('');
   const days = lastDays(7);
   const max = Math.max(10, ...days.map(d => d.min));
+  const practice = practiceHtml(st);
   return `
     <div class="cards">
       <div class="card"><b>${got} / ${total}</b><span>Sterne</span></div>
@@ -46,6 +64,7 @@ function progressHtml() {
       <div class="card"><b>${st.coins}</b><span>Goldmünzen</span></div>
       <div class="card"><b>${minutesToday()} min</b><span>heute gespielt</span></div>
     </div>
+    ${practice}
     <h3>Spielzeit der letzten 7 Tage</h3>
     <div class="bars">${days.map(d => `<div class="bar"><i style="height:${Math.round(d.min / max * 100)}%"></i><b>${d.min}</b><span>${d.label}</span></div>`).join('')}</div>
     <h3>Geübt</h3>

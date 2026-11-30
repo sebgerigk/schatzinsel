@@ -98,6 +98,8 @@ const hintFor = t => HINT[t.kind] || (t.op === '-' ? 'calc_hint_minus' : 'calc_h
 
 export const rechnen = {
   intro: opts => P(INTRO[opts.kind] || 'calc_intro'),
+  /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
+  label: t => (t.hide === 'half' ? `Hälfte von ${t.a + t.b}` : `${t.a} ${t.op === '-' ? '−' : '+'} ${t.b}`),
 
   makeTasks({ kind, n = 8 }) {
     const seen = new Set();

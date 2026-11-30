@@ -186,6 +186,8 @@ html.caps .sentence { font-size: clamp(28px, 5.6vmin, 52px); }
 /* Für Erwachsene: normale Schrift, keine erzwungenen Grossbuchstaben, Text markierbar. */
 html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #app .gate, html.caps #app .gate button { text-transform: none; }
 .screen-eltern { background: #f6ecd2; display: flex; flex-direction: column; font-family: system-ui, -apple-system, sans-serif; font-size: 17px; line-height: 1.45; padding-top: env(safe-area-inset-top); animation: none; }
+.screen-eltern ul.fehler { margin: .2em 0 .6em; padding-left: 1.2em; }
+.screen-eltern ul.fehler li { margin: .25em 0; }
 .eltern-head { display: flex; align-items: center; gap: 16px; padding: 14px 18px 8px; }
 .eltern-head h1 { font-size: 26px; font-weight: 800; }
 .eltern-tabs { display: flex; gap: 8px; padding: 6px 18px 12px; flex-wrap: wrap; }
