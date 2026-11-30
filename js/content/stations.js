@@ -7,12 +7,17 @@ export const ISLANDS = {
     name: 'Leseinsel',
     welcome: 'welcome_lesen',
     // Gebiete: jedes beginnt mit dieser Station (höchstens 7 Stationen pro Gebiet)
-    areas: [['strand', 'lesen-wortbild'], ['dschungel', 'lesen-ei-ie']],
+    // Strand: Laute und Silben hören · Dschungel: Wörter lesen · Höhle: Sätze und Geschichten
+    areas: [['strand', 'lesen-buchstabe'], ['dschungel', 'lesen-wortbild'], ['hoehle', 'lesen-lang']],
+    // maxLv: nur Wörter bis zu dieser Rechtschreib-Stufe (siehe stufen.js)
     stations: [
-      { id: 'lesen-wortbild', title: 'Wort und Bild', game: 'lesen', opts: { kind: 'wortbild', maxLen: 5 } },
-      { id: 'lesen-bildwort', title: 'Bild und Wort', game: 'lesen', opts: { kind: 'bildwort', maxLen: 5 } },
-      { id: 'lesen-anlaut', title: 'Wie fängt es an?', game: 'lesen', opts: { kind: 'anlaut' } },
-      { id: 'lesen-silben', title: 'Silben bauen', game: 'lesen', opts: { kind: 'silben' } },
+      { id: 'lesen-buchstabe', title: 'Welcher Buchstabe?', game: 'lesen', opts: { kind: 'buchstabe' } },
+      { id: 'lesen-anlaut', title: 'Wie fängt es an?', game: 'lesen', opts: { kind: 'anlaut', maxLv: 2 } },
+      { id: 'lesen-lautort', title: 'Wo hörst du es?', game: 'lesen', opts: { kind: 'lautort' } },
+      { id: 'lesen-klatschen', title: 'Silben klatschen', game: 'lesen', opts: { kind: 'klatschen' } },
+      { id: 'lesen-silben', title: 'Silben bauen', game: 'lesen', opts: { kind: 'silben', maxLv: 2 } },
+      { id: 'lesen-wortbild', title: 'Wort und Bild', game: 'lesen', opts: { kind: 'wortbild', maxLen: 5, maxLv: 1 } },
+      { id: 'lesen-bildwort', title: 'Bild und Wort', game: 'lesen', opts: { kind: 'bildwort', maxLen: 5, maxLv: 2 } },
       { id: 'lesen-reim', title: 'Reimwörter', game: 'lesen', opts: { kind: 'reim' } },
       // match: nur Wörter, in denen dieser Laut vorkommt
       { id: 'lesen-sch', title: 'Wörter mit Sch', game: 'lesen', opts: { kind: 'mix', match: 'sch' } },
@@ -28,43 +33,56 @@ export const ISLANDS = {
     name: 'Schreibinsel',
     welcome: 'welcome_schreiben',
     areas: [['strand', 'schreiben-woerter'], ['dschungel', 'schreiben-hoeren']],
+    // Die Wörter werden schwieriger: zuerst lautgetreu, dann mit sch/ei/au, dann doppelte Buchstaben, im Diktat alle.
     stations: [
-      { id: 'schreiben-woerter', title: 'Wörter bauen', game: 'schreiben', opts: { kind: 'tiles', maxLen: 4 } },
-      { id: 'schreiben-lang', title: 'Lange Wörter', game: 'schreiben', opts: { kind: 'tiles', minLen: 5 } },
+      { id: 'schreiben-woerter', title: 'Wörter bauen', game: 'schreiben', opts: { kind: 'tiles', maxLen: 4, maxLv: 1 } },
+      { id: 'schreiben-lang', title: 'Lange Wörter', game: 'schreiben', opts: { kind: 'tiles', minLen: 5, maxLv: 2 } },
       { id: 'schreiben-luecke', title: 'Welcher Laut fehlt?', game: 'schreiben', opts: { kind: 'gap' } },
       { id: 'schreiben-doppelt', title: 'Einer oder zwei?', game: 'schreiben', opts: { kind: 'doppel' } },
-      { id: 'schreiben-hoeren', title: 'Hören und bauen', game: 'schreiben', opts: { kind: 'hoeren', maxLen: 5 } },
+      { id: 'schreiben-hoeren', title: 'Hören und bauen', game: 'schreiben', opts: { kind: 'hoeren', maxLen: 5, maxLv: 3 } },
       // lower: true -> wird ausgeblendet, wenn „nur Grossbuchstaben" eingeschaltet ist
       { id: 'schreiben-grossklein', title: 'Gross oder klein?', lower: true, game: 'schreiben', opts: { kind: 'gross' } },
-      { id: 'schreiben-tippen', title: 'Wörter schreiben', game: 'schreiben', opts: { kind: 'tippen', maxLen: 5 } },
+      { id: 'schreiben-tippen', title: 'Wörter schreiben', game: 'schreiben', opts: { kind: 'tippen', maxLen: 5, maxLv: 3 } },
+      // Ganzes Wort schreiben, dann prüfen und vergleichen
       { id: 'schreiben-diktat', title: 'Diktat', game: 'schreiben', opts: { kind: 'diktat', maxLen: 7 } },
     ],
   },
   rechnen: {
     name: 'Recheninsel',
     welcome: 'welcome_rechnen',
-    // Strand: bis 10 und Zahlenraum 20 · Dschungel: über den Zehner und Anwenden · Höhle: Grössen und 2. Klasse
-    areas: [['strand', 'rechnen-plus10'], ['dschungel', 'rechnen-doppelt'], ['hoehle', 'rechnen-uhr']],
-    // Stufen: 1) bis 10 · 2) Zahlenraum 20 ohne Zehnerübergang · 3) Verdoppeln/Halbieren als Brücke,
-    // dann über den Zehner (Plus, dann Minus über die Umkehraufgaben) · 4) Anwenden und Grössen ·
+    // Strand: Mengen, Lage, Formen, bis 10 · Dschungel: Zahlenraum 20 und über den Zehner ·
+    // Höhle: Anwenden, Spiegeln und Uhr · Vulkan: Geld und Übergang zur 2. Klasse
+    areas: [['strand', 'rechnen-mengen'], ['dschungel', 'rechnen-vergleichen'], ['hoehle', 'rechnen-familie'], ['vulkan', 'rechnen-franken']],
+    // Stufen: 1) Mengen sehen, Lage und Formen, bis 10 · 2) Zahlenraum 20 ohne Zehnerübergang ·
+    // 3) Verdoppeln/Halbieren als Brücke, dann über den Zehner (Plus, dann Minus) · 4) Anwenden und Grössen ·
     // 5) Übergang zur 2. Klasse (bis 100, Einmaleins).
     stations: [
+      // Würfel- und Fünferbilder auf einen Blick erkennen
+      { id: 'rechnen-mengen', title: 'Wie viele?', game: 'mengen', opts: { kind: 'blitz' } },
+      // Lagebegriffe: über, unter, links, rechts
+      { id: 'rechnen-lage', title: 'Wo liegt es?', game: 'formen', opts: { kind: 'lage' } },
       { id: 'rechnen-plus10', title: 'Plus bis 10', game: 'rechnen', opts: { kind: 'plus10' } },
       { id: 'rechnen-minus10', title: 'Minus bis 10', game: 'rechnen', opts: { kind: 'minus10' } },
       // Zahlenhaus enthält die Zehnerfreunde (Dach 10)
       { id: 'rechnen-zahlenhaus', title: 'Zahlenhaus', game: 'zahlen', opts: { kind: 'haus' } },
+      { id: 'rechnen-formen', title: 'Formen', game: 'formen', opts: { kind: 'formen' } },
       // Zahlenseil enthält die Nachbarzahlen
       { id: 'rechnen-zahlenseil', title: 'Zahlenseil', game: 'zahlen', opts: { kind: 'strahl' } },
+      // Zahlen vergleichen mit <, > und =
+      { id: 'rechnen-vergleichen', title: 'Grösser oder kleiner?', game: 'mengen', opts: { kind: 'vergleich' } },
       { id: 'rechnen-plus20', title: 'Plus bis 20', game: 'rechnen', opts: { kind: 'plus20' } },
       { id: 'rechnen-minus20', title: 'Minus bis 20', game: 'rechnen', opts: { kind: 'minus20' } },
       { id: 'rechnen-doppelt', title: 'Verdoppeln', game: 'rechnen', opts: { kind: 'double' } },
       { id: 'rechnen-haelfte', title: 'Halbieren', game: 'rechnen', opts: { kind: 'half' } },
       { id: 'rechnen-ueber10', title: 'Über die 10', game: 'rechnen', opts: { kind: 'cross10' } },
-      // Aufgabenfamilie enthält „Welche Zahl fehlt?" und bringt Minus über die 10 (Umkehraufgaben)
+      { id: 'rechnen-minus-ueber10', title: 'Minus über die 10', game: 'rechnen', opts: { kind: 'minusCross' } },
+      // Aufgabenfamilie enthält „Welche Zahl fehlt?" (Umkehraufgaben)
       { id: 'rechnen-familie', title: 'Aufgaben\u00adfamilie', game: 'zahlen', opts: { kind: 'familie' } },
       { id: 'rechnen-mauer', title: 'Zahlen\u00admauer', game: 'zahlen', opts: { kind: 'mauer' } },
       { id: 'rechnen-kette', title: 'Rechenkette', game: 'zahlen', opts: { kind: 'kette' } },
       { id: 'rechnen-geschichten', title: 'Rechen\u00adgeschichten', game: 'zahlen', opts: { kind: 'geschichte' } },
+      // Symmetrie: das Bild am Spiegel ergänzen
+      { id: 'rechnen-spiegel', title: 'Spiegeln', game: 'formen', opts: { kind: 'spiegel' } },
       { id: 'rechnen-uhr', title: 'Uhr', game: 'zahlen', opts: { kind: 'uhr' } },
       // Geld: Schweizer Franken und Rappen
       { id: 'rechnen-franken', title: 'Wie viel Geld?', game: 'zahlen', opts: { kind: 'franken' } },
@@ -111,7 +129,7 @@ export const MERGED = {
   'rechnen-luecke': 'rechnen-familie',
 };
 
-export const AREA_NAMES = { strand: 'Strand', dschungel: 'Dschungel', hoehle: 'Höhle' };
+export const AREA_NAMES = { strand: 'Strand', dschungel: 'Dschungel', hoehle: 'Höhle', vulkan: 'Vulkan' };
 export const MAX_PER_AREA = 7;
 
 /**

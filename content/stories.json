@@ -126,5 +126,292 @@
    "Hut"
   ],
   "answer": "Krone"
+ },
+ {
+  "id": "regen",
+  "lines": [
+   "Draussen ist es grau.",
+   "Dicke Wolken ziehen vorbei.",
+   "Lea nimmt ihren Schirm mit.",
+   "Sie will nicht nass werden."
+  ],
+  "q": "Warum nimmt Lea den Schirm mit?",
+  "options": [
+   "Es regnet bald.",
+   "Die Sonne scheint.",
+   "Es ist Nacht."
+  ],
+  "answer": "Es regnet bald."
+ },
+ {
+  "id": "morgen",
+  "lines": [
+   "Am Morgen steht Tom auf.",
+   "Zuerst putzt er die Zähne.",
+   "Dann isst er ein Brot.",
+   "Zum Schluss zieht er die Schuhe an."
+  ],
+  "q": "Was macht Tom zuletzt?",
+  "options": [
+   "Brot",
+   "Schuh",
+   "Bett"
+  ],
+  "answer": "Schuh"
+ },
+ {
+  "id": "garten",
+  "lines": [
+   "Im Garten ist es laut.",
+   "Jemand bellt und wedelt mit dem Schwanz.",
+   "Er will mit dem Ball spielen."
+  ],
+  "q": "Wer ist im Garten?",
+  "options": [
+   "Katze",
+   "Hund",
+   "Fisch"
+  ],
+  "answer": "Hund"
+ },
+ {
+  "id": "backen",
+  "lines": [
+   "Koko backt einen Kuchen.",
+   "Er braucht Milch und Eier.",
+   "Die Milch steht im Kühlschrank.",
+   "Die Eier holt er bei den Hühnern."
+  ],
+  "q": "Was holt Koko bei den Hühnern?",
+  "options": [
+   "Milch",
+   "Apfel",
+   "Ei"
+  ],
+  "answer": "Ei"
+ },
+ {
+  "id": "winter",
+  "lines": [
+   "Es ist Winter.",
+   "Draussen liegt viel Schnee.",
+   "Mia zieht eine warme Mütze an.",
+   "Dann baut sie einen Schneemann."
+  ],
+  "q": "Warum zieht Mia eine Mütze an?",
+  "options": [
+   "Es ist heiss.",
+   "Es ist kalt.",
+   "Sie ist müde."
+  ],
+  "answer": "Es ist kalt."
+ },
+ {
+  "id": "graben",
+  "lines": [
+   "Der Pirat fährt mit dem Schiff zur Insel.",
+   "Dort gräbt er ein tiefes Loch.",
+   "Er findet eine alte Kiste.",
+   "Darin glänzt Gold."
+  ],
+  "q": "Was macht der Pirat zuerst?",
+  "options": [
+   "Er gräbt ein Loch.",
+   "Er fährt zur Insel.",
+   "Er findet Gold."
+  ],
+  "answer": "Er fährt zur Insel."
+ },
+ {
+  "id": "frosch",
+  "lines": [
+   "Ein Frosch sitzt am Teich.",
+   "Eine Fliege summt vorbei.",
+   "Schnapp!",
+   "Jetzt hat der Frosch keinen Hunger mehr."
+  ],
+  "q": "Was hat der Frosch gefressen?",
+  "options": [
+   "Fisch",
+   "Blume",
+   "Fliege"
+  ],
+  "answer": "Fliege"
+ },
+ {
+  "id": "raupe",
+  "lines": [
+   "Eine kleine Raupe frisst viele Blätter.",
+   "Sie wird dick und rund.",
+   "Dann schläft sie lange.",
+   "Am Ende ist sie ein bunter Schmetterling."
+  ],
+  "q": "Wer frisst die Blätter?",
+  "options": [
+   "Raupe",
+   "Schnecke",
+   "Biene"
+  ],
+  "answer": "Raupe"
+ },
+ {
+  "id": "biene",
+  "lines": [
+   "Eine Biene fliegt von Blume zu Blume.",
+   "Sie sammelt süssen Saft.",
+   "Dann fliegt sie nach Hause.",
+   "Daraus macht sie Honig."
+  ],
+  "q": "Wo sammelt die Biene den Saft?",
+  "options": [
+   "Baum",
+   "Blume",
+   "Haus"
+  ],
+  "answer": "Blume"
+ },
+ {
+  "id": "dunkel",
+  "lines": [
+   "Es ist dunkel im Zimmer.",
+   "Tom kann nichts sehen.",
+   "Er macht die Lampe an.",
+   "Jetzt findet er sein Buch."
+  ],
+  "q": "Warum macht Tom die Lampe an?",
+  "options": [
+   "Er ist müde.",
+   "Es regnet.",
+   "Es ist dunkel."
+  ],
+  "answer": "Es ist dunkel."
+ },
+ {
+  "id": "igel",
+  "lines": [
+   "Im Herbst sucht der Igel Futter.",
+   "Er frisst Käfer und Würmer.",
+   "Dann kriecht er unter einen Laubhaufen.",
+   "Dort schläft er bis zum Frühling."
+  ],
+  "q": "Wer schläft unter dem Laub?",
+  "options": [
+   "Hase",
+   "Igel",
+   "Maus"
+  ],
+  "answer": "Igel"
+ },
+ {
+  "id": "see",
+  "lines": [
+   "Lina geht mit Papa zum See.",
+   "Sie haben altes Brot dabei.",
+   "Drei Enten schwimmen herbei.",
+   "Sie haben grossen Hunger."
+  ],
+  "q": "Wer bekommt das Brot?",
+  "options": [
+   "Ente",
+   "Fisch",
+   "Frosch"
+  ],
+  "answer": "Ente"
+ },
+ {
+  "id": "muede",
+  "lines": [
+   "Koko gähnt laut.",
+   "Der Tag war lang.",
+   "Die Sonne geht unter.",
+   "Koko steckt den Kopf unter den Flügel."
+  ],
+  "q": "Was macht Koko jetzt?",
+  "options": [
+   "Er frisst.",
+   "Er schläft.",
+   "Er singt."
+  ],
+  "answer": "Er schläft."
+ },
+ {
+  "id": "einkauf",
+  "lines": [
+   "Mama und Tim gehen einkaufen.",
+   "Zuerst kaufen sie Brot.",
+   "Dann holen sie Milch.",
+   "Am Ende bekommt Tim ein Eis."
+  ],
+  "q": "Was kaufen sie zuerst?",
+  "options": [
+   "Milch",
+   "Eis",
+   "Brot"
+  ],
+  "answer": "Brot"
+ },
+ {
+  "id": "maus",
+  "lines": [
+   "Eine Maus sieht ein Stück Käse.",
+   "Aber daneben schläft die Katze.",
+   "Die Maus schleicht ganz leise.",
+   "Sie holt den Käse und rennt weg."
+  ],
+  "q": "Warum schleicht die Maus so leise?",
+  "options": [
+   "Die Katze soll nicht aufwachen.",
+   "Die Maus ist müde.",
+   "Der Käse ist heiss."
+  ],
+  "answer": "Die Katze soll nicht aufwachen."
+ },
+ {
+  "id": "sterne",
+  "lines": [
+   "Lea schaut aus dem Fenster.",
+   "Der Himmel ist schwarz.",
+   "Viele Sterne funkeln.",
+   "Auch der Mond ist schon da."
+  ],
+  "q": "Wann schaut Lea aus dem Fenster?",
+  "options": [
+   "Am Morgen.",
+   "Am Abend.",
+   "Am Mittag."
+  ],
+  "answer": "Am Abend."
+ },
+ {
+  "id": "leiter",
+  "lines": [
+   "Tom will einen Apfel pflücken.",
+   "Der Apfel hängt zu hoch.",
+   "Papa holt eine Leiter.",
+   "Jetzt kommt Tom an den Apfel."
+  ],
+  "q": "Was holt Papa?",
+  "options": [
+   "Stuhl",
+   "Ball",
+   "Leiter"
+  ],
+  "answer": "Leiter"
+ },
+ {
+  "id": "sturm",
+  "lines": [
+   "Das Schiff fährt aufs Meer.",
+   "Plötzlich kommt ein Sturm.",
+   "Die Wellen werden hoch.",
+   "Der Kapitän fährt schnell zurück in den Hafen."
+  ],
+  "q": "Warum fährt der Kapitän zurück?",
+  "options": [
+   "Er hat Hunger.",
+   "Es kommt ein Sturm.",
+   "Die Sonne scheint."
+  ],
+  "answer": "Es kommt ein Sturm."
  }
 ]

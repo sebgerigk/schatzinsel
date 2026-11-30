@@ -1,6 +1,6 @@
-// Schreibinsel: Wörter bauen, fehlende Laute finden, Gross-/Kleinschreibung, Diktat mit Plättchen und Tastatur.
+// Schreibinsel: Wörter bauen, fehlende Laute finden, Gross-/Kleinschreibung im Satz, Wörter schreiben und Diktat.
 // (Das Nachspuren einzelner Buchstaben gibt es weiterhin als Aufgabenart 'trace', es liegt aber nicht mehr auf dem Weg.)
-import { shuffle, pick, shake } from '../engine/util.js';
+import { shuffle, pick, shake, wait } from '../engine/util.js';
 import { content, P, NUMWORDS } from '../engine/content.js';
 import { sfx, speak, stressed } from '../engine/audio.js';
 import { ICON } from '../art/icons.js';
@@ -51,8 +51,9 @@ const INTRO = { trace: 'trace_intro', tiles: 'tiles_intro', gap: 'gap_intro', do
 export const schreiben = {
   intro: opts => P(INTRO[opts.kind]),
 
-  makeTasks({ kind, chars = '', minLen = 0, maxLen = 99, n }) {
-    const words = content.words.filter(w => w.w.length >= minLen && w.w.length <= maxLen);
+  makeTasks({ kind, chars = '', minLen = 0, maxLen = 99, n, maxLv = 4 }) {
+    // maxLv: nur Wörter bis zu dieser Rechtschreib-Stufe (1 lautgetreu … 4 Merkwörter, siehe stufen.js)
+    const words = content.words.filter(w => w.w.length >= minLen && w.w.length <= maxLen && w.lv <= maxLv);
     // Selten Geübtes kommt zuerst dran.
     const take = (pool, prefix, count) => shuffle(leastSeenFirst(pool, w => prefix + w.w).slice(0, count));
     switch (kind) {
@@ -66,9 +67,21 @@ export const schreiben = {
         return shuffle([...two, ...one]);
       }
       case 'gross': {
-        const nouns = take(words, 'n:', 4).map(w => ({ kind, text: w.w, noun: true }));
-        const others = shuffle(content.extras.nichtNomen).slice(0, 4).map(text => ({ kind, text, noun: false }));
-        return shuffle([...nouns, ...others]);
+        // Immer ein Wort in einem Satz: Allein gehört wäre „essen" auch als „das Essen" richtig.
+        const spots = grossStellen();
+        const used = new Set();
+        const pickSpots = (noun, count) => {
+          const out = [];
+          for (const sp of leastSeenFirst(shuffle(spots.filter(x => x.noun === noun)), x => 'gk:' + x.text)) {
+            if (out.length >= count) break;
+            if (used.has(sp.sentence) || used.has(sp.text)) continue;
+            used.add(sp.sentence);
+            used.add(sp.text);
+            out.push({ kind, ...sp });
+          }
+          return out;
+        };
+        return shuffle([...pickSpots(true, 4), ...pickSpots(false, 4)]);
       }
       case 'hoeren': return take(words, 'h:', n || 6).map(w => ({ kind, w }));
       case 'tippen': return take(words, 't:', n || 6).map(w => ({ kind, w }));
@@ -82,8 +95,8 @@ export const schreiben = {
       case 'trace': return mountTrace(root, t, api);
       case 'gap': case 'doppel': return mountGap(root, t, api);
       case 'gross': return mountGross(root, t, api);
-      case 'tippen': return mountType(root, t, api, true);
-      case 'diktat': return mountType(root, t, api, false);
+      case 'tippen': return mountType(root, t, api);
+      case 'diktat': return mountDiktat(root, t, api);
       case 'hoeren': return mountTiles(root, t, api, false);
       default: return mountTiles(root, t, api, true);
     }
@@ -279,48 +292,73 @@ function mountGap(root, t, api) {
   });
 }
 
-/* ---------- Gross oder klein? ---------- */
+/* ---------- Gross oder klein? (im Satz, mit der Artikelprobe als Hilfe) ---------- */
+
+// Diese Wörter kommen als Lücke nicht dran: Namen (gross, aber keine Artikelprobe) und kleine Füllwörter.
+const NICHT_FRAGEN = new Set(['Lea', 'Tom', 'Koko', 'Mama', 'Papa', 'der', 'die', 'das', 'den', 'dem', 'ein', 'eine', 'einen',
+  'einem', 'im', 'in', 'am', 'an', 'auf', 'zum', 'zur', 'mit', 'und', 'es', 'ist', 'sind', 'kann', 'hat', 'schon', 'man']);
+
+/** Alle möglichen Lücken: ein Wort (nicht das erste) in einem Satz, gross = Nomen. */
+function grossStellen() {
+  const sentences = [...content.sentences.filter(s => s.ok).map(s => s.t), ...(content.extras.grossSaetze || [])];
+  const out = [];
+  for (const sentence of sentences) {
+    const words = sentence.replace(/[.!?]$/, '').split(' ');
+    words.forEach((text, i) => {
+      if (i === 0 || NICHT_FRAGEN.has(text) || text.length < 3) return;
+      out.push({ sentence, at: i, text, noun: text[0] === text[0].toUpperCase() });
+    });
+  }
+  return out;
+}
 
 function mountGross(root, t, api) {
   const upper = t.text[0].toUpperCase() + t.text.slice(1);
   const lower = t.text.toLowerCase();
   const right = t.noun ? upper : lower;
+  const end = t.sentence.match(/[.!?]$/) ? t.sentence.slice(-1) : '';
+  const words = t.sentence.replace(/[.!?]$/, '').split(' ');
+  const show = words.map((w, i) => (i === t.at ? `<span class="gap-slot gk">?${w.slice(1)}</span>` : w)).join(' ') + end;
   root.innerHTML = `<div class="read gross">
-    <button class="listen-btn listen big">${ICON.sound}<span>Anhören</span></button>
+    <button class="prompt panel sentence listen" aria-label="Vorlesen">${show}</button>
     <div class="choices">${shuffle([upper, lower]).map(o => `<button class="choice panel choice-word" data-o="${o}">${o}</button>`).join('')}</div>
   </div>`;
   let locked = false;
-  api.ready.then(() => { if (api.alive() && !locked) speak(t.text); });
-  root.querySelector('.listen').addEventListener('click', () => { if (!locked) speak(t.text); });
+  api.ready.then(() => { if (api.alive() && !locked) speak(t.sentence); });
+  root.querySelector('.listen').addEventListener('click', () => { if (!locked) speak(t.sentence); });
   root.querySelector('.choices').addEventListener('click', async e => {
     const btn = e.target.closest('.choice');
     if (!btn || locked) return;
     locked = true;
     const ok = btn.dataset.o === right;
     [...root.querySelectorAll('.choice')].find(b => b.dataset.o === right).classList.add('ok');
+    const slot = root.querySelector('.gk');
+    slot.textContent = right;
+    slot.classList.add('filled');
+    markSeen('gk:' + t.text);
     if (ok) {
-      if (t.noun) markSeen('n:' + t.text);
-      await api.correct({ target: btn, say: t.text });
+      await api.correct({ target: btn });
     } else {
       sfx('wrong');
       btn.classList.add('no');
-      await api.koko.say(P('solution'));
+      // Begründen statt nur „falsch": die Artikelprobe
+      await api.koko.say(P(t.noun ? 'gross_warum_gross' : 'gross_warum_klein'));
+      if (!api.alive()) return;
+      await wait(400);
     }
     api.done(ok);
   });
 }
 
-/* ---------- Wort mit der Buchstaben-Tastatur schreiben ---------- */
+/* ---------- Wörter schreiben: Buchstabe für Buchstabe, mit Hilfe ---------- */
 
 const TASTEN = [...'abcdefghijklmnopqrstuvwxyzäöü'];   // Schweizer Schreibweise: ohne Eszett-Taste
 
-function mountType(root, t, api, withPicture) {
+function mountType(root, t, api) {
   const word = t.w.w;
   const letters = [...word];
   root.innerHTML = `<div class="typing">
-    ${withPicture
-      ? `<button class="pic-card panel build-pic listen" aria-label="Anhören">${picture(t.w.pic)}</button>`
-      : `<button class="listen-btn listen">${ICON.sound}<span>Anhören</span></button>`}
+    <button class="pic-card panel build-pic listen" aria-label="Anhören">${picture(t.w.pic)}</button>
     <div class="slots">${letters.map(() => '<span class="slot-l"></span>').join('')}</div>
     <div class="kb">${TASTEN.map(c => `<button class="kb-key" data-c="${c}">${c}</button>`).join('')}</div>
   </div>`;
@@ -344,7 +382,7 @@ function mountType(root, t, api, withPicture) {
       missHere = 0;
       if (pos < letters.length) { slots[pos].classList.add('next'); return; }
       locked = true;
-      markSeen((withPicture ? 't:' : 'd:') + word);
+      markSeen('t:' + word);
       root.querySelector('.slots').classList.add('ok');
       await api.correct({ target: root.querySelector('.slots'), say: word });
       api.done(mistakes <= 1);   // ein Fehltipp pro Wort zählt nicht
@@ -356,5 +394,163 @@ function mountType(root, t, api, withPicture) {
       api.koko.talk(stressed(word, pos));
       if (missHere >= 2) keys.find(k => k.dataset.c === letters[pos].toLowerCase()).classList.add('hint');
     }
+  });
+}
+
+/* ---------- Diktat: ganzes Wort schreiben, dann prüfen und vergleichen ---------- */
+
+/** Unterschied zweier Wörter (Levenshtein) mit der Zuordnung der Buchstaben: same, sub, ins (zu viel), del (fehlt). */
+export function compareWords(typed, target) {
+  const n = typed.length, m = target.length;
+  const D = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (__, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (typed[i - 1] === target[j - 1] ? 0 : 1));
+    }
+  }
+  const ops = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (typed[i - 1] === target[j - 1] ? 0 : 1)) {
+      ops.push({ op: typed[i - 1] === target[j - 1] ? 'same' : 'sub', a: typed[i - 1], b: target[j - 1] });
+      i--; j--;
+    } else if (i > 0 && D[i][j] === D[i - 1][j] + 1) {
+      ops.push({ op: 'ins', a: typed[i - 1] });
+      i--;
+    } else {
+      ops.push({ op: 'del', b: target[j - 1] });
+      j--;
+    }
+  }
+  return { dist: D[n][m], ops: ops.reverse() };
+}
+
+/**
+ * So klingt ein Wort – für „gut gehört": Schreibt das Kind lautgetreu (Fase, Schtuhl, Hama),
+ * ist der Klang derselbe, nur die Rechtschreibung anders.
+ */
+export function klang(word) {
+  return word.toLowerCase()
+    .replace(/äu|oi|oy/g, 'eu').replace(/ai/g, 'ei')
+    .replace(/^sch(?=[tp])/, 's')
+    .replace(/ieh|ih|ie/g, 'i')
+    .replace(/([aeiouäöü])h(?![aeiouäöü])/g, '$1')
+    .replace(/aa/g, 'a').replace(/ee/g, 'e').replace(/oo/g, 'o')
+    .replace(/ä/g, 'e').replace(/ph|v/g, 'f')
+    .replace(/chs|x/g, 'ks').replace(/ck/g, 'k').replace(/tz|ts/g, 'z').replace(/dt/g, 't').replace(/qu/g, 'kw')
+    .replace(/([bdfgklmnprstz])\1/g, '$1')
+    .replace(/d$/, 't').replace(/b$/, 'p').replace(/g$/, 'k')
+    .replace(/er$/, 'a');
+}
+
+function mountDiktat(root, t, api) {
+  const word = t.w.w;
+  // Bei „nur Grossbuchstaben" zählt Gross/klein nicht, und die Gross-Taste fällt weg.
+  const caps = document.documentElement.classList.contains('caps');
+  const key = c => `<button class="kb-key" data-c="${c}">${c}</button>`;
+  root.innerHTML = `<div class="typing diktat">
+    <div class="dk-row">
+      <button class="listen-btn listen" aria-label="Anhören">${ICON.sound}</button>
+      <div class="dk-line panel"><span class="dk-text"></span><i class="dk-caret"></i></div>
+      <button class="key key-del" aria-label="Löschen">${ICON.del}</button>
+      <button class="key key-ok" aria-label="Prüfen" disabled>${ICON.check}</button>
+    </div>
+    <div class="dk-compare" hidden></div>
+    <div class="kb">${TASTEN.slice(0, 20).map(key).join('')}${caps ? '' : '<button class="kb-key kb-shift" data-c="shift" aria-label="Grossbuchstabe">⇧</button>'}${TASTEN.slice(20).map(key).join('')}</div>
+  </div>`;
+  const textEl = root.querySelector('.dk-text'), ok = root.querySelector('.key-ok'), kb = root.querySelector('.kb');
+  const compareEl = root.querySelector('.dk-compare');
+  let text = '', shift = false, fixing = false, locked = false, fixTries = 0;
+  const same = s => (caps ? s.toLowerCase() : s);
+  const render = () => {
+    textEl.textContent = text;
+    ok.disabled = text === '';
+    kb.classList.toggle('shift', shift);
+  };
+  api.ready.then(() => { if (api.alive() && !locked) speak(word); });
+  root.querySelector('.listen').addEventListener('click', () => { if (!locked) speak(word); });
+
+  kb.addEventListener('click', e => {
+    const k = e.target.closest('.kb-key');
+    if (!k || locked) return;
+    sfx('tap');
+    if (k.dataset.c === 'shift') { shift = !shift; return render(); }
+    if (text.length >= 14) return;
+    text += shift ? k.dataset.c.toUpperCase() : k.dataset.c;
+    shift = false;
+    render();
+  });
+  root.querySelector('.key-del').addEventListener('click', () => {
+    if (locked || !text) return;
+    sfx('tap');
+    text = text.slice(0, -1);
+    render();
+  });
+
+  /** Zeigt unter dem Wort des Kindes die richtige Schreibweise; was anders ist, leuchtet. */
+  function showCompare(ops) {
+    const mine = ops.filter(o => o.op !== 'del').map(o => `<span class="${o.op === 'same' ? '' : 'bad'}">${o.a}</span>`).join('');
+    const right = ops.filter(o => o.op !== 'ins').map(o => `<span class="${o.op === 'same' ? '' : 'good'}">${o.b}</span>`).join('');
+    compareEl.innerHTML = `<div class="dk-mine">${mine}</div><div class="dk-right">${right}</div>`;
+    compareEl.hidden = false;
+  }
+
+  ok.addEventListener('click', async () => {
+    if (locked || !text) return;
+    const { dist, ops } = compareWords(same(text), same(word));
+    if (fixing) {
+      // Berichtigung: abschreiben. Zählt nicht mehr für die Sterne, aber das richtige Wort bleibt hängen.
+      if (dist <= 1) {
+        locked = true;
+        markSeen('d:' + word);
+        root.querySelector('.dk-line').classList.add('ok');
+        await api.correct({ target: root.querySelector('.dk-line'), say: word });
+        api.done(false);
+        return;
+      }
+      fixTries++;
+      if (fixTries < 2) {
+        api.wrong({ target: root.querySelector('.dk-line'), say: P('diktat_abschreiben') });
+        text = '';
+        return render();
+      }
+      locked = true;
+      sfx('wrong');
+      await Promise.all([api.koko.say(P('solution')), wait(1500)]);
+      api.done(false);
+      return;
+    }
+    if (dist === 0) {
+      locked = true;
+      markSeen('d:' + word);
+      root.querySelector('.dk-line').classList.add('ok');
+      await api.correct({ target: root.querySelector('.dk-line'), say: word });
+      api.done(true);
+      return;
+    }
+    showCompare(ops);
+    if (dist === 1) {
+      // Ein Buchstabe daneben zählt noch als geschafft – Koko zeigt trotzdem, wie es richtig ist.
+      locked = true;
+      markSeen('d:' + word);
+      const onlyCase = text.toLowerCase() === word.toLowerCase();
+      await Promise.all([api.koko.say(P(onlyCase ? 'diktat_gross' : 'diktat_fast')), wait(2200)]);
+      if (!api.alive()) return;
+      api.done(true);
+      return;
+    }
+    // Mehr als ein Buchstabe anders: vergleichen, dann richtig abschreiben.
+    sfx('wrong');
+    shake(root.querySelector('.dk-line'));
+    locked = true;
+    await api.koko.say(P(klang(text) === klang(word) ? 'diktat_gut_gehoert' : 'diktat_vergleich'));
+    if (!api.alive()) return;
+    api.koko.say(P('diktat_abschreiben'));
+    fixing = true;
+    locked = false;
+    text = '';
+    shift = false;
+    compareEl.classList.add('model');
+    render();
   });
 }

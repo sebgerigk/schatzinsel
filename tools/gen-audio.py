@@ -142,9 +142,12 @@ def collect():
         texts.extend(value if isinstance(value, list) else [value])
     texts.extend(w["w"] for w in load("words.json"))
     texts.extend(s["t"] for s in load("sentences.json"))
+    words = {w["w"] for w in load("words.json")}
     for story in load("stories.json"):
         texts.extend(story["lines"])
         texts.append(story["q"])
+        # Antworten, die kein Bildwort sind („Es ist kalt.“) – Koko sagt sie nach der richtigen Wahl
+        texts.extend(o for o in story["options"] if o not in words)
     for story in load("rechengeschichten.json"):
         texts.extend(story["lines"])
         texts.append(story["q"])
@@ -153,7 +156,12 @@ def collect():
         for name, price in re.findall(r"name: '([^']+)', price: (\d+)", f.read()):
             if int(price) > 0:
                 texts.append(f"{name}: {price} Münzen.")
-    texts.extend(load("extras.json")["nichtNomen"])
+    texts.extend(load("extras.json")["grossSaetze"])
+    # Silben klatschen: Koko spricht das Wort in Silben („Ba, na, ne.“) – wie sylSpoken() in lesen.js
+    for w in load("words.json"):
+        parts = w["syl"].split("-")
+        if len(parts) > 1:
+            texts.append(", ".join([parts[0]] + [p.lower() for p in parts[1:]]) + ".")
     texts.extend("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ")
     texts.extend(NUMBERS)
     for per_letter in emphasis_table().values():

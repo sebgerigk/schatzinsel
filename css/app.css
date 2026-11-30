@@ -409,6 +409,53 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .key-ok { background: var(--green); color: #fff; }
 .key-ok:disabled { background: #cfe6d5; color: #fff; }
 
+/* ---------- Recheninsel: Wie viele? (Blitzblick) und Grösser oder kleiner? ---------- */
+.blitz, .vergleich { display: flex; flex-direction: column; align-items: center; gap: 4vmin; }
+.blitz-board { position: relative; display: grid; place-items: center; min-width: 44vmin; min-height: 30vmin; padding: 2.4vmin 3vmin; background: #fff; overflow: hidden; }
+.blitz-pic { display: flex; gap: 3vmin; align-items: center; }
+.die-svg { width: 24vmin; height: 24vmin; }
+.feld-svg { width: 56vmin; height: auto; }
+/* Das Tuch: deckt die Punkte nach dem kurzen Blick wieder zu */
+.blitz-cover {
+  position: absolute; inset: 0; border-radius: inherit; transition: transform .35s ease-in;
+  background: repeating-linear-gradient(90deg, #ea4630 0 3.4vmin, #fff4dc 3.4vmin 6.8vmin);
+}
+.blitz-board.open .blitz-cover { transform: translateY(-105%); transition-timing-function: ease-out; }
+.num-row { display: grid; grid-template-columns: repeat(5, auto); gap: 1.7vmin; }
+.num-row .key.ok, .vg-key.ok { background: #c9f2d3; }
+.num-row .key.no, .vg-key.no { opacity: .4; }
+.vg-row { display: flex; align-items: flex-start; gap: 3vmin; }
+.vg-side { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+.vg-num { font-family: var(--read); font-weight: 700; font-size: clamp(56px, 13vmin, 116px); line-height: 1.1; padding: .05em .4em; min-width: 1.6em; text-align: center; background: #fff; }
+.vg-slot { margin-top: 2.6vmin; min-width: 1.3em; height: 1.25em; font-size: clamp(56px, 12vmin, 108px); }
+.vg-dots { width: 34vmin; }
+.vg-dots .feld-svg, .vg-dots .frame-svg { width: 100%; height: auto; }
+.vg-dots.is-hidden { visibility: hidden; }
+.vg-keys { display: flex; gap: 4vmin; }
+.vg-key { width: 15vmin; height: 15vmin; font-size: 10vmin; }
+
+/* ---------- Recheninsel: Formen, Lage, Spiegeln ---------- */
+.formen, .lage, .spiegel { display: flex; flex-direction: column; align-items: center; gap: 2.6vmin; }
+.formen-such { display: flex; align-items: center; gap: 1.4vmin; padding: .6vmin 2.4vmin; background: #fff; font-weight: 800; font-size: clamp(20px, 3.8vmin, 34px); }
+.formen-such svg { width: 6vmin; height: 6vmin; }
+.formen-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 2.4vmin; }
+.form-tile { width: 19vmin; height: 19vmin; padding: 1.6vmin; background: #fff; }
+.form-tile svg { width: 100%; height: 100%; overflow: visible; }
+.form-tile.ok { background: #c9f2d3; border-color: var(--green2); }
+.lage { flex-direction: row; gap: 4vmin; }
+.lage-grid { display: grid; grid-template-columns: repeat(3, 17vmin); grid-template-rows: repeat(3, 17vmin); gap: 1.6vmin; }
+.lage-cell { width: 17vmin; height: 17vmin; padding: 1.6vmin; background: #fff; }
+.lage-mitte { background: #fff6d6; }
+.lage-leer { background: rgba(255, 255, 255, .35); border: 3px dashed rgba(59, 42, 32, .25); border-radius: 2vmin; }
+.lage-hoer { padding: .5em; font-size: clamp(22px, 4.4vmin, 40px); }
+.sp-grid { display: grid; grid-template-columns: repeat(3, 10vmin) 1.6vmin repeat(3, 10vmin); grid-auto-rows: 10vmin; gap: .8vmin; padding: 1.6vmin; background: #fff; }
+.sp-cell { border: 3px solid var(--ink); border-radius: 1.2vmin; background: #fdf8ec; }
+.sp-cell.on { background: #2f86d8; }
+.sp-tap { background: #fff; }
+.sp-tap:active { transform: scale(.94); }
+.sp-axis { grid-row: span 1; width: 1.6vmin; background: repeating-linear-gradient(180deg, var(--coral) 0 1.6vmin, transparent 1.6vmin 2.6vmin); border-radius: .8vmin; }
+.sp-grid.ok .sp-cell.on { background: #3fa35f; }
+
 /* ---------- Recheninsel, zweiter Teil: mehrere Lücken, Zahlenhaus, Nachbarn, Zahlenseil, Mauer, Geld ---------- */
 .slot { cursor: pointer; }
 .slot.active { border-style: solid; border-color: var(--coral); animation: pulse 1.3s ease-in-out infinite; }
@@ -572,6 +619,7 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .post .choice-pic.labeled .pic { width: 13.5vmin; height: 13.5vmin; }
 .post .cap { font-size: clamp(17px, 3.2vmin, 29px); }
 .post .choice-pic.labeled { width: 22vmin; }
+.choice-text { font-family: var(--read); font-weight: 700; font-size: clamp(19px, 3.5vmin, 32px); line-height: 1.25; padding: .55em .8em; max-width: 29vw; background: #fff; }
 .listen-btn {
   display: inline-flex; align-items: center; gap: .4em; font-weight: 800; font-size: clamp(18px, 2.9vmin, 27px);
   background: #fff3a8; border: 4px solid var(--ink); border-radius: 999px; padding: .3em 1em; box-shadow: 0 .6vmin 0 var(--ink);
@@ -579,6 +627,37 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .listen-btn:active { transform: translateY(.4vmin); box-shadow: 0 .2vmin 0 var(--ink); }
 html.caps .story { font-size: clamp(18px, 3.3vmin, 30px); }
 html.caps .pic-word { font-size: clamp(40px, 8.6vmin, 78px); }
+
+/* Buchstaben und Laute: Welcher Buchstabe?, Wo hörst du es?, Silben klatschen */
+.letter .lo { margin-left: .18em; font-size: .78em; }
+html.caps .letter .lo { display: none; }
+.choice-word.letter { min-width: 21vmin; }
+.lautort-top { display: flex; align-items: center; gap: 4vmin; }
+.letter-card { font-family: var(--read); font-weight: 700; font-size: clamp(56px, 13vmin, 116px); line-height: 1.1; padding: .1em .45em; background: #fff; color: #1f5fbf; }
+.stelle { display: flex; flex-direction: column; align-items: center; gap: 1vmin; padding: 2vmin 2.4vmin 1.2vmin; background: #fff; }
+.stelle .boxes { display: flex; gap: 1vmin; }
+.stelle .boxes i { width: 7vmin; height: 7vmin; border: 3px solid var(--ink); border-radius: 1.2vmin; background: #fff; }
+.stelle .boxes i.on { background: var(--coral); }
+.read.klatschen { gap: 3.4vmin; }
+.bows { min-width: 46vmin; min-height: 12vmin; display: flex; align-items: center; justify-content: center; padding: 1.4vmin 3vmin; background: #fff; }
+.bow-row { display: flex; align-items: flex-end; gap: 1.6vmin; font-family: var(--read); font-weight: 700; font-size: clamp(36px, 7.6vmin, 70px); line-height: 1.1; }
+.bow { display: block; width: 9vmin; height: 4.4vmin; border: .9vmin solid #1f5fbf; border-top: 0; border-radius: 0 0 9vmin 9vmin; animation: okPop .3s; }
+.bow-syl { display: flex; flex-direction: column; align-items: center; }
+.bow-syl .bow { width: 100%; min-width: 7vmin; }
+.bow-syl:nth-child(even) { color: #d8372a; }
+.bow-syl:nth-child(odd) { color: #1f5fbf; }
+.bow-syl:nth-child(even) .bow { border-color: #d8372a; }
+.bows.shown { background: #fff6d6; }
+.bows.ok { background: #c9f2d3; }
+.clap-row { display: flex; align-items: center; gap: 5vmin; }
+.clap {
+  width: 22vmin; height: 22vmin; border-radius: 50%; display: grid; place-items: center; background: #fff3a8;
+  border: 4px solid var(--ink); box-shadow: 0 1vmin 0 var(--ink); transition: transform .06s, box-shadow .06s;
+}
+.clap svg { width: 72%; height: 72%; }
+.clap:active { transform: translateY(.7vmin); box-shadow: 0 .3vmin 0 var(--ink); }
+.clap.clapped svg { animation: clapPop .25s; }
+@keyframes clapPop { 50% { transform: scale(.82) rotate(-6deg); } }
 
 /* Lückenwort, Gross/klein */
 button.pic-word { font-family: var(--read); font-weight: 700; }
@@ -650,6 +729,30 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
 }
 .kb-key:active { transform: translateY(.5vmin); box-shadow: 0 .2vmin 0 var(--ink); }
 .kb-key.hint { background: #b9f0c6; animation: pulse 1s ease-in-out infinite; }
+/* Diktat: ganzes Wort schreiben, prüfen, vergleichen */
+.typing.diktat { gap: 2.6vmin; }
+.dk-row { display: flex; align-items: center; gap: 2vmin; }
+.dk-row .listen-btn { padding: .45em; font-size: clamp(22px, 4.4vmin, 40px); }
+.dk-line {
+  min-width: 52vmin; height: 12vmin; display: flex; align-items: center; justify-content: center; padding: 0 3vmin; background: #fff;
+  font-family: var(--read); font-weight: 700; font-size: 8vmin; line-height: 1; letter-spacing: .02em;
+}
+.dk-line.ok { background: #c9f2d3; border-color: var(--green2); }
+.dk-caret { width: .5vmin; height: 8vmin; margin-left: .3vmin; background: var(--coral); animation: caretBlink 1s steps(1) infinite; }
+.dk-line.ok .dk-caret { display: none; }
+@keyframes caretBlink { 50% { opacity: 0; } }
+.dk-compare { display: flex; flex-direction: column; align-items: center; gap: .6vmin; font-family: var(--read); font-weight: 700; font-size: 7vmin; line-height: 1.1; }
+.dk-compare span { padding: 0 .04em; border-radius: .15em; }
+.dk-mine .bad { color: var(--coral); text-decoration: line-through; text-decoration-thickness: .08em; }
+.dk-right { color: var(--green2); }
+.dk-right .good { background: #fff09a; color: #1f5fbf; }
+/* Beim Abschreiben steht das richtige Wort als Vorlage über der Tastatur */
+.dk-compare.model { font-size: 6vmin; background: #fff; border: 4px solid var(--ink); border-radius: 2vmin; padding: .1em .6em; }
+.dk-compare:not([hidden]) ~ .kb { margin-top: -.6vmin; }
+.kb-shift { background: #e4eefc; }
+.kb.shift .kb-key { text-transform: uppercase; }
+.kb.shift .kb-shift { background: #9fc4f5; }
+
 /* Breite Plättchen für Silben und ganze Wörter */
 .build.wide .slots { flex-wrap: wrap; justify-content: center; max-width: 94vw; }
 .build.wide .slot-l { width: auto; min-width: 11vmin; height: 9.6vmin; padding: 0 .3em; font-size: 5.4vmin; }

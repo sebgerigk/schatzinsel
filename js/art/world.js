@@ -347,6 +347,7 @@ const gulls = (x, y) => `<g class="gulls" fill="none" stroke="${INK}" stroke-wid
 export function sceneSvg(area = 'strand') {
   if (area === 'dschungel') return jungleSvg();
   if (area === 'hoehle') return caveSvg();
+  if (area === 'vulkan') return volcanoSvg();
   return `<svg class="scene-svg" viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6f5"/><stop offset="1" stop-color="#e6f9ff"/></linearGradient>
@@ -502,6 +503,36 @@ function caveSvg() {
     <g class="glint" transform="translate(780 700)">
       <path d="M-16 0 L16 0 L12 -18 L-12 -18Z" fill="${WOOD}"/><path d="M-12 -18 Q0 -30 12 -18Z" fill="${GOLD}"/>
       <path d="M22 -34 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4Z" fill="#fff" stroke-width="2.5"/></g>
+  </g>
+  </svg>`;
+}
+
+/** Gebiet Vulkan: warmer Abendhimmel, ein freundlicher Vulkan mit Rauchwolken, dunkler Lavasand. */
+function volcanoSvg() {
+  const rocks = [[70, 700, 1.2], [180, 742, 0.8], [880, 712, 1.1], [972, 650, 0.9], [40, 470, 0.9], [990, 430, 0.8]]
+    .map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-46 20 Q-50 -10 -22 -24 Q4 -40 30 -20 Q52 -4 46 20Z" fill="#6b4a3a"/>`).join('');
+  return `<svg class="scene-svg" viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="volSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27d"/><stop offset="1" stop-color="#ffe6c2"/></linearGradient>
+    <linearGradient id="volGroundG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a7c"/><stop offset="1" stop-color="#b6876a"/></linearGradient>
+    <radialGradient id="lavaGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1024" height="768" fill="url(#volSkyG)"/>
+  <g fill="#fff" opacity=".85"><circle cx="790" cy="122" r="26"/><circle cx="764" cy="98" r="22"/><circle cx="812" cy="88" r="24"/><circle cx="786" cy="66" r="26"/></g>
+  <path d="M0 330 Q110 250 240 300 Q330 330 420 300 L620 300 Q720 270 820 300 Q930 330 1024 270 V360 H0Z" fill="#e3a37f" opacity=".8"/>
+  <ellipse cx="790" cy="160" rx="80" ry="30" fill="url(#lavaGlow)"/>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M610 344 L748 158 Q790 148 832 158 L980 344Z" fill="#8a5a44"/>
+    <path d="M748 158 Q790 172 832 158 Q790 148 748 158Z" fill="#ff7a2e"/>
+    <path d="M774 164 Q766 200 780 240 Q790 270 772 330 L796 330 Q808 270 798 232 Q788 196 792 166Z" fill="#ff8f3a"/>
+    <path d="M812 164 Q826 206 840 236 Q852 262 866 330 L886 330 Q870 258 856 228 Q842 196 826 162Z" fill="#ffb04a"/>
+  </g>
+  <path d="M0 348 Q260 316 520 340 Q800 366 1024 326 V768 H0Z" fill="url(#volGroundG)"/>
+  <g fill="#a87a5e" opacity=".7"><ellipse cx="260" cy="470" rx="22" ry="7"/><ellipse cx="640" cy="620" rx="28" ry="8"/><ellipse cx="820" cy="470" rx="18" ry="6"/><ellipse cx="420" cy="660" rx="22" ry="7"/></g>
+  <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    ${rocks}
+    <ellipse cx="540" cy="752" rx="90" ry="22" fill="#ff8f3a"/><ellipse cx="540" cy="752" rx="54" ry="11" fill="#ffd27a" stroke="none"/>
+    ${fern(120, 768, 0.9)}${fern(910, 768, 0.85, -1)}
   </g>
   </svg>`;
 }

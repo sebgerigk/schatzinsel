@@ -298,8 +298,11 @@ const PICS = {
   feuer: () => `${tube('M20 92 L80 82 M20 82 L80 92', WOOD, 6)}
     <path d="M50 6 Q76 32 70 50 Q86 44 82 64 Q82 86 50 86 Q18 86 18 64 Q16 48 34 38 Q36 54 44 50 Q36 28 50 6Z" fill="#ff7a2e"/>
     <path d="M50 40 Q64 54 62 66 Q62 80 50 80 Q38 80 38 68 Q38 60 44 54 Q46 62 50 60 Q46 50 50 40Z" fill="${YEL}" stroke="none"/>`,
-  kreuz: () => `<path d="M37 10 H63 V37 H90 V63 H63 V90 H37 V63 H10 V37 H37Z" fill="${RED}"/>
-    ${shine('M43 18 H56')}`,
+  // Holzkreuz mit langem Fuss auf einem Hügel – ein gleichschenkliges rotes Kreuz sähe aus wie ein Plus.
+  kreuz: () => `<path d="M8 94 Q50 70 92 94Z" fill="${G1}"/>
+    <path d="M44 6 H56 V86 H44Z M20 24 H80 V36 H20Z" fill="${WOOD}"/>
+    <path d="M44 24 H56 V36 H44Z" fill="${WOOD}" stroke="none"/>
+    <path d="M50 44 V76 M28 30 H40 M62 30 H72" stroke="${WOOD2}" stroke-width="2.4"/>`,
   stuhl: () => `<rect x="26" y="56" width="9" height="36" fill="${WOOD2}"/><rect x="65" y="56" width="9" height="36" fill="${WOOD2}"/>
     <rect x="28" y="8" width="44" height="38" rx="5" fill="#b97a45"/>
     <path d="M40 14 V40 M50 14 V40 M60 14 V40" stroke="${WOOD2}" stroke-width="3"/>
@@ -430,6 +433,44 @@ const PICS = {
     <path d="M22 82 Q14 62 26 50 L22 36 L36 42 L40 26 L50 36 L58 22 L64 36 L78 28 L76 44 L90 44 L82 56 Q94 70 86 82Z" fill="${WOOD2}"/>
     <path d="M24 82 Q4 80 6 68 Q14 54 34 58 Q42 72 36 82Z" fill="#f5d9b0"/>
     <circle cx="7" cy="68" r="3.6" fill="${INK}" stroke="none"/>${eye(22, 64, 3)}`,
+  // Wörter mit drei und vier Silben (für „Silben klatschen")
+  tomate: () => `<path d="M50 30 Q84 26 87 58 Q86 90 50 90 Q14 90 13 58 Q16 26 50 30Z" fill="${RED}"/>
+    <path d="M50 34 L36 24 L48 28 L50 14 L54 28 L66 22 L58 34 L70 40 L55 38 L50 46 L45 38 L30 40Z" fill="${G1}" stroke-width="2.8"/>
+    ${shine('M24 54 Q24 66 31 75')}`,
+  zitrone: () => `<path d="M8 58 Q13 51 20 49 Q30 28 54 28 Q78 28 84 47 Q91 51 93 58 Q88 64 82 66 Q73 86 50 86 Q26 86 18 66 Q11 64 8 58Z" fill="${YEL}"/>
+    <path d="M58 30 Q64 12 84 12 Q80 30 58 30Z" fill="${G1}"/><path d="M62 28 Q70 20 80 16" stroke="${G2}" stroke-width="2.4"/>
+    ${shine('M28 50 Q34 40 46 38')}`,
+  melone: () => `<path d="M6 38 H94 Q92 88 50 88 Q8 88 6 38Z" fill="${G2}"/>
+    <path d="M15 38 H85 Q82 78 50 78 Q18 78 15 38Z" fill="#ff5f6d" stroke-width="2.6"/>
+    <g fill="${INK}" stroke="none"><ellipse cx="33" cy="50" rx="2.4" ry="3.8"/><ellipse cx="50" cy="56" rx="2.4" ry="3.8"/><ellipse cx="67" cy="50" rx="2.4" ry="3.8"/><ellipse cx="41" cy="66" rx="2.4" ry="3.8"/><ellipse cx="59" cy="66" rx="2.4" ry="3.8"/></g>`,
+  ananas: () => `<path d="M50 34 L36 8 L48 22 L52 2 L57 22 L68 6 L62 34Z" fill="${G1}"/>
+    <path d="M40 32 L22 18 L46 28Z M60 32 L80 18 L54 28Z" fill="${G2}"/>
+    <ellipse cx="50" cy="64" rx="25" ry="30" fill="#f2b33a"/>
+    <path d="M33 44 L64 92 M28 62 L48 93 M42 36 L72 80 M58 36 L74 60 M67 44 L36 92 M72 62 L52 93 M58 36 L28 80 M42 36 L26 60" stroke="#b9741a" stroke-width="2.2"/>`,
+  laterne: () => `<path d="M42 10 Q50 0 58 10" fill="none" stroke-width="3.5"/>
+    <path d="M30 24 H70 L60 12 H40Z" fill="${DARK}"/>
+    <rect x="31" y="24" width="38" height="54" rx="4" fill="#ffe8a0"/>
+    <path d="M50 62 Q40 50 50 36 Q60 50 50 62Z" fill="#ff9a2e"/><rect x="45" y="62" width="10" height="12" fill="#fff" stroke-width="2.5"/>
+    <path d="M31 24 V78 M69 24 V78" stroke-width="5"/>
+    <path d="M26 78 H74 L66 90 H34Z" fill="${DARK}"/>`,
+  papagei: () => `<path d="M6 84 H94" stroke="${WOOD}" stroke-width="7"/><path d="M6 84 H94" stroke-width="2"/>
+    <path d="M44 74 L34 98 L50 84 L60 98 L58 74Z" fill="${BLUE}"/>
+    <ellipse cx="50" cy="58" rx="19" ry="24" fill="${RED}"/>
+    <path d="M36 46 Q24 68 44 82 Q52 64 36 46Z" fill="${G1}"/>
+    <circle cx="52" cy="30" r="17" fill="${RED}"/>
+    <path d="M64 24 Q82 26 74 46 Q70 36 63 37Z" fill="${YEL}"/>
+    <circle cx="56" cy="26" r="5.5" fill="#fff" stroke-width="2.2"/>${eye(57, 26, 2.6)}
+    <path d="M40 82 V88 M58 82 V88" stroke-width="4"/>`,
+  krokodil: () => `<path d="M60 64 V74 M24 64 V74 M40 66 V76" stroke-width="7"/><path d="M60 64 V74 M24 64 V74 M40 66 V76" stroke="${G1}" stroke-width="2.8"/>
+    <path d="M4 52 Q10 40 26 42 H58 Q64 34 72 40 L96 46 Q98 52 94 54 L74 55 L94 58 Q97 63 92 66 L64 66 Q40 70 22 68 Q8 66 4 52Z" fill="${G1}"/>
+    <path d="M74 55 L77 51 L80 55 L83 51 L86 55 L89 51 L92 55" fill="#fff" stroke-width="2"/>
+    <path d="M30 42 L34 36 L38 42 M42 42 L46 36 L50 42" fill="${G2}" stroke-width="2.6"/>
+    <circle cx="66" cy="40" r="5" fill="#fff" stroke-width="2.4"/>${eye(67, 40, 2.4)}`,
+  schokolade: () => `<rect x="22" y="8" width="56" height="62" rx="4" fill="#7a4526"/>
+    <path d="M22 28 H78 M22 48 H78 M50 8 V48" stroke="#4e2712" stroke-width="2.6"/>
+    <path d="M18 52 L26 47 L34 53 L42 47 L50 53 L58 47 L66 53 L74 47 L82 52 V92 H18Z" fill="#d8dde3"/>
+    <path d="M18 62 H82 V92 H18Z" fill="${BLUE}"/>
+    ${shine('M30 16 V22')}`,
 };
 
 export const PIC_NAMES = Object.keys(PICS);

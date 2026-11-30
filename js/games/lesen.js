@@ -1,9 +1,10 @@
-// Leseinsel: Wort–Bild, Bild–Wort, Anlaute, Silben, Reime, „Stimmt das?"-Sätze,
-// Sätze bauen und kleine Flaschenpost-Geschichten.
+// Leseinsel: Buchstaben und Laute hören, Silben klatschen und bauen, Wort–Bild, Bild–Wort, Reime,
+// „Stimmt das?"-Sätze, Sätze bauen und kleine Flaschenpost-Geschichten.
+// maxLv: nur Wörter bis zu dieser Rechtschreib-Stufe (1 lautgetreu … 4 Merkwörter, siehe stufen.js).
 // Wichtig: Koko liest Wörter und Sätze erst NACH der Antwort vor – sonst wäre es kein Lesen.
 import { shuffle, pick, wait } from '../engine/util.js';
 import { content, P } from '../engine/content.js';
-import { sfx, speak } from '../engine/audio.js';
+import { sfx, speak, stressed } from '../engine/audio.js';
 import { markSeen, leastSeenFirst } from '../engine/storage.js';
 import { picture } from '../art/pictures.js';
 import { ICON } from '../art/icons.js';
@@ -48,11 +49,84 @@ function distractors(target, count, { similar = false, filter = null } = {}) {
 }
 
 const wordByName = name => content.words.find(w => w.w === name);
+/** Bild ohne Wort eindeutig? (Eis sieht aus wie eine Glace, die Tonne wie ein Fass) */
+const clearPic = w => !w.amb;
+const sylCount = w => w.syl.split('-').length;
+/** So spricht Koko ein Wort in Silben: „Ba, na, ne." */
+export const sylSpoken = w => w.syl.split('-').map((p, i) => (i ? p.toLowerCase() : p)).join(', ') + '.';
+
+// Buchstaben, die Kinder leicht verwechseln (ähnlicher Klang oder ähnliche Form)
+const NAH = { B: ['D', 'P'], D: ['B', 'T'], P: ['B'], T: ['D'], M: ['N', 'W'], N: ['M'], W: ['M', 'F'], K: ['G'], G: ['K'],
+  E: ['I', 'A'], I: ['E'], A: ['E', 'O'], O: ['U', 'A'], U: ['O'], L: ['R'], R: ['L'], S: ['Z'], Z: ['S'], F: ['W'], H: ['K'] };
+
+// Mitlaute für „Wo hörst du es?" – Selbstlaute sind zu mehrdeutig (lang, kurz, ei, ie).
+const LAUTORT = 'mlnstfrpkbdgwhz';
+/**
+ * Mitlaute, die in einem Wort genau einmal als eigener Laut vorkommen, mit ihrer Stelle.
+ * Ausgelassen: Buchstaben in sch, ch, ck, pf, ng, nk, tz, St/Sp am Anfang, Dehnungs-h,
+ * b/d/g am Ende (klingen wie p/t/k) und r nach einem Selbstlaut (klingt fast wie a).
+ */
+export function lautStellen(word) {
+  const w = word.toLowerCase();
+  const hidden = new Set();
+  for (const re of [/sch/g, /ch/g, /ck/g, /pf/g, /n[gk]/g, /tz/g, /qu/g, /^s[pt]/g, /(?<=[aeiouäöü])h/g]) {
+    for (const m of w.matchAll(re)) for (let k = m.index; k < m.index + m[0].length; k++) hidden.add(k);
+  }
+  const out = [];
+  for (const ch of new Set(w)) {
+    if (!LAUTORT.includes(ch)) continue;
+    const at = [...w].map((c, k) => (c === ch ? k : -1)).filter(k => k >= 0);
+    if (at.some(k => hidden.has(k))) continue;
+    // nur ein Laut: einmal, oder doppelt direkt nebeneinander (Sonne)
+    if (at.length > 2 || (at.length === 2 && at[1] !== at[0] + 1)) continue;
+    const first = at[0], last = at[at.length - 1], end = last === w.length - 1;
+    if (end && 'bdg'.includes(ch)) continue;
+    const after = w[last + 1];
+    if (ch === 'r' && first > 0 && !(after && 'aeiouäöü'.includes(after))) continue;
+    if (ch === 'h' && first > 0) continue;
+    out.push({ ch, at: first, pos: first === 0 ? 'anfang' : end ? 'ende' : 'mitte' });
+  }
+  return out;
+}
 
 export const lesen = {
   intro: (opts, task) => P(task.kind + '_intro'),
 
-  makeTasks({ kind, minLen = 0, maxLen = 99, match = null, n }) {
+  makeTasks({ kind, minLen = 0, maxLen = 99, match = null, n, maxLv = 4 }) {
+    const upTo = w => w.lv <= maxLv;
+    if (kind === 'buchstabe') {
+      // Wörter mit einem einzelnen, regelmässigen Anlaut (nicht Sch, St, Ei, Au … und nicht V wie in Vase)
+      const fits = content.words.filter(w => clearPic(w) && anlaut(w.w).length === 1 && !/^[VCQXYÄÖÜ]|^Ch|^Pf/.test(w.w));
+      const letters = [...new Set(fits.map(w => w.w[0]))];
+      const pool = shuffle(leastSeenFirst(fits, w => 'bu:' + w.w).slice(0, n || 8));
+      return pool.map((w, i) => {
+        const L = w.w[0], near = (NAH[L] || []).filter(x => letters.includes(x));
+        // Zuerst deutlich verschiedene Buchstaben, ab der fünften Aufgabe ein ähnlicher dabei (b/d, m/n).
+        const far = shuffle(letters.filter(x => x !== L && !near.includes(x)));
+        const wrong = i >= 4 && near.length ? [pick(near), far[0]] : far.slice(0, 2);
+        return { kind, w, options: shuffle([L, ...wrong]) };
+      });
+    }
+    if (kind === 'lautort') {
+      const all = shuffle(content.words.flatMap(w => lautStellen(w.w).map(st => ({ kind, w, ...st }))));
+      const used = new Set();
+      const take = (pos, count) => {
+        const out = [];
+        for (const c of leastSeenFirst(all.filter(x => x.pos === pos), x => 'lo:' + x.w.w + x.ch)) {
+          if (out.length >= count) break;
+          if (used.has(c.w.w)) continue;
+          used.add(c.w.w);
+          out.push(c);
+        }
+        return out;
+      };
+      // Am Anfang hört man am leichtesten – damit geht es los, dann gemischt Ende und Mitte.
+      return [...take('anfang', 2), ...shuffle([...take('ende', 3), ...take('mitte', 3)])];
+    }
+    if (kind === 'klatschen') {
+      const by = k => leastSeenFirst(content.words.filter(w => sylCount(w) === k), w => 'kl:' + w.w);
+      return shuffle([...by(1).slice(0, 2), ...by(2).slice(0, 3), ...by(3).slice(0, 2), ...by(4).slice(0, 1)]).map(w => ({ kind, w }));
+    }
     if (kind === 'satz') {
       const yes = shuffle(content.sentences.filter(s => s.ok)).slice(0, 4);
       const no = shuffle(content.sentences.filter(s => !s.ok)).slice(0, 4);
@@ -75,17 +149,18 @@ export const lesen = {
       });
     }
     if (kind === 'silben') {
-      const multi = content.words.filter(w => w.syl.includes('-'));
+      const multi = content.words.filter(w => w.syl.includes('-') && upTo(w));
       return shuffle(leastSeenFirst(multi, w => 's:' + w.w).slice(0, n || 6)).map(w => ({ kind, w }));
     }
     if (kind === 'anlaut') {
-      return shuffle(leastSeenFirst(content.words, w => 'a:' + w.w).slice(0, n || 8)).map(w => ({
-        kind, w, options: shuffle([w, ...distractors(w, 2, { filter: o => o.w[0] !== w.w[0] })]),
+      // Die Bilder stehen ohne Wort da – also nur eindeutige Bilder.
+      return shuffle(leastSeenFirst(content.words.filter(w => upTo(w) && clearPic(w)), w => 'a:' + w.w).slice(0, n || 8)).map(w => ({
+        kind, w, options: shuffle([w, ...distractors(w, 2, { filter: o => o.w[0] !== w.w[0] && clearPic(o) })]),
       }));
     }
     // Wort–Bild / Bild–Wort, wahlweise nur Wörter mit einem bestimmten Laut (match)
     const re = match ? new RegExp(match, 'i') : null;
-    const fits = content.words.filter(w => w.w.length >= minLen && w.w.length <= maxLen && (!re || re.test(w.w)));
+    const fits = content.words.filter(w => w.w.length >= minLen && w.w.length <= maxLen && upTo(w) && (!re || re.test(w.w)));
     const pool = shuffle(leastSeenFirst(fits, w => 'l:' + w.w).slice(0, n || 8));
     return pool.map((w, i) => {
       const k = kind === 'mix' ? (i % 2 ? 'bildwort' : 'wortbild') : kind;
@@ -93,7 +168,9 @@ export const lesen = {
       // damit das Kind den Laut unterscheiden muss und nicht über den Anfangsbuchstaben rät.
       const other = match ? contrast(w.w) : null;
       let wrong = other ? distractors(w, 2, { filter: o => other.test(o.w) && !re.test(o.w.replace(other, '')) }) : [];
-      if (wrong.length < 2) wrong = [...wrong, ...distractors(w, 2 - wrong.length, { similar: k === 'bildwort', filter: o => !wrong.includes(o) })];
+      // Falsche Wörter zum Lesen (Bild–Wort) höchstens so schwer wie das richtige, falsche Bilder eindeutig.
+      const fair = o => !wrong.includes(o) && (k === 'bildwort' ? upTo(o) : clearPic(o));
+      if (wrong.length < 2) wrong = [...wrong, ...distractors(w, 2 - wrong.length, { similar: k === 'bildwort', filter: fair })];
       return { kind: k, w, options: shuffle([w, ...wrong]) };
     });
   },
@@ -104,6 +181,9 @@ export const lesen = {
       case 'reim': return mountReim(root, t, api);
       case 'post': return mountPost(root, t, api);
       case 'silben': return mountSilben(root, t, api);
+      case 'buchstabe': return mountBuchstabe(root, t, api);
+      case 'lautort': return mountLautort(root, t, api);
+      case 'klatschen': return mountKlatschen(root, t, api);
       case 'satzbau':
         return mountBuild(root, { parts: t.s.t.split(' '), say: t.s.t, wide: true }, api);
       default: return mountChoice(root, t, api);
@@ -130,8 +210,11 @@ function mountChoice(root, t, api) {
   });
 }
 
-/** Gemeinsame Logik: richtige Karte finden, falsche werden blass und sind gesperrt. */
-function onPick(root, rightWord, api, onRight, onAny) {
+/**
+ * Gemeinsame Logik: richtige Karte finden, falsche werden blass und sind gesperrt.
+ * onWrong: eigener Hinweis nach einem Fehler (sonst sagt Koko „Versuch es nochmal").
+ */
+function onPick(root, rightWord, api, onRight, onAny, onWrong) {
   let tries = 0;
   let locked = false;
   root.querySelector('.choices').addEventListener('click', async e => {
@@ -147,8 +230,124 @@ function onPick(root, rightWord, api, onRight, onAny) {
       tries++;
       btn.disabled = true;
       btn.classList.add('no');
-      api.wrong({ target: btn });
+      api.wrong({ target: btn, silent: !!onWrong });
+      if (onWrong) onWrong(btn);
     }
+  });
+}
+
+/** Grossbuchstabe mit kleinem daneben: „M m" (bei „nur Grossbuchstaben" nur „M"). */
+const letterHtml = L => `${L}<span class="lo">${L.toLowerCase()}</span>`;
+
+/** Welcher Buchstabe? Koko sagt das Wort zum Bild, das Kind tippt den Anfangsbuchstaben. */
+function mountBuchstabe(root, t, api) {
+  const word = t.w.w;
+  root.innerHTML = `<div class="read buchstabe">
+    <button class="prompt panel pic-card listen" aria-label="Anhören">${picture(t.w.pic)}</button>
+    <div class="choices">${t.options.map(L => `<button class="choice panel choice-word letter" data-w="${L}">${letterHtml(L)}</button>`).join('')}</div>
+  </div>`;
+  let locked = false;
+  api.ready.then(() => { if (api.alive() && !locked) speak(word); });
+  root.querySelector('.listen').addEventListener('click', () => speak(word));
+  onPick(root, word[0], api, async btn => {
+    locked = true;
+    markSeen('bu:' + word);
+    await api.correct({ target: btn, say: word });
+  }, null, () => api.koko.talk(stressed(word, 0)));
+}
+
+/** Wo hörst du es? Am Anfang, in der Mitte oder am Ende – drei Kästchen wie im Arbeitsheft. */
+const STELLEN = [['anfang', 'Anfang'], ['mitte', 'Mitte'], ['ende', 'Ende']];
+function mountLautort(root, t, api) {
+  const word = t.w.w;
+  root.innerHTML = `<div class="read lautort">
+    <div class="lautort-top">
+      <button class="prompt panel pic-card listen" aria-label="Anhören">${picture(t.w.pic)}</button>
+      <div class="panel letter-card letter">${letterHtml(t.ch.toUpperCase())}</div>
+    </div>
+    <div class="choices">${STELLEN.map(([pos, label], k) => `<button class="choice panel stelle" data-w="${pos}">
+      <span class="boxes">${[0, 1, 2].map(j => `<i${j === k ? ' class="on"' : ''}></i>`).join('')}</span><span class="cap">${label}</span></button>`).join('')}</div>
+  </div>`;
+  let locked = false;
+  api.ready.then(() => { if (api.alive() && !locked) speak(word); });
+  root.querySelector('.listen').addEventListener('click', () => speak(word));
+  onPick(root, t.pos, api, async btn => {
+    locked = true;
+    markSeen('lo:' + word + t.ch);
+    await api.correct({ target: btn, say: word });
+  }, null, () => api.koko.talk(stressed(word, t.at)));
+}
+
+/** Silben klatschen: Bei jeder Silbe einmal auf die Hände tippen, dann auf den Haken. */
+const CLAP = `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#3b2a20" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 94 Q20 80 22 58 L18 34 Q17 27 23 26 Q28 26 29 32 L32 48 L30 20 Q30 13 36 13 Q42 13 42 20 L43 46 L46 22 Q47 16 53 17 Q58 18 57 25 L54 54 Q57 74 52 94Z" fill="#f5c9a3" transform="rotate(-14 40 70) translate(-2 0)"/>
+  <path d="M30 94 Q20 80 22 58 L18 34 Q17 27 23 26 Q28 26 29 32 L32 48 L30 20 Q30 13 36 13 Q42 13 42 20 L43 46 L46 22 Q47 16 53 17 Q58 18 57 25 L54 54 Q57 74 52 94Z" fill="#f7d6b6" transform="translate(100 0) scale(-1 1) rotate(-14 40 70) translate(-2 0)"/>
+  <path d="M50 8 V0 M34 10 L28 3 M66 10 L72 3" stroke="#e9a21f" stroke-width="4"/></g></svg>`;
+function mountKlatschen(root, t, api) {
+  const word = t.w.w, parts = t.w.syl.split('-');
+  root.innerHTML = `<div class="read klatschen">
+    <button class="prompt panel pic-card listen" aria-label="Anhören">${picture(t.w.pic)}</button>
+    <div class="bows panel"><span class="bow-row"></span></div>
+    <div class="clap-row">
+      <button class="key key-del" aria-label="Löschen">${ICON.del}</button>
+      <button class="clap" aria-label="Klatschen">${CLAP}</button>
+      <button class="key key-ok" aria-label="Fertig" disabled>${ICON.check}</button>
+    </div>
+  </div>`;
+  const row = root.querySelector('.bow-row'), ok = root.querySelector('.key-ok'), clap = root.querySelector('.clap');
+  let count = 0, tries = 0, locked = false;
+  const render = () => {
+    row.innerHTML = Array.from({ length: count }, () => '<i class="bow"></i>').join('');
+    ok.disabled = count === 0;
+  };
+  const solve = cls => {
+    row.innerHTML = parts.map(p => `<span class="bow-syl">${p}<i class="bow"></i></span>`).join('');
+    root.querySelector('.bows').classList.add(cls);
+  };
+  api.ready.then(() => { if (api.alive() && !locked) speak(word); });
+  root.querySelector('.listen').addEventListener('click', () => { if (!locked) speak(word); });
+  clap.addEventListener('click', () => {
+    if (locked || count >= 5) return;
+    sfx('pop');
+    count++;
+    clap.classList.remove('clapped');
+    void clap.offsetWidth;
+    clap.classList.add('clapped');
+    render();
+  });
+  root.querySelector('.key-del').addEventListener('click', () => {
+    if (locked || !count) return;
+    sfx('tap');
+    count--;
+    render();
+  });
+  ok.addEventListener('click', async () => {
+    if (locked || !count) return;
+    if (count === parts.length) {
+      locked = true;
+      markSeen('kl:' + word);
+      solve('ok');
+      await api.correct({ target: row, say: sylSpoken(t.w) });
+      api.done(tries === 0);
+      return;
+    }
+    tries++;
+    count = 0;
+    render();
+    if (tries < 2) {
+      // Koko klatscht vor: Sie spricht das Wort in Silben.
+      api.wrong({ target: row, silent: true });
+      await api.koko.say(P('klatschen_hint'));
+      if (api.alive()) api.koko.say(sylSpoken(t.w));
+      return;
+    }
+    locked = true;
+    sfx('wrong');
+    solve('shown');
+    await api.koko.say(sylSpoken(t.w));
+    if (!api.alive()) return;
+    await wait(600);
+    api.done(false);
   });
 }
 
@@ -177,14 +376,18 @@ function mountSilben(root, t, api) {
 
 function mountPost(root, t, api) {
   const story = t.story;
-  const options = story.options.map(wordByName);
+  // Antworten sind Bildwörter (Apfel, Hund) oder kurze Sätze, z. B. bei Warum-Fragen („Es ist kalt.")
+  const option = o => {
+    const w = wordByName(o);
+    return w ? labeledChoice(w) : `<button class="choice panel choice-text" data-w="${o}">${o}</button>`;
+  };
   root.innerHTML = `<div class="read post">
     <div class="story panel">
       <button class="listen-btn listen" aria-label="Vorlesen">${ICON.sound}</button>
       ${story.lines.map(l => `<p>${l}</p>`).join('')}
     </div>
     <div class="question">${story.q}</div>
-    <div class="choices">${options.map(labeledChoice).join('')}</div>
+    <div class="choices">${story.options.map(option).join('')}</div>
   </div>`;
   // Vorlesen ist eine Hilfe: Koko liest Satz für Satz und danach die Frage.
   let reading = 0;

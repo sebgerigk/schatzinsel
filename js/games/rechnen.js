@@ -11,8 +11,10 @@ const GEN = {
   minus10: () => { const a = rnd(2, 10); return { a, b: rnd(1, a - 1), op: '-', hide: 'c' }; },
   plus20: () => { const a = rnd(10, 18); return { a, b: rnd(1, Math.min(9, 20 - a)), op: '+', hide: 'c' }; },
   cross10: () => { const a = rnd(3, 9); return { a, b: rnd(11 - a, 9), op: '+', hide: 'c' }; },
-  // ohne Zehnerübergang (16 − 4); über den Zehner geht es erst in der Aufgabenfamilie
+  // ohne Zehnerübergang (16 − 4); über den Zehner geht es in „Minus über die 10"
   minus20: () => { const a = rnd(11, 20); return { a, b: rnd(1, Math.min(9, a - 10)), op: '-', hide: 'c' }; },
+  // Minus über den Zehner (13 − 5): erst bis zur 10 wegnehmen, dann den Rest
+  minusCross: () => { const b = rnd(3, 9); return { a: rnd(11, 9 + b), b, op: '-', hide: 'c' }; },
   // Verdoppeln: 6 + 6 = _
   double: () => { const a = rnd(1, 10); return { a, b: a, op: '+', hide: 'c', layout: 'double' }; },
   // Halbieren: Die Hälfte von 12 = _
@@ -21,7 +23,7 @@ const GEN = {
 
 // Bei den ersten Stationen sind die Münzen immer zu sehen, später nur als Hilfe.
 const FRAME = {
-  plus10: 'always', minus10: 'always', plus20: 'hint', cross10: 'always', minus20: 'hint', double: 'always', half: 'always',
+  plus10: 'always', minus10: 'always', plus20: 'hint', cross10: 'always', minus20: 'hint', double: 'always', half: 'always', minusCross: 'always',
 };
 
 const result = t => (t.op === '+' ? t.a + t.b : t.a - t.b);
@@ -91,7 +93,7 @@ function equationHtml(t) {
 
 const INTRO = { double: 'double_intro', half: 'half_intro' };
 // Hinweis nach einem Fehler: passend zur Aufgabe (Halbieren, über die 10, Plus, Minus)
-const HINT = { half: 'calc_hint_half', cross10: 'calc_hint_cross' };
+const HINT = { half: 'calc_hint_half', cross10: 'calc_hint_cross', minusCross: 'calc_hint_cross_minus' };
 const hintFor = t => HINT[t.kind] || (t.op === '-' ? 'calc_hint_minus' : 'calc_hint_plus');
 
 export const rechnen = {
