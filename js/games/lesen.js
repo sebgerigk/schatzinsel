@@ -18,6 +18,17 @@ export function sylHtml(word) {
 const ANLAUTE = ['Sch', 'St', 'Sp', 'Ei', 'Au', 'Eu'];
 export const anlaut = w => ANLAUTE.find(a => w.startsWith(a)) || w[0];
 
+/** Der Gegenlaut zu einem Wort: ei ↔ ie, au ↔ eu/äu, sch ↔ s/ch. */
+function contrast(word) {
+  const w = word.toLowerCase();
+  if (w.includes('ei')) return /ie/i;
+  if (w.includes('ie')) return /ei/i;
+  if (w.includes('au')) return /eu|äu/i;
+  if (w.includes('eu') || w.includes('äu')) return /au/i;
+  if (w.includes('sch')) return /^s(?!ch)|[^s]ch/i;
+  return null;
+}
+
 function distractors(target, count, { similar = false, filter = null } = {}) {
   let pool = content.words.filter(w => w.w !== target.w && !(target.grp && w.grp === target.grp));
   if (filter) pool = pool.filter(filter);
@@ -78,7 +89,12 @@ export const lesen = {
     const pool = shuffle(leastSeenFirst(fits, w => 'l:' + w.w).slice(0, n || 8));
     return pool.map((w, i) => {
       const k = kind === 'mix' ? (i % 2 ? 'bildwort' : 'wortbild') : kind;
-      return { kind: k, w, options: shuffle([w, ...distractors(w, 2, { similar: k === 'bildwort' })]) };
+      // Bei Laut-Stationen haben die falschen Antworten möglichst den Gegenlaut (Ziege ↔ Kleid, Eule ↔ Auge),
+      // damit das Kind den Laut unterscheiden muss und nicht über den Anfangsbuchstaben rät.
+      const other = match ? contrast(w.w) : null;
+      let wrong = other ? distractors(w, 2, { filter: o => other.test(o.w) && !re.test(o.w.replace(other, '')) }) : [];
+      if (wrong.length < 2) wrong = [...wrong, ...distractors(w, 2 - wrong.length, { similar: k === 'bildwort', filter: o => !wrong.includes(o) })];
+      return { kind: k, w, options: shuffle([w, ...wrong]) };
     });
   },
 

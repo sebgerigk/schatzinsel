@@ -11,6 +11,7 @@ import audioop
 import hashlib
 import json
 import math
+import re
 import os
 import subprocess
 import sys
@@ -147,6 +148,11 @@ def collect():
     for story in load("rechengeschichten.json"):
         texts.extend(story["lines"])
         texts.append(story["q"])
+    # Werft: Koko nennt Teil und Preis („Laterne: 6 Münzen.“) – gleiche Sätze wie in werft.js
+    with open(os.path.join(ROOT, "js", "content", "shipyard.js"), encoding="utf-8") as f:
+        for name, price in re.findall(r"name: '([^']+)', price: (\d+)", f.read()):
+            if int(price) > 0:
+                texts.append(f"{name}: {price} Münzen.")
     texts.extend(load("extras.json")["nichtNomen"])
     texts.extend("ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ")
     texts.extend(NUMBERS)

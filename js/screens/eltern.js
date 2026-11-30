@@ -84,7 +84,7 @@ function contentHtml() {
     </section><section>
     <h3>Programmierinsel</h3>
     ${toggle('progPart2', 'Teil 2: Steuerrad', part2Visible(getState()), s.progPart2 === 'auto' || s.progPart2 === undefined
-    ? 'Erscheint von selbst, sobald Teil 1 geschafft ist. Hier können Sie ihn vorher einschalten oder ganz ausblenden.'
+    ? 'Ist zu Beginn ausgeblendet. Schalten Sie ihn ein, wenn Ihr Kind Teil 1 sicher kann (eher ab Ende der ersten Klasse).'
     : 'Von Ihnen ' + (s.progPart2 ? 'eingeschaltet' : 'ausgeblendet') + '. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen – eher ab Ende der ersten Klasse.')}
     <h3>Schwierigkeit</h3>
     ${toggle('caps', 'Nur Grossbuchstaben', s.caps, 'Alle Texte in Grossbuchstaben; Aufgaben zur Gross- und Kleinschreibung entfallen.')}

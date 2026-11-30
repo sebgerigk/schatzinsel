@@ -76,6 +76,12 @@ register('map', el => {
     fresh.forEach(item => setFlag('schatzAngesagt', item.id));
     koko.cheer();
     koko.say(P('schatz_neu'));
+  } else if (state.coins >= 2 && !hasFlag('hinweis', 'werft')) {
+    // Die ersten Münzen: einmal auf die Werft hinweisen (das Schiff wackelt dazu).
+    greeted = true;
+    setFlag('hinweis', 'werft');
+    el.querySelector('.map-ship').classList.add('pulse-btn');
+    koko.say(P('werft_hinweis'));
   } else if (!greeted) { greeted = true; koko.say(P('map')); } else koko.show(P('map_again'));
 
   // Konfettikanone: nach einer Runde mit Münzen schiesst das Schiff Konfetti.

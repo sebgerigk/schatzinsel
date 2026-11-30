@@ -141,9 +141,13 @@ export function visibleStations(isl, state) {
   return isl.stations.map((s, idx) => ({ ...s, idx })).filter(s => !(caps && s.lower) && !(s.part === 2 && !part2));
 }
 
-/** Teil 2 der Programmierinsel: von den Eltern ein- oder ausgeschaltet, sonst sichtbar, sobald Teil 1 geschafft ist. */
+/**
+ * Teil 2 der Programmierinsel (Steuerrad): von den Eltern ein- oder ausgeschaltet. Ohne Entscheidung der
+ * Eltern ist er aus (eher ab Ende der 1. Klasse) – ausser das Kind hat dort schon gespielt.
+ */
 export function part2Visible(state) {
   const s = state.settings || {};
   if (s.progPart2 === true || s.progPart2 === false) return s.progPart2;
-  return !!s.unlockAll || (state.stars && state.stars['prog-waage'] > 0);
+  const started = ISLANDS.programmieren.stations.some(st => st.part === 2 && (state.stars || {})[st.id] > 0);
+  return !!s.unlockAll || started;
 }

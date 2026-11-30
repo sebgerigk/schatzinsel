@@ -25,7 +25,7 @@ export const SHIPYARD = [
     cat: 'flagge', title: 'Flagge',
     items: [
       { id: 'rot', name: 'Rot', price: 0 },
-      { id: 'blau', name: 'Blau', price: 3 },
+      { id: 'blau', name: 'Blau', price: 2 },   // Einstieg: schon nach der ersten Runde erreichbar
       { id: 'gruen', name: 'Grün', price: 3 },
       { id: 'regenbogen', name: 'Regenbogen', price: 8 },
       { id: 'stern', name: 'Sternenflagge', price: 10 },

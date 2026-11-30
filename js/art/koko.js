@@ -105,10 +105,10 @@ export function createKoko() {
     el.classList.add('cheer');
   }
 
-  bird.addEventListener('click', () => {
-    sfx('tap');
-    if (last) say(last);
-  });
+  // Antippen von Koko oder der Sprechblase wiederholt den letzten Satz.
+  const repeat = () => { sfx('tap'); if (last) say(last); };
+  bird.addEventListener('click', repeat);
+  bubble.addEventListener('click', repeat);
 
   return { el, say, talk, show, cheer };
 }

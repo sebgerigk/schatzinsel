@@ -158,11 +158,18 @@ function makeRappen() {
   }
 }
 
-/** Bezahlen: Ein Ding aus dem Hafenladen kostet 3 bis 20 Franken. */
-const SHOP = ['apfel', 'ball', 'hut', 'eis', 'banane', 'brot', 'kuchen', 'buch', 'schal', 'schirm', 'tasche', 'lampe', 'kerze', 'brille', 'becher', 'koffer', 'puppe', 'schuh', 'eimer', 'kaese'];
+/** Bezahlen: Dinge aus dem Hafenladen mit ungefähr echten Preisen (Franken, von–bis). */
+const SHOP = {
+  apfel: [1, 2], banane: [1, 2], kerze: [2, 5], eis: [3, 5], brot: [3, 6], becher: [3, 8], kaese: [4, 9],
+  eimer: [5, 9], kuchen: [6, 12], ball: [6, 15], buch: [8, 20], hut: [10, 20], schal: [10, 20], schirm: [10, 20],
+  lampe: [12, 20], tasche: [12, 20], brille: [15, 20], puppe: [12, 20], schuh: [15, 20], koffer: [18, 20],
+};
 function makeBezahlen(i) {
-  const word = pick(content.words.filter(w => SHOP.includes(w.pic)));
-  return { pic: word.pic, name: word.w, price: i < 2 ? rnd(3, 9) : rnd(6, 20) };
+  const [lo, hi] = i < 2 ? [3, 9] : [6, 20];
+  const fits = content.words.filter(w => SHOP[w.pic] && SHOP[w.pic][1] >= lo && SHOP[w.pic][0] <= hi);
+  const word = pick(fits);
+  const [a, b] = SHOP[word.pic];
+  return { pic: word.pic, name: word.w, price: rnd(Math.max(a, lo), Math.min(b, hi)) };
 }
 
 /* ---------- 2. Klasse ---------- */

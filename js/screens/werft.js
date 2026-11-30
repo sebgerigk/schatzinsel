@@ -24,7 +24,8 @@ export const shipSound = extras => {
 
 register('werft', el => {
   const state = getState();
-  let tab = 0;
+  // Start auf dem ersten Reiter, in dem es etwas zu kaufen gibt, das sich das Kind schon leisten kann.
+  let tab = Math.max(0, SHIPYARD.findIndex(c => c.items.some(item => !item.needs && !isOwned(c.cat, item) && item.price <= state.coins)));
   let trying = null;   // { cat, item } – wird gerade anprobiert, aber noch nicht gekauft
 
   el.innerHTML = `
@@ -128,7 +129,8 @@ register('werft', el => {
     trying = { cat: c.cat, item };
     sfx('tap');
     render();
-    koko.say(P(state.coins >= item.price ? 'werft_try' : 'werft_poor'));
+    // Koko nennt Teil und Preis (Sprach-Clip: gen-audio liest dieselben Sätze aus shipyard.js).
+    koko.say(`${item.name}: ${item.price} Münzen.`).then(() => { if (trying && trying.item === item) koko.say(P(state.coins >= item.price ? 'werft_try' : 'werft_poor')); });
   });
 
   buyBox.addEventListener('click', e => {
