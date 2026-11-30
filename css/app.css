@@ -76,15 +76,7 @@ svg { display: block; }
 }
 .coins svg { width: 1.45em; }
 
-/* Schalter „nur Grossbuchstaben" */
 .hud-right { display: flex; align-items: center; gap: 2vmin; }
-.caps-toggle {
-  display: flex; padding: .5vmin; border-radius: 999px; background: var(--cream); border: 4px solid var(--ink);
-  box-shadow: 0 .6vmin 0 rgba(59, 42, 32, .3); font-family: var(--read); font-weight: 700; font-size: clamp(18px, 3.2vmin, 30px);
-}
-.caps-toggle, .caps-toggle * { text-transform: none !important; }
-.caps-toggle .opt { padding: .12em .7em; border-radius: 999px; color: #9a8468; transition: background .15s, color .15s; }
-.caps-toggle[aria-checked="false"] .opt-mixed, .caps-toggle[aria-checked="true"] .opt-caps { background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
 /* Knöpfe erben text-transform nicht von selbst, deshalb ausdrücklich mit aufführen. */
 html.caps #app, html.caps #app button { text-transform: uppercase; }
 html.caps .word-card, html.caps .choice-word, html.caps .sentence, html.caps .slot-l, html.caps .tile { letter-spacing: .03em; }
@@ -328,6 +320,8 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .open .chest-lid { transform: translate(-3px, -34px) rotate(-17deg); }
 .open .chest-glow { opacity: .85; animation: glow 1.6s ease-in-out infinite alternate; }
 .open .chest-gold { opacity: 1; }
+.result-chest.empty .chest-gold, .result-chest.empty .chest-glow { opacity: 0 !important; }   /* keine Münzen mehr: leere Truhe */
+.pulse-btn { animation: pulseBtn 1.7s ease-in-out infinite; }
 
 /* ---------- Runde ---------- */
 .screen-round { background: linear-gradient(#77d3f5, #dcf6fe 70%); }
@@ -437,6 +431,7 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .strahl-tap .want { font-family: var(--read); font-weight: 700; font-size: clamp(52px, 12vmin, 104px); line-height: 1.15; padding: .04em .6em; background: #fff; }
 .strahl-tap .seil { width: min(94vw, 150vmin); padding: 2vmin 2vmin 1vmin; }
 .seil-wrap { position: relative; }
+.seil.two { display: flex; flex-direction: column; gap: 2vmin; }
 .knot { position: absolute; top: 53%; translate: -50% -50%; width: 4.6%; height: 72%; border-radius: 1.2vmin; transition: background .15s; }
 .knot.ok { background: rgba(69, 181, 101, .5); }
 .knot.no { background: rgba(240, 85, 63, .4); }

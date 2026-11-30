@@ -1,6 +1,6 @@
 // Schatzkarte: Auswahl der Inseln.
 import { register, go } from '../engine/router.js';
-import { getState, setSetting, applySettings, settings, hasFlag, setFlag, takeCelebration } from '../engine/storage.js';
+import { getState, settings, hasFlag, setFlag, takeCelebration } from '../engine/storage.js';
 import { burst } from '../engine/util.js';
 import { SHIPYARD } from '../content/shipyard.js';
 import { achievement } from '../content/schaetze.js';
@@ -27,7 +27,6 @@ function route(n) {
 
 register('map', el => {
   const state = getState();
-  const caps = !!(state.settings && state.settings.caps);
   // Eltern können einzelne Inseln ausblenden.
   const shown = ISLAND_ORDER.filter(id => settings().islands[id]);
   const islands = shown.map(id => {
@@ -60,9 +59,6 @@ register('map', el => {
     <header class="hud">
       <div class="plank">Schatzkarte</div>
       <div class="hud-right">
-        <button class="caps-toggle" role="switch" aria-checked="${caps}" aria-label="Nur Grossbuchstaben">
-          <span class="opt opt-mixed">Abc</span><span class="opt opt-caps">ABC</span>
-        </button>
         <div class="coins">${coinSvg()}<b>${state.coins}</b></div>
         <button class="round-btn parents" aria-label="Elternbereich">${ICON.gear}</button>
       </div>
@@ -93,24 +89,6 @@ register('map', el => {
   }
   preload(shown.map(id => P(ISLANDS[id].welcome)));
   el.querySelector('.parents').addEventListener('click', () => openGate(() => go('eltern')));
-
-  // Schalter „nur Grossbuchstaben": gilt sofort für alle Wörter, Sätze und Texte.
-  const toggle = el.querySelector('.caps-toggle');
-  toggle.addEventListener('click', () => {
-    const on = toggle.getAttribute('aria-checked') !== 'true';
-    toggle.setAttribute('aria-checked', on);
-    setSetting('caps', on);
-    applySettings();
-    sfx('pop');
-    // Sternezahl anpassen: mit Grossbuchstaben entfallen die Stationen für kleine Buchstaben.
-    shown.forEach(id => {
-      const vis = visibleStations(ISLANDS[id], getState());
-      const box = el.querySelector(`.island-${id} .isl-stars`);
-      box.querySelector('b').textContent = vis.reduce((sum, s) => sum + (getState().stars[s.id] || 0), 0);
-      box.querySelector('i').textContent = '/ ' + vis.length * 3;
-    });
-    koko.say(P(on ? 'caps_on' : 'caps_off'));
-  });
 
   // Mit Glocke, Horn oder Lied an Bord klingt das Schiff beim Losfahren zur Werft.
   el.querySelector('.map-ship').addEventListener('click', () => { sfx(shipSound(state.ship.extras) || 'sail'); go('werft'); });

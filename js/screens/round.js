@@ -115,12 +115,12 @@ register('round', (el, { island, idx }) => {
     area.innerHTML = '';
     if (stars === 0) return tryAgain();
     const panel = h(`<div class="result panel">
-      <div class="result-chest">${chestSvg()}</div>
+      <div class="result-chest${coins === 0 ? ' empty' : ''}">${chestSvg()}</div>
       <div class="result-stars">${[1, 2, 3].map(k => `<span class="rs ${k <= stars ? 'on' : ''}">${starSvg(k <= stars)}</span>`).join('')}</div>
       <div class="result-coins">${Array.from({ length: coins }, () => `<span class="rc">${coinSvg()}</span>`).join('')}</div>
       ${medal ? `<div class="result-medal">${medalSvg()}</div>` : ''}
       <div class="result-actions">
-        <button class="btn again">${ICON.again}<span>Nochmal</span></button>
+        <button class="btn gold again">${ICON.again}<span>Nochmal</span></button>
         <button class="btn green cont">${ICON.check}<span>Weiter</span></button>
       </div>
     </div>`);
@@ -166,8 +166,8 @@ register('round', (el, { island, idx }) => {
       <div class="result-chest">${chestSvg()}</div>
       <div class="result-stars">${[1, 2, 3].map(() => `<span class="rs">${starSvg(false)}</span>`).join('')}</div>
       <div class="result-actions">
-        <button class="btn plain cont">${ICON.back}<span>Zur Insel</span></button>
-        <button class="btn green again">${ICON.again}<span>Nochmal</span></button>
+        <button class="btn gold again pulse-btn">${ICON.again}<span>Nochmal</span></button>
+        <button class="btn green cont">${ICON.check}<span>Weiter</span></button>
       </div>
     </div>`);
     area.appendChild(panel);

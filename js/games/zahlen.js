@@ -30,7 +30,7 @@ const AGAIN = {
 };
 const HINT = {
   haus: 'haus_hint', strahl: 'strahl_hint', nachbar: 'nachbarn_hint', mauer: 'mauer_hint', familie: 'familie_hint',
-  kette: 'kette_hint', geschichte: 'calc_hint', franken: 'franken_hint', rappen: 'rappen_hint', uhr: 'uhr_hint', halb: 'uhr_halb_hint',
+  kette: 'kette_hint', geschichte: 'geschichte_hint', franken: 'franken_hint', rappen: 'rappen_hint', uhr: 'uhr_hint', halb: 'uhr_halb_hint',
   ze: 'ze_hint', zehner: 'zehner_hint', mal: 'mal_hint',
 };
 const INTRO2 = { ze: 'ze_intro', zehner: 'zehner_intro', mal: 'mal_intro' };
@@ -444,18 +444,24 @@ function mountStrahl(root, t, api) {
     fillSlots(root, [t.n], api, { hint: HINT.strahl });
     return;
   }
-  // Antippen: unsichtbare Knöpfe über den Knoten
+  // Antippen: unsichtbare Knöpfe über den Knoten. Hochkant zwei Seile (0–10, 10–20), damit die Knoten
+  // breit genug für Kinderfinger sind (quer reicht ein Seil).
+  const parts = window.innerHeight > window.innerWidth ? [[0, 10], [10, 20]] : [[0, 20]];
+  const ropes = parts.map(([from, to]) => {
+    const step = 920 / (to - from);
+    return `<div class="seil-wrap">${seilSvg({ from, to })}
+      ${Array.from({ length: to - from + 1 }, (_, j) => `<button class="knot" data-k="${from + j}" style="left:${(40 + j * step) / 10}%;width:${step / 10}%" aria-label="${from + j}"></button>`).join('')}
+    </div>`;
+  }).join('');
   root.innerHTML = `<div class="strahl-tap">
       <button class="want panel listen" aria-label="Nochmal hören">${t.n}</button>
-      <div class="seil panel"><div class="seil-wrap">${seilSvg({})}
-        ${Array.from({ length: 21 }, (_, k) => `<button class="knot" data-k="${k}" style="left:${(40 + k * 46) / 10}%" aria-label="${k}"></button>`).join('')}
-      </div></div>
+      <div class="seil panel${parts.length > 1 ? ' two' : ''}">${ropes}</div>
     </div>`;
-  let tries = 0, locked = false;
+  let tries = 0, locked = false, nearMiss = false;
   const sayNumber = () => speak(NUMWORDS[t.n]);
   api.ready.then(() => { if (api.alive()) sayNumber(); });
   root.querySelector('.listen').addEventListener('click', sayNumber);
-  root.querySelector('.seil-wrap').addEventListener('click', async e => {
+  root.querySelector('.seil').addEventListener('click', async e => {
     const knot = e.target.closest('.knot');
     if (!knot || locked) return;
     const k = Number(knot.dataset.k);
@@ -466,13 +472,15 @@ function mountStrahl(root, t, api) {
       api.done(tries === 0);
       return;
     }
-    tries++;
     knot.classList.add('no');
     setTimeout(() => knot.classList.remove('no'), 700);
+    // Einmal knapp daneben (Nachbarknoten) zählt nicht als Fehler – das ist oft nur der Finger.
+    if (Math.abs(k - t.n) === 1 && !nearMiss) { nearMiss = true; sfx('tap'); api.koko.say(P('strahl_knapp')); return; }
+    tries++;
     if (tries < 2) { api.wrong({ target: knot, say: P(HINT.strahl) }); return; }
     locked = true;
     sfx('wrong');
-    root.querySelector(`.knot[data-k="${t.n}"]`).classList.add('shown');
+    root.querySelectorAll(`.knot[data-k="${t.n}"]`).forEach(n => n.classList.add('shown'));
     await Promise.all([api.koko.say(P('solution')), wait(2000)]);
     api.done(false);
   });

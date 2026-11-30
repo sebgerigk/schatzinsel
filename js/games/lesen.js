@@ -202,14 +202,16 @@ function mountSatz(root, t, api) {
     const correctBtn = root.querySelector(t.s.ok ? '.yes' : '.no');
     correctBtn.classList.add('ok');
     if (right) {
-      await api.correct({ target: btn, say: t.s.t });
+      // Zuerst loben – sonst klingt „Das stimmt nicht!“ nach der richtigen Antwort wie ein Tadel.
+      await api.correct({ target: btn, say: P(t.s.ok ? 'satz_genau_ja' : 'satz_genau_nein') });
     } else {
       sfx('wrong');
       btn.classList.add('wrong');
-      await api.koko.say(t.s.t);
+      await api.koko.say(P('satz_schau'));
+      if (api.alive()) await api.koko.say(t.s.t);
+      if (api.alive()) await api.koko.say(P(t.s.ok ? 'satz_true' : 'satz_false'));
     }
     if (!api.alive()) return;
-    await api.koko.say(P(t.s.ok ? 'satz_true' : 'satz_false'));
     await wait(300);
     api.done(right);
   });

@@ -90,7 +90,9 @@ function equationHtml(t) {
 }
 
 const INTRO = { double: 'double_intro', half: 'half_intro' };
-const HINT = { half: 'calc_hint_half' };
+// Hinweis nach einem Fehler: passend zur Aufgabe (Halbieren, über die 10, Plus, Minus)
+const HINT = { half: 'calc_hint_half', cross10: 'calc_hint_cross' };
+const hintFor = t => HINT[t.kind] || (t.op === '-' ? 'calc_hint_minus' : 'calc_hint_plus');
 
 export const rechnen = {
   intro: opts => P(INTRO[opts.kind] || 'calc_intro'),
@@ -157,7 +159,7 @@ export const rechnen = {
       tries++;
       if (tries < 2) {
         showFrame();
-        api.wrong({ target: slot, say: P(HINT[t.kind] || 'calc_hint') });
+        api.wrong({ target: slot, say: P(hintFor(t)) });
         entry = '';
         render();
       } else {

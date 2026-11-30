@@ -58,7 +58,8 @@ export function mountBuild(root, { parts, extras = [], pic = null, say, wide = f
       if (onSolved) onSolved();
       root.querySelector('.slots').classList.add('ok');
       await api.correct({ target: root.querySelector('.slots'), say });
-      api.done(mistakes === 0);
+      // Ein Fehltipp pro Wort zählt nicht – sonst wiegt ein Rutscher so schwer wie ein Rechtschreibfehler.
+      api.done(mistakes <= 1);
     } else {
       mistakes++;
       missHere++;

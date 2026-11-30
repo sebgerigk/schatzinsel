@@ -347,7 +347,7 @@ function mountType(root, t, api, withPicture) {
       markSeen((withPicture ? 't:' : 'd:') + word);
       root.querySelector('.slots').classList.add('ok');
       await api.correct({ target: root.querySelector('.slots'), say: word });
-      api.done(mistakes === 0);
+      api.done(mistakes <= 1);   // ein Fehltipp pro Wort zählt nicht
     } else {
       mistakes++;
       missHere++;
