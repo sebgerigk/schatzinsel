@@ -58,11 +58,12 @@ function mountAblauf(root, t, api) {
 
   root.querySelector('.seq-cards').addEventListener('click', async e => {
     const card = e.target.closest('.seq-card');
-    if (!card || locked || card.classList.contains('used')) return;
+    if (!card || locked || card.classList.contains('used') || card.classList.contains('no')) return;
     if (Number(card.dataset.i) === pos) {
       sfx('pop');
       card.classList.add('used');
-      root.querySelectorAll('.seq-card.hint').forEach(c => c.classList.remove('hint'));
+      // Karten, die für diesen Platz falsch waren, passen vielleicht später – wieder freigeben.
+      root.querySelectorAll('.seq-card.hint, .seq-card.no').forEach(c => c.classList.remove('hint', 'no'));
       slots[pos].insertAdjacentHTML('beforeend', frames[pos]);
       slots[pos].classList.remove('next');
       slots[pos].classList.add('set');
@@ -75,10 +76,11 @@ function mountAblauf(root, t, api) {
       for (const s of slots) { s.classList.add('play'); sfx('tap'); await wait(380); s.classList.remove('play'); }
       markSeen('b:' + t.seq.id);
       await api.correct({ target: root.querySelector('.seq-frames') });
-      api.done(mistakes === 0);
+      api.done(mistakes <= 1);   // ein Fehltipp ist frei (wie beim Wörterbauen)
     } else {
       mistakes++;
       missHere++;
+      card.classList.add('no');   // für diesen Platz grau, bis der richtige gelegt ist
       api.wrong({ target: card, say: P(pos === 0 ? 'prog_ablauf_first' : 'prog_ablauf_next') });
       if (missHere >= 2) root.querySelector(`.seq-card[data-i="${pos}"]`).classList.add('hint');
     }

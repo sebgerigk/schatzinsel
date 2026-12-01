@@ -75,20 +75,24 @@ function mountBlitz(root, t, api) {
     ${numKeys(10)}
   </div>`;
   const board = root.querySelector('.blitz-board');
-  let tries = 0, locked = false, shown = false;
-  // Kurz zeigen, dann zudecken. Beim zweiten Mal etwas länger.
+  const keys = [...root.querySelectorAll('.num-row .key')];
+  // Bis das Tuch zum ersten Mal aufgeht, sind die Tasten sichtbar gesperrt (nicht stumm ignoriert).
+  keys.forEach(k => { k.disabled = true; });
+  let tries = 0, locked = false, flashId = 0;
+  // Kurz zeigen, dann zudecken. Beim zweiten Mal etwas länger. Antworten darf man schon, solange er offen ist.
   async function flash(ms) {
+    const id = ++flashId;
     board.classList.add('open');
+    keys.forEach(k => { if (!k.classList.contains('no')) k.disabled = false; });
     await wait(ms);
-    if (!api.alive() || locked) return;
+    if (!api.alive() || locked || id !== flashId) return;
     board.classList.remove('open');
-    shown = true;
   }
   api.ready.then(() => { if (api.alive()) flash(t.mode === 'zwei' ? 1700 : t.mode === 'feld' ? 1400 : 1200); });
 
   root.querySelector('.num-row').addEventListener('click', async e => {
     const key = e.target.closest('.key');
-    if (!key || locked || !shown) return;
+    if (!key || locked || key.disabled) return;
     if (Number(key.dataset.k) === t.answer) {
       locked = true;
       key.classList.add('ok');
@@ -99,9 +103,11 @@ function mountBlitz(root, t, api) {
     }
     tries++;
     key.classList.add('no');
+    key.disabled = true;
     if (tries < 2) {
       api.wrong({ target: key, say: P('blitz_hint') });
-      shown = false;
+      board.classList.remove('open');
+      flashId++;
       await wait(900);
       if (api.alive() && !locked) flash(2400);
       return;

@@ -447,6 +447,9 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .num-row { display: grid; grid-template-columns: repeat(5, auto); gap: 1.7vmin; }
 .num-row .key.ok, .vg-key.ok { background: #c9f2d3; }
 .num-row .key.no, .vg-key.no { opacity: .4; }
+.num-row .key:disabled { opacity: .45; }
+.sp-tap.no { background: repeating-linear-gradient(45deg, #e6e2d8 0 1vmin, #f6f3ec 1vmin 2vmin); opacity: .7; }
+.seq-card.no { opacity: .4; filter: grayscale(.7); }
 .vg-row { display: flex; align-items: flex-start; gap: 3vmin; }
 .vg-side { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
 .vg-num { font-family: var(--read); font-weight: 700; font-size: clamp(56px, 13vmin, 116px); line-height: 1.1; padding: .05em .4em; min-width: 1.6em; text-align: center; background: #fff; }

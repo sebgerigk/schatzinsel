@@ -155,7 +155,7 @@ const NAMEN = { kreis: 'Kreise', dreieck: 'Dreiecke', viereck: 'Vierecke', quadr
 const zeichenHtml = (form, text) => `<div class="formen-such panel">${ZEICHEN[form].map(type => `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="7" stroke-linejoin="round">${shapeSvg({ type, color: '#fff', size: 0.85 })}</g></svg>`).join('')}<span>${text}</span></div>`;
 const formSvg = sh => `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round">${shapeSvg(sh)}</g></svg>`;
 
-/** Tippe auf alle …: falsch getippte Fast-Formen zählen als Fehler. */
+/** Tippe auf alle …: Ein Fehltipp ist frei (wie beim Wörterbauen); falsch getippte Formen werden grau und gesperrt. */
 function mountFind(root, t, api) {
   root.innerHTML = `<div class="formen">
     ${zeichenHtml(t.such, NAMEN[t.such])}
@@ -166,18 +166,19 @@ function mountFind(root, t, api) {
     const btn = e.target.closest('.form-tile');
     if (!btn || locked || btn.disabled) return;
     const sh = t.shapes[Number(btn.dataset.k)];
+    btn.disabled = true;
     if (!sh.ok) {
       mistakes++;
+      btn.classList.add('no');
       api.wrong({ target: btn, say: P('formen_hint_' + t.such) });
       return;
     }
-    btn.disabled = true;
     btn.classList.add('ok');
     left--;
     if (left > 0) { sfx('pop'); return; }
     locked = true;
     await api.correct({ target: btn });
-    api.done(mistakes === 0);
+    api.done(mistakes <= 1);
   });
 }
 
@@ -372,9 +373,12 @@ function mountSpiegel(root, t, api) {
   let left = root.querySelectorAll('.sp-tap[data-want="1"]').length, mistakes = 0, locked = false;
   root.querySelector('.sp-grid').addEventListener('click', async e => {
     const btn = e.target.closest('.sp-tap');
-    if (!btn || locked || btn.classList.contains('on')) return;
+    if (!btn || locked || btn.disabled || btn.classList.contains('on')) return;
     if (btn.dataset.want !== '1') {
+      // Falsches Kästchen: grau und gesperrt; ein Fehltipp ist frei.
       mistakes++;
+      btn.disabled = true;
+      btn.classList.add('no');
       api.wrong({ target: btn, say: P('spiegel_hint') });
       return;
     }
@@ -384,7 +388,7 @@ function mountSpiegel(root, t, api) {
     locked = true;
     root.querySelector('.sp-grid').classList.add('ok');
     await api.correct({ target: root.querySelector('.sp-grid') });
-    api.done(mistakes === 0);
+    api.done(mistakes <= 1);
   });
 }
 
