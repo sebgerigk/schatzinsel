@@ -52,8 +52,8 @@ const wordByName = name => content.words.find(w => w.w === name);
 /** Bild ohne Wort eindeutig? (Eis sieht aus wie eine Glace, die Tonne wie ein Fass) */
 const clearPic = w => !w.amb;
 const sylCount = w => w.syl.split('-').length;
-/** So spricht Koko ein Wort in Silben: „Ba, na, ne." */
-export const sylSpoken = w => w.syl.split('-').map((p, i) => (i ? p.toLowerCase() : p)).join(', ') + '.';
+/** So spricht Koko ein Wort in Silben: „Ba, na, ne." – einsilbige Wörter einfach als Wort („Mond"). */
+export const sylSpoken = w => (w.syl.includes('-') ? w.syl.split('-').map((p, i) => (i ? p.toLowerCase() : p)).join(', ') + '.' : w.w);
 
 // Buchstaben, die Kinder leicht verwechseln (ähnlicher Klang oder ähnliche Form)
 const NAH = { B: ['D', 'P'], D: ['B', 'T'], P: ['B'], T: ['D'], M: ['N', 'W'], N: ['M'], W: ['M', 'F'], K: ['G'], G: ['K'],

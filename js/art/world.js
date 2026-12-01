@@ -531,7 +531,7 @@ function volcanoSvg() {
   <g fill="#a87a5e" opacity=".7"><ellipse cx="260" cy="470" rx="22" ry="7"/><ellipse cx="640" cy="620" rx="28" ry="8"/><ellipse cx="820" cy="470" rx="18" ry="6"/><ellipse cx="420" cy="660" rx="22" ry="7"/></g>
   <g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     ${rocks}
-    <g class="deco" data-deko="lava"><g class="deco-body"><ellipse cx="540" cy="752" rx="90" ry="22" fill="#ff8f3a"/><ellipse cx="540" cy="752" rx="54" ry="11" fill="#ffd27a" stroke="none"/></g></g>
+    <g class="deco" data-deko="lava"><g class="deco-body"><ellipse cx="690" cy="640" rx="78" ry="20" fill="#ff8f3a"/><ellipse cx="690" cy="640" rx="46" ry="10" fill="#ffd27a" stroke="none"/></g></g>
     ${fern(120, 768, 0.9)}${fern(910, 768, 0.85, -1)}
   </g>
   </svg>`;

@@ -34,7 +34,8 @@ function practiceHtml(st) {
   const withErrors = all.filter(s => (errors[s.id] || []).length);
   const pct = s => (score[s.id] !== undefined ? ` <small>(letzte Runde ${score[s.id]} % beim ersten Versuch richtig)</small>` : '');
   return `<h3>Das übt Ihr Kind noch</h3>
-    <p>${weak.length ? `<b>Übt noch:</b> ${weak.map(title).join(', ')}` : 'In allen gespielten Stationen war zuletzt mindestens 60 % beim ersten Versuch richtig.'}</p>
+    <p>${!Object.keys(score).length ? 'Noch keine Station gespielt.'
+    : weak.length ? `<b>Übt noch:</b> ${weak.map(title).join(', ')}` : 'In allen gespielten Stationen war zuletzt mindestens 60 % beim ersten Versuch richtig.'}</p>
     ${withErrors.length ? `<p>Zuletzt falsch gelöst:</p><ul class="fehler">${withErrors.map(s => `<li><b>${title(s)}</b>${pct(s)}: ${errors[s.id].map(e => e.x).join(' · ')}</li>`).join('')}</ul>
     <p class="hint">Eine Aufgabe verschwindet aus der Liste, sobald Ihr Kind sie richtig löst. Eine Runde ganz ohne Fehler leert die Liste der Station.</p>` : ''}`;
 }
