@@ -6,7 +6,7 @@ import { sfx } from '../engine/audio.js';
 import { getState, markSeen, seenCount, leastSeenFirst } from '../engine/storage.js';
 import { pick, shuffle, shake, wait, rnd } from '../engine/util.js';
 import {
-  ABS, REL, SETS, parseLevel, analyse, run, runRule, flatten, nextHint, makePrediction, breakPlan,
+  ABS, REL, SETS, parseLevel, analyse, run, runRule, flatten, nextHint, makePrediction, breakPlan, wrongTurn, planDistance,
   generate, key, LOOKOUT, lookoutSet,
 } from './seekarte.js';
 import { createBoard, createPalette, createPlan, controlsHtml, nameOf, stepMs } from './seekarte-ui.js';
@@ -217,18 +217,7 @@ function mountProbe(root, t, api) {
 
 /* ---------- Planen und Fehler finden ---------- */
 
-/** Wie viele Plättchen muss man ändern, einfügen oder wegnehmen, um von Plan a zu Plan b zu kommen? */
-function edits(a, b) {
-  const x = flatten(a).map(n => n.op), y = flatten(b).map(n => n.op);
-  let row = y.map((_, j) => j + 1);
-  row.unshift(0);
-  for (let i = 1; i <= x.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= y.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
-    row = next;
-  }
-  return row[y.length];
-}
+const edits = planDistance;
 
 function mountPlan(root, t, api) {
   root.innerHTML = `<div class="prog ${t.mode}"><div class="prog-main">
@@ -297,16 +286,8 @@ function mountPlan(root, t, api) {
       api.done(fails <= 1, { best });
       return;
     }
+    if (t.type === 'fehler') return fehlerFail(prog);
     if (r.blame) plan.mark(r.blame, 'blame');
-    if (!edited) {
-      // Kokos kaputter Plan ist zum ersten Mal gefahren – das zählt nicht als Fehlversuch.
-      edited = true;
-      api.wrong({ silent: true });
-      lock(false);
-      await api.koko.say(failSay(r.result));
-      if (api.alive()) api.koko.say(P('prog_fehler_tap'));
-      return;
-    }
     fails++;
     if (fails >= 3) return showSolution();
     api.wrong({ silent: true });
@@ -315,15 +296,34 @@ function mountPlan(root, t, api) {
     if (fails >= 2 && api.alive()) hint();
   }
 
-  function hint() {
-    if (t.type === 'fehler') {
-      // Auf das Plättchen zeigen, an dem Kokos Plan von der nächstgelegenen Lösung abweicht.
-      const cur = plan.program;
-      const sol = t.an.solutions.reduce((best, s) => (edits(cur, s) < edits(cur, best) ? s : best));
-      let at = 0;
-      while (at < cur.length && at < sol.length && cur[at].op === sol[at].op) at++;
-      if (at < cur.length) { plan.mark([at], 'hint'); api.koko.say(P('prog_fehler_tap')); return; }
+  /**
+   * „Fehler finden" ist schiefgegangen. Markiert wird nicht das Plättchen, mit dem das Schiff aufprallt,
+   * sondern das, mit dem es den Weg zum Schatz verlässt – sonst führt die Markierung vom Fehler weg.
+   * Die erste Fahrt mit Kokos kaputtem Plan zählt nicht als Fehlversuch.
+   */
+  async function fehlerFail(prog) {
+    const spot = wrongTurn(t.lv, prog, t.an.solutions);
+    if (!edited) edited = true;
+    else fails++;
+    if (fails >= 3) return showSolution();
+    api.wrong({ silent: true });
+    lock(false);
+    if (spot && spot.path) plan.mark(spot.path, 'blame');
+    if (!spot) return;
+    if (fails < 2) { await api.koko.say(P(spot.short ? 'prog_fehler_kurz' : 'prog_fehler_hier')); return; }
+    // Ab dem zweiten Fehlversuch: zeigen, wie das Schiff an dieser Stelle fahren muss.
+    if (spot.short) {
+      if (spot.op) { pal.hint(nameOf({ op: spot.op })); showGhost(board, t.lv, spot.at, spot.op); }
+      api.koko.say(P('prog_hilfe'));
+    } else if (spot.fix === 'weg') {
+      api.koko.say(P('prog_fehler_weg'));
+    } else {
+      showGhost(board, t.lv, spot.at, spot.op);
+      api.koko.say(P('prog_fehler_geist'));
     }
+  }
+
+  function hint() {
     const h = nextHint(plan.program, t.an.solutions);
     if (!h) return;
     const want = h.solution[h.at];

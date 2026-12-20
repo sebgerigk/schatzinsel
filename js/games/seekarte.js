@@ -351,6 +351,72 @@ export function makePrediction(lv, mode, len) {
   return null;
 }
 
+/** Wie viele Plättchen muss man ändern, einfügen oder wegnehmen, um von Plan a zu Plan b zu kommen? */
+export function planDistance(a, b) {
+  const x = flatten(a).map(n => n.op), y = flatten(b).map(n => n.op);
+  let row = y.map((_, j) => j + 1);
+  row.unshift(0);
+  for (let i = 1; i <= x.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= y.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[y.length];
+}
+
+/** Das Plättchen an einer Stelle des Plans (path: [i] oder [i, j] im Strudel). */
+const nodeAt = (prog, path) => (path.length === 2 ? prog[path[0]].body[path[1]] : prog[path[0]]);
+
+/**
+ * „Fehler finden": Wo verlässt das Schiff zum ersten Mal den Weg zum Schatz?
+ * Die Fahrt wird Schritt für Schritt (Ort und Richtung) mit der Lösung verglichen, die dem Plan am
+ * nächsten ist (am wenigsten Änderungen; bei Gleichstand die, der das Schiff länger folgt). So bleibt die
+ * Markierung an derselben Stelle, wenn das Kind dort einen anderen falschen Pfeil probiert – auch wenn
+ * der zufällig zu einem anderen Weg passt. Nicht das Plättchen, mit dem das Schiff aufprallt, ist der
+ * Fehler, sondern das, mit dem es vom Weg abkommt.
+ * Ergebnis (null, wenn der Plan ans Ziel kommt):
+ *   { path, at, op, fix } – path: das Plättchen, mit dem das Schiff falsch fährt; at: wo das Schiff davor
+ *     steht; op: was die Lösung dort tut; fix: 'tausch' (anderer Pfeil) oder 'weg' (Pfeil ist zu viel)
+ *   { short: true, at, op } – bis zum Ende richtig, aber der Plan hört zu früh auf; op: der nächste Pfeil
+ */
+export function wrongTurn(lv, program, solutions) {
+  const trace = prog => run(lv, prog).steps.filter(st => st.kind !== 'color');
+  const sig = st => `${st.kind === 'turn' ? 'turn' : st.kind}:${st.x},${st.y},${st.face}`;
+  const sols = solutions.map(sol => ({ sol, steps: trace(sol) }));
+  const common = (steps, s) => {
+    let i = 0;
+    while (i < steps.length && i < s.steps.length && sig(steps[i]) === sig(s.steps[i])) i++;
+    return i;
+  };
+  // massgebende Lösung: am wenigsten Änderungen entfernt, dann am längsten gemeinsam gefahren
+  const follow = (prog, steps) => {
+    let best = null;
+    for (const s of sols) {
+      const d = planDistance(prog, s.sol), len = common(steps, s);
+      if (!best || d < best.d || (d === best.d && len > best.len)) best = { d, len, s };
+    }
+    return best;
+  };
+  if (run(lv, program).result === 'win') return null;
+  const mine = trace(program);
+  const { len, s } = follow(program, mine);
+  const before = len > 0 ? mine[len - 1] : { x: lv.start.x, y: lv.start.y, face: lv.face };
+  const at = { x: before.x, y: before.y, face: before.face };
+  const want = s.steps[len] ? nodeAt(s.sol, s.steps[len].path).op : null;
+  if (len >= mine.length) return { short: true, at, op: want };
+  const path = mine[len].path;
+  // Hilft es mehr, das Plättchen wegzuwerfen, als es durch den richtigen Pfeil zu ersetzen?
+  let fix = 'tausch';
+  if (path.length === 1) {
+    const without = program.filter((_, k) => k !== path[0]);
+    const replaced = program.map((n, k) => (k === path[0] && want ? { op: want } : n));
+    const wins = p => run(lv, p).result === 'win';
+    const closer = p => follow(p, trace(p)).d;
+    if (!wins(replaced) && (wins(without) || closer(without) < closer(replaced))) fix = 'weg';
+  }
+  return { path, at, op: want, fix };
+}
+
 /** „Fehler finden": aus einer Lösung einen kaputten Plan machen. how: 'wrong' | 'missing' | 'extra'. */
 export function breakPlan(lv, solution, how, mode = 'abs') {
   const ops = mode === 'rel' ? REL : ABS;
