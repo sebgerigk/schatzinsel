@@ -125,7 +125,9 @@ register('round', (el, { island, idx }) => {
     const ratio = firstTry / tasks.length;
     // Einen Stern gibt es erst, wenn mindestens die Hälfte beim ersten Versuch richtig war –
     // sonst liesse sich die Insel einfach durchtippen (Münzen und Freischalten ohne zu lernen).
-    const stars = ratio === 1 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.5 ? 1 : 0;
+    // 3: alles beim ersten Versuch richtig · 2: ab drei Vierteln · 1: ab der Hälfte (so gibt es auch bei
+    // 5 Aufgaben alle Stufen: 5 → 3, 4 → 2, 3 → 1 Stern).
+    const stars = ratio === 1 ? 3 : ratio >= 0.75 ? 2 : ratio >= 0.5 ? 1 : 0;
     const medalGame = !!(game.hasMedal && game.hasMedal(station.opts));
     const hadMedal = !!(getState().medals || {})[station.id];
     const medal = medalGame && allBest && stars > 0;

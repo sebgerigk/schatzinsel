@@ -852,7 +852,12 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
 .loop-holes { display: flex; gap: .5vmin; }
 .loop-holes i { width: 3vmin; height: 3vmin; border: 2.5px dashed var(--wood2); border-radius: .7vmin; background: rgba(255, 255, 255, .6); }
 .ptile.hint { animation: pulse 1s ease-in-out infinite; background: #b9f0c6; }
-.ptile.blame { background: #ffb3a6; }
+.ptile.blame { background: #ffb3a6; box-shadow: 0 0 0 .7vmin #ffcb3d, 0 0 0 1.1vmin var(--ink); animation: pulse 1.1s ease-in-out infinite; }
+/* Fähnchen auf der Seekarte („Fehler finden"): hier ist das Schiff falsch gefahren */
+.mark-flag .flag-ring { animation: flagRing 1.4s linear infinite; }
+.mark-flag .flag-pole { animation: flagWave 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+@keyframes flagRing { to { stroke-dashoffset: -42; } }
+@keyframes flagWave { to { rotate: -6deg; } }
 .ptile.run, .ploop.run > .loop-badge { transform: translateY(-1.1vmin); background: #fff3a8; }
 .ptile.unused, .ploop.unused { opacity: .38; }
 

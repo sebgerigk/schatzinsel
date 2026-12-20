@@ -226,9 +226,14 @@ function mountPlan(root, t, api) {
   const board = createBoard(root.querySelector('.board-box'), t.lv, { mode: t.mode, ship: getState().ship });
   const sailBtn = root.querySelector('.sail');
   let fails = 0, busy = false, edited = t.type !== 'fehler';
-  // „Fehler finden": Kokos Plan darf nur repariert, nicht neu gelegt werden. Erlaubt sind so viele
-  // Änderungen, wie die Reparatur braucht, und eine mehr zum Ausprobieren.
-  const budget = t.type === 'fehler' ? Math.min(...t.an.solutions.map(sol => edits(t.broken, sol))) + 1 : Infinity;
+  // „Fehler finden": Kokos Plan darf nur repariert, nicht neu gelegt werden. Erlaubt ist jeder Plan, der
+  // höchstens ein Plättchen weiter von der Lösung entfernt ist als Kokos Plan. Ein Schritt in Richtung
+  // Lösung ist damit immer erlaubt – auch nach Irrwegen gibt es keine Sackgasse.
+  const toSolution = p => Math.min(...t.an.solutions.map(sol => edits(p, sol)));
+  const budget = t.type === 'fehler' ? toSolution(t.broken) + 1 : Infinity;
+  // Hilfe bei „Fehler finden": help 0 nichts · 1 Fähnchen auf der Karte · 2 Pfeil markiert und Geisterpfeil.
+  // sails: misslungene Fahrten nach Kokos erster; lastFailed: der zuletzt misslungene Plan.
+  let help = 0, sails = 0, lastFailed = null;
 
   const plan = createPlan(root.querySelector('.plan-host'), {
     slots: t.type === 'fehler' ? Math.max(t.slots, t.broken.length + 2) : t.slots,
@@ -242,7 +247,7 @@ function mountPlan(root, t, api) {
       sailBtn.classList.toggle('ready', flatten(plan.program).length > 0);
     },
     onCount: word => api.koko.talk(word),
-    allow: t.type === 'fehler' ? p => edits(p, t.broken) <= budget : undefined,
+    allow: t.type === 'fehler' ? p => toSolution(p) <= budget : undefined,
     onDenied: () => { sfx('wrong'); shake(root.querySelector('.plan-slots')); api.koko.say(P('prog_fehler_nur')); },
   });
   const pal = createPalette(root.querySelector('.palette'), t.palette, (name, btn) => {
@@ -269,6 +274,7 @@ function mountPlan(root, t, api) {
     if (!flatten(prog).length) { shake(sailBtn); api.koko.say(P('prog_leer')); return; }
     lock(true);
     board.reset();
+    board.clearFlag();
     plan.clearMarks();
     pal.clearHint();
     sfx('sail');
@@ -283,7 +289,8 @@ function mountPlan(root, t, api) {
       markSeen('p:' + t.lv.id);
       const best = plan.tiles() <= t.an.par;
       await api.correct({ target: board.chestEl(t.lv.goal), say: pick(P('prog_geschafft')) });
-      api.done(fails <= 1, { best });
+      // Wer den markierten Pfeil gezeigt bekam (Hilfe 2), hat den Fehler nicht selbst gefunden.
+      api.done(fails <= 1 && help < 2, { best });
       return;
     }
     if (t.type === 'fehler') return fehlerFail(prog);
@@ -297,25 +304,39 @@ function mountPlan(root, t, api) {
   }
 
   /**
-   * „Fehler finden" ist schiefgegangen. Markiert wird nicht das Plättchen, mit dem das Schiff aufprallt,
-   * sondern das, mit dem es den Weg zum Schatz verlässt – sonst führt die Markierung vom Fehler weg.
-   * Die erste Fahrt mit Kokos kaputtem Plan zählt nicht als Fehlversuch.
+   * „Fehler finden" ist schiefgegangen. Die Hilfe kommt in Stufen, damit das Kind den Fehler zuerst
+   * selbst sucht: nach Kokos Fahrt nichts (die Spur zeigt, wo das Schiff fährt), dann ein Fähnchen
+   * auf der Karte, wo das Schiff falsch abbiegt, dann der markierte Pfeil mit Geisterpfeil, dann die Lösung.
+   * Für die Sterne zählt ein Fehlversuch nur, wenn der Plan geändert wurde und nicht bloss noch zu kurz ist –
+   * nochmals zuschauen und schrittweise ergänzen ist erlaubt. Die Hilfe wächst aber bei jeder Fahrt,
+   * damit niemand stecken bleibt.
    */
   async function fehlerFail(prog) {
     const spot = wrongTurn(t.lv, prog, t.an.solutions);
-    if (!edited) edited = true;
-    else fails++;
-    if (fails >= 3) return showSolution();
+    const key = JSON.stringify(prog);
+    const first = !edited, repeat = key === lastFailed;
+    edited = true;
+    lastFailed = key;
+    if (!first) {
+      sails++;
+      if (!repeat && !(spot && spot.short)) fails++;
+      help = Math.min(2, help + 1);
+    }
+    if (fails >= 3 || sails >= 6) return showSolution();
     api.wrong({ silent: true });
     lock(false);
-    if (spot && spot.path) plan.mark(spot.path, 'blame');
     if (!spot) return;
-    if (fails < 2) { await api.koko.say(P(spot.short ? 'prog_fehler_kurz' : 'prog_fehler_hier')); return; }
-    // Ab dem zweiten Fehlversuch: zeigen, wie das Schiff an dieser Stelle fahren muss.
     if (spot.short) {
-      if (spot.op) { pal.hint(nameOf({ op: spot.op })); showGhost(board, t.lv, spot.at, spot.op); }
-      api.koko.say(P('prog_hilfe'));
-    } else if (spot.fix === 'weg') {
+      // Bis hierher richtig, nur zu kurz: ab der zweiten Fahrt zeigt Koko den nächsten Pfeil.
+      if (help >= 1 && spot.op) { pal.hint(nameOf({ op: spot.op })); showGhost(board, t.lv, spot.at, spot.op); }
+      await api.koko.say(P('prog_fehler_kurz'));
+      return;
+    }
+    if (help === 0) { await api.koko.say(P('prog_fehler_schau')); return; }
+    board.flag(spot.at);
+    if (help === 1) { await api.koko.say(P('prog_fehler_flagge')); return; }
+    plan.mark(spot.path, 'blame');
+    if (spot.fix === 'weg') {
       api.koko.say(P('prog_fehler_weg'));
     } else {
       showGhost(board, t.lv, spot.at, spot.op);
@@ -336,6 +357,7 @@ function mountPlan(root, t, api) {
 
   async function showSolution() {
     api.wrong({ silent: true });
+    board.clearFlag();
     await api.koko.say(P('prog_loesung'));
     if (!api.alive()) return;
     const sol = nextHint(plan.program, t.an.solutions).solution;

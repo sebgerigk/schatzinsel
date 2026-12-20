@@ -235,8 +235,9 @@
   "formen_zaehlen_quadrat": "Wie viele Quadrate siehst du im Bild?",
   "formen_zaehlen_viereck": "Wie viele Vierecke siehst du im Bild?",
   "formen_zaehlen_hint": "Zähle noch einmal genau. Auch grosse Formen zählen mit und Formen, in denen andere liegen.",
-  "prog_fehler_hier": "Beim leuchtenden Pfeil fährt das Schiff vom Weg ab. Tippe ihn an und such einen besseren aus, oder wirf ihn weg.",
   "prog_fehler_kurz": "Bis hierher stimmt alles! Aber der Plan hört zu früh auf. Was fehlt noch am Schluss?",
   "prog_fehler_weg": "Diesen Pfeil braucht es gar nicht. Tippe ihn an und wirf ihn weg.",
-  "prog_fehler_geist": "Schau, so muss das Schiff an dieser Stelle fahren. Tippe den leuchtenden Pfeil an und wähle den richtigen."
+  "prog_fehler_geist": "Schau, so muss das Schiff an dieser Stelle fahren. Tippe den leuchtenden Pfeil an und wähle den richtigen.",
+  "prog_fehler_schau": "Wo fährt das Schiff anders, als es soll? Tippe den Pfeil an, der das macht.",
+  "prog_fehler_flagge": "Beim Fähnchen ist das Schiff falsch gefahren. Welcher Pfeil war das?"
 }

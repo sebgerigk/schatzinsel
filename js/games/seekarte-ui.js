@@ -27,6 +27,10 @@ export function createBoard(host, lv, { mode = 'abs', ship, chests = null, empty
   const trail = svg.querySelector('.trail');
   const paint = svg.querySelector('.paint');
   const ghost = svg.querySelector('.ghost');
+  // Fähnchen für „Fehler finden": Hier ist das Schiff falsch gefahren. Eigene Ebene – bleibt beim Umbauen stehen.
+  const flagG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  flagG.setAttribute('class', 'mark-flag');
+  svg.appendChild(flagG);
   let pos = lv.start ? { ...lv.start } : { x: 0, y: 0 };
   let face = lv.face;
   let angle = faceDeg(face);
@@ -137,6 +141,14 @@ export function createBoard(host, lv, { mode = 'abs', ship, chests = null, empty
     ghostMove(a, b) { ghost.innerHTML = ghostArrow(a, b); },
     ghostTurn(p, f, op) { ghost.innerHTML = ghostTurn(p, f, op); },
     clearGhost() { ghost.innerHTML = ''; },
+    /** Fähnchen und Ring auf einem Feld (p: { x, y }). */
+    flag(p) {
+      const x = cx(p.x), y = cx(p.y);
+      flagG.innerHTML = `<circle class="flag-ring" cx="${x}" cy="${y}" r="44" fill="none" stroke="#ffcb3d" stroke-width="7" stroke-dasharray="12 9"/>
+        <g class="flag-pole" transform="translate(${x + 26} ${y - 6})"><path d="M0 34 V-34" stroke="#3b2a20" stroke-width="5" stroke-linecap="round"/>
+        <path d="M0 -34 L30 -23 L0 -12Z" fill="#ff6b4a" stroke="#3b2a20" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+    },
+    clearFlag() { flagG.innerHTML = ''; },
     /** Umrechnung Bildschirm -> Feld (für den Rätsel-Baukasten). */
     cellAt(clientX, clientY) {
       const pt = svg.createSVGPoint();
