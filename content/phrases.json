@@ -238,6 +238,8 @@
   "prog_fehler_kurz": "Bis hierher stimmt alles! Aber der Plan hört zu früh auf. Was fehlt noch am Schluss?",
   "prog_fehler_weg": "Diesen Pfeil braucht es gar nicht. Tippe ihn an und wirf ihn weg.",
   "prog_fehler_geist": "Schau, so muss das Schiff an dieser Stelle fahren. Tippe den leuchtenden Pfeil an und wähle den richtigen.",
-  "prog_fehler_schau": "Wo fährt das Schiff anders, als es soll? Tippe den Pfeil an, der das macht.",
-  "prog_fehler_flagge": "Beim Fähnchen ist das Schiff falsch gefahren. Welcher Pfeil war das?"
+  "prog_fehler_schau": "Wo fährt das Schiff falsch? Tippe auf die Fussspuren. Dann fährt es Schritt für Schritt, und der Pfeil leuchtet mit.",
+  "prog_fehler_flagge": "Beim Fähnchen biegt das Schiff falsch ab. Fahre mit den Fussspuren hin und schau, welcher Pfeil dann leuchtet.",
+  "prog_schritt_stoss": "Hoppla! Welcher Pfeil leuchtet gerade? Den kannst du antippen und ändern.",
+  "prog_schritt_ende": "Das war der letzte Pfeil. Ist das Schiff schon beim Schatz?"
 }

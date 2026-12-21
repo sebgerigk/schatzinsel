@@ -361,10 +361,16 @@ export function createPlan(host, { slots = 10, choices = [], editable = true, on
 }
 
 /** Rückgängig- und Segel-Knöpfe neben der Leiste. */
-export function controlsHtml({ undo = true, sail = true } = {}) {
+export function controlsHtml({ undo = true, sail = true, step = false } = {}) {
   return `${undo ? `<button class="round-btn plan-undo" aria-label="Rückgängig">${ICON.del}</button>` : ''}
+    ${step ? `<button class="round-btn plan-step" aria-label="Schritt für Schritt">${stepIcon()}</button>` : ''}
     ${sail ? `<button class="btn green sail" aria-label="Segel setzen">${sailIcon()}</button>` : ''}`;
 }
+
+/** Fussspuren: Schritt für Schritt fahren („Fehler finden"). */
+export const stepIcon = () => `<svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"><g fill="#3b2a20">
+  <ellipse cx="16" cy="30" rx="6" ry="9"/><circle cx="11" cy="18" r="2.4"/><circle cx="16" cy="16.5" r="2.4"/><circle cx="21" cy="18" r="2.4"/>
+  <ellipse cx="33" cy="20" rx="6" ry="9"/><circle cx="28" cy="8" r="2.4"/><circle cx="33" cy="6.5" r="2.4"/><circle cx="38" cy="8" r="2.4"/></g></svg>`;
 
 export const sailIcon = () => `<svg class="sail-icon" viewBox="0 0 56 48" aria-hidden="true"><g stroke="#3b2a20" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
   <path d="M26 4 V36" /><path d="M28 6 Q48 16 46 34 H28Z" fill="#fff7e2"/><path d="M33 15 L42 23 L33 31Z" fill="#3fb563" stroke-width="2.5"/>

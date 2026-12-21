@@ -222,9 +222,12 @@ const edits = planDistance;
 function mountPlan(root, t, api) {
   root.innerHTML = `<div class="prog ${t.mode}"><div class="prog-main">
       <div class="board-box"></div><div class="palette ${t.mode === 'rel' ? 'wheel' : 'dpad'}"></div></div>
-    <div class="prog-bar"><div class="plan-host"></div>${controlsHtml()}</div></div>`;
+    <div class="prog-bar"><div class="plan-host"></div>${controlsHtml({ step: t.type === 'fehler' })}</div></div>`;
   const board = createBoard(root.querySelector('.board-box'), t.lv, { mode: t.mode, ship: getState().ship });
   const sailBtn = root.querySelector('.sail');
+  const stepBtn = root.querySelector('.plan-step');
+  // Schritt für Schritt („Fehler finden"): die gerade laufende Fahrt und der nächste Schritt
+  let stepping = null;
   let fails = 0, busy = false, edited = t.type !== 'fehler';
   // „Fehler finden": Kokos Plan darf nur repariert, nicht neu gelegt werden. Erlaubt ist jeder Plan, der
   // höchstens ein Plättchen weiter von der Lösung entfernt ist als Kokos Plan. Ein Schritt in Richtung
@@ -240,6 +243,7 @@ function mountPlan(root, t, api) {
     choices: t.palette,
     onChange: () => {
       edited = true;
+      stepping = null;
       pal.clearHint();
       board.clearGhost();
       plan.clearMarks();
@@ -266,13 +270,54 @@ function mountPlan(root, t, api) {
 
   root.querySelector('.plan-undo').addEventListener('click', () => { if (!busy && plan.undo()) sfx('tap'); });
   sailBtn.addEventListener('click', () => sail());
+  if (stepBtn) stepBtn.addEventListener('click', () => step());
 
-  const lock = on => { busy = on; plan.lock(on); pal.lock(on); sailBtn.disabled = on; };
+  const lock = on => { busy = on; plan.lock(on); pal.lock(on); sailBtn.disabled = on; if (stepBtn) stepBtn.disabled = on; };
+
+  /** Ans Ziel gekommen (gesegelt oder Schritt für Schritt). */
+  async function win(r, solution = false) {
+    board.openChest(t.lv.goal);
+    plan.dimAfter(r.last);
+    if (solution) { await wait(1400); api.done(false, { best: false }); return; }
+    markSeen('p:' + t.lv.id);
+    const best = plan.tiles() <= t.an.par;
+    await api.correct({ target: board.chestEl(t.lv.goal), say: pick(P('prog_geschafft')) });
+    // Wer den markierten Pfeil gezeigt bekam (Hilfe 2), hat den Fehler nicht selbst gefunden.
+    api.done(fails <= 1 && help < 2, { best });
+  }
+
+  /**
+   * Schritt für Schritt: Jeder Tipp auf die Fussspuren fährt das Schiff um einen Pfeil weiter, und dieser
+   * Pfeil bleibt im Plan hell. So sieht das Kind, welcher Pfeil das Schiff falsch fahren lässt – auch wenn
+   * es hin und her fährt und sich die Spur kreuzt. Schritte kosten nichts (kein Fehlversuch).
+   */
+  async function step() {
+    if (busy || !api.alive()) return;
+    if (!flatten(plan.program).length) { shake(stepBtn); api.koko.say(P('prog_leer')); return; }
+    stepBtn.classList.remove('pulse-btn');
+    if (!stepping) {
+      board.reset();
+      pal.clearHint();
+      plan.clearRun();
+      stepping = { r: run(t.lv, plan.program), i: 0 };
+    }
+    const { r } = stepping;
+    const s = r.steps[stepping.i++];
+    lock(true);
+    await board.play([s], { onStep: st => plan.highlight(st.path, st.iter), alive: api.alive });
+    if (!api.alive()) return;
+    const last = stepping.i >= r.steps.length;
+    if (last && r.result === 'win') { stepping = null; return win(r); }
+    lock(false);
+    if (s.kind === 'rock' || s.kind === 'edge') { stepping = null; api.koko.say(P('prog_schritt_stoss')); return; }
+    if (last) { stepping = null; api.koko.say(P('prog_schritt_ende')); }
+  }
 
   async function sail(prog = plan.program, solution = false) {
     if (busy || !api.alive()) return;
     if (!flatten(prog).length) { shake(sailBtn); api.koko.say(P('prog_leer')); return; }
     lock(true);
+    stepping = null;
     board.reset();
     board.clearFlag();
     plan.clearMarks();
@@ -282,17 +327,7 @@ function mountPlan(root, t, api) {
     await board.play(r.steps, { onStep: s => plan.highlight(s.path, s.iter), alive: api.alive });
     if (!api.alive()) return;
     plan.clearRun();
-    if (r.result === 'win') {
-      board.openChest(t.lv.goal);
-      plan.dimAfter(r.last);
-      if (solution) { await wait(1400); api.done(false, { best: false }); return; }
-      markSeen('p:' + t.lv.id);
-      const best = plan.tiles() <= t.an.par;
-      await api.correct({ target: board.chestEl(t.lv.goal), say: pick(P('prog_geschafft')) });
-      // Wer den markierten Pfeil gezeigt bekam (Hilfe 2), hat den Fehler nicht selbst gefunden.
-      api.done(fails <= 1 && help < 2, { best });
-      return;
-    }
+    if (r.result === 'win') return win(r, solution);
     if (t.type === 'fehler') return fehlerFail(prog);
     if (r.blame) plan.mark(r.blame, 'blame');
     fails++;
@@ -332,7 +367,12 @@ function mountPlan(root, t, api) {
       await api.koko.say(P('prog_fehler_kurz'));
       return;
     }
-    if (help === 0) { await api.koko.say(P('prog_fehler_schau')); return; }
+    if (help === 0) {
+      // Erste Hilfe: Schritt für Schritt fahren (die Fussspuren wackeln).
+      if (stepBtn) stepBtn.classList.add('pulse-btn');
+      await api.koko.say(P('prog_fehler_schau'));
+      return;
+    }
     board.flag(spot.at);
     if (help === 1) { await api.koko.say(P('prog_fehler_flagge')); return; }
     plan.mark(spot.path, 'blame');
