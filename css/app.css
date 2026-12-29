@@ -1195,3 +1195,92 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .wave, .map-sea, .cloud-a, .cloud-b, .island, .logo-row span, .palm-leaves, .crab { animation: none; }
 }
+
+/* ---------- Balloninsel ---------- */
+/* Schatzkarte mit fünf Inseln – quer: eine Reihe im Zickzack, hoch: wie die Fünf auf dem Würfel (2 – 1 – 2) */
+.islands.n5 { inset: 13vmin 3vw 25vmin; }
+.islands.n5 .island { width: min(19vw, 31vmin); }
+.islands.n5 .island:nth-child(2n) { margin-top: 11vmin; }
+.islands.n5 .island:nth-child(3) { margin-top: 0; }
+.islands.n5 .island:nth-child(4) { animation-delay: -4.2s; }
+.islands.n5 .island:nth-child(5) { animation-delay: -2.4s; }
+.islands.n5 .ribbon { font-size: clamp(13px, 2.45vmin, 24px); padding: .12em .5em; margin-top: -2.6vmin; }
+.islands.n5 .isl-stars { font-size: clamp(13px, 2vmin, 20px); margin-top: 1.2vmin; }
+.island-geo .ribbon { background: var(--green); }
+.geo-balloon { animation: float 6s ease-in-out infinite; }
+@media (orientation: portrait) {
+  .islands.n5 { inset: 13vmin 2vw 36vmin; gap: 0; align-content: center; }
+  .islands.n5 .island { width: 37vw; margin: 0 5vw; }
+  .islands.n5 .island:nth-child(2n) { margin-top: 0; }
+  .islands.n5 .island:nth-child(3) { margin: -9vmin 30vw 0; }
+  .islands.n5 .island:nth-child(4), .islands.n5 .island:nth-child(5) { margin-top: -9vmin; }
+  .islands.n5 .ribbon { font-size: clamp(15px, 3.4vmin, 28px); }
+  .islands.n5 .isl-stars { font-size: clamp(14px, 2.6vmin, 22px); }
+}
+
+/* Inselweg: ein Ballon schwebt am Himmel, abseits der Stationen (antippen: Koko sagt etwas) */
+.sky-balloon { position: absolute; z-index: 2; left: 22%; top: 1.2vmin; width: 6.5vmin; animation: float 6s ease-in-out infinite; }
+.sky-balloon .balloon-svg { width: 100%; overflow: visible; }
+@media (orientation: portrait) { .sky-balloon { left: 15%; } }
+
+/* Gemeinsam: Hilfe leuchtet, Richtiges wird grün, falsch Getipptes grau */
+.geo-object.geo-glow { box-shadow: 0 0 0 1.2vmin rgba(255, 203, 61, .75), 0 .9vmin 0 rgba(59, 42, 32, .3); }
+.geo-thing, .geo-spot, .geo-tile { transform-box: fill-box; transform-origin: center; }
+.geo-thing.geo-glow { filter: drop-shadow(0 0 4px #ffcb3d) drop-shadow(0 0 8px #ffcb3d); animation: pulse 1s ease-in-out infinite; }
+.geo-thing.geo-seq { transform-origin: 50% 100%; animation: wiggle .55s ease-out both; }
+.geo-spot { cursor: pointer; }
+.geo-spot.no { opacity: .3; filter: grayscale(1); }
+.geo-spot.ok { filter: drop-shadow(0 0 4px #3fb563) drop-shadow(0 0 6px #3fb563); }
+.geo-hole { animation: pulse 1.6s ease-in-out infinite; }
+.geo-hoer { position: absolute; right: -2vmin; top: -2vmin; z-index: 2; padding: .4em; font-size: clamp(20px, 3.6vmin, 34px); }
+
+/* Station „Von oben“ und Kartenzeichen: Ding links, vier Antworten rechts */
+.geo-vonoben { display: flex; align-items: center; gap: 6vmin; }
+.geo-object { position: relative; width: 36vmin; padding: 1.6vmin 3vmin 3vmin; display: flex; flex-direction: column; align-items: center; background: var(--paper), linear-gradient(#e9f7ff, #fff8e4); }
+.geo-zeichen .geo-object { padding: 3vmin; }
+.geo-look { width: 13vmin; }
+.geo-side { width: 24vmin; margin-top: -2vmin; }
+.geo-zeichen .geo-side { width: 28vmin; margin-top: 0; }
+.geo-opts { display: grid; grid-template-columns: repeat(2, 21vmin); gap: 3vmin; }
+.geo-opt.choice-pic { width: 21vmin; height: 21vmin; }
+
+/* Station „Kokos Zimmer“: Zimmer und Plan nebeneinander */
+.geo-zimmer { display: flex; align-items: center; gap: 3vmin; }
+.geo-room, .geo-plan { position: relative; padding: 1vmin; width: min(45vw, calc((100vh - var(--top) - var(--deck) - 8vmin) * 400 / 260)); }
+.geo-room > svg, .geo-plan > svg { display: block; width: 100%; height: auto; border-radius: 2vmin; }
+.geo-piece { position: absolute; left: -3vmin; top: -3vmin; z-index: 2; width: 13vmin; height: 13vmin; padding: 1vmin; background: #fff; border-color: var(--coral); animation: pulse 1.4s ease-in-out infinite; }
+
+/* Station „Die Insel von oben“: Bild oben, vier Karten darunter */
+.geo-insel { display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; }
+.geo-pano { padding: 1vmin; width: min(60vw, calc((100vh - var(--top) - var(--deck)) * .44 * 400 / 170)); }
+.geo-insel.um { flex-direction: row; gap: 3vw; }
+.geo-insel.um .geo-pano { width: min(40vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 400 / 260)); }
+.geo-insel.um .geo-maps { grid-template-columns: repeat(2, min(25vw, 38vmin)); }
+.geo-pano > svg, .geo-mapopt > svg { display: block; width: 100%; height: auto; border-radius: 1.8vmin; }
+.geo-maps { grid-template-columns: repeat(4, min(21vw, 30vmin)); gap: 2vw; }
+.geo-mapopt { padding: .8vmin; background: #fff; }
+
+/* Kartenzeichen: „Tippe auf alle …“ */
+.geo-alle { display: flex; align-items: center; gap: 5vmin; }
+.geo-alle-ziel { position: relative; width: 22vmin; padding: 2.4vmin; background: #fff; }
+.geo-alle-map { display: grid; grid-template-columns: repeat(4, 14vmin); padding: 1vmin; overflow: hidden; }
+.geo-tile { width: 14vmin; height: 14vmin; transition: opacity .2s; }
+.geo-tile > svg { width: 100%; height: 100%; }
+.geo-tile.no { opacity: .3; filter: grayscale(1); }
+.geo-tile.ok { outline: .7vmin solid var(--green); outline-offset: -.7vmin; animation: okPop .45s; }
+
+@media (orientation: portrait) {
+  .geo-vonoben { flex-direction: column; gap: 5vmin; }
+  .geo-opts { grid-template-columns: repeat(2, 25vmin); gap: 4vmin; }
+  .geo-opt.choice-pic { width: 25vmin; height: 25vmin; }
+  .geo-zimmer { flex-direction: column; gap: 4vmin; }
+  .geo-room, .geo-plan { width: min(90vw, calc((100vh - var(--top) - var(--deck) - 12vmin) / 2 * 400 / 260)); }
+  .geo-pano { width: 90vw; }
+  .geo-insel.um { flex-direction: column; }
+  .geo-insel.um .geo-pano { width: 72vw; }
+  .geo-insel.um .geo-maps { grid-template-columns: repeat(2, 44vw); }
+  .geo-maps { grid-template-columns: repeat(2, 44vw); gap: 3vw; }
+  .geo-alle { flex-direction: column; }
+  .geo-alle-map { grid-template-columns: repeat(4, 19vmin); }
+  .geo-tile { width: 19vmin; height: 19vmin; }
+}

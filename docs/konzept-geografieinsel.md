@@ -682,3 +682,25 @@ Die erste Fassung haben drei unabhängige Rollen gelesen: eine Primarlehrperson 
 | Lehrplan-Codes nennen | NMG.8.4 (ungeprüft) und NMG.2.1 in Abschnitt 1.1 |
 
 Nicht übernommen: Das Gebiet „Berge" bleibt im Pflichtweg, obwohl die Schweizer Karte eigentlich 2. Zyklus ist – als Wiedererkennen ist sie spielbar, und sie gibt dem Lernweg ein Ziel.
+
+---
+
+## 16. Umsetzung Etappe 1 (Strand)
+
+Gebaut im Branch `claude/balloninsel-konzept`: die Insel mit dem Gebiet Strand und den Stationen 1–4. Ausprobiert im Browser (Playwright, 11" und 13", quer und hoch), **noch nicht auf dem iPad**.
+
+**Neue Dateien:** `js/games/geo.js` (die vier Stationen, Hilfe in Stufen), `js/art/karten.js` (Dinge von oben, Zimmer und Plan, Insel von der Seite und als Karte, Kartenzeichen).
+
+**Geändert:** `js/content/stations.js` (Insel `geo`, nur Gebiet Strand), `js/art/world.js` (Inselbild, `balloon()`, `fir()`, `mountain()`, `swissFlag()`), `js/screens/round.js` (`GAMES.geo`), `js/screens/island.js` (Ballon am Himmel, antippbar), `js/engine/storage.js` (`islands.geo`), `js/content/schaetze.js` („Weltumsegler" bleibt erreicht), `css/app.css` (fünf Inseln quer und hoch, Stationen), `content/phrases.json` (112 neue Sätze), `sw.js` (`schatzinsel-v34`).
+
+**Wo die Umsetzung vom Konzept abweicht oder es genauer festlegt:**
+
+- **Vorläufige Antworten auf die offenen Fragen** (leicht zu ändern): Name „Balloninsel"; die Insel ist sofort sichtbar, auch in bestehenden Spielständen, und lässt sich im Elternbereich ausblenden.
+- **Daten im Code statt in `content/geokarten.json`:** Zimmer und Inseln werden pro Runde aus Bausteinen erzeugt (zufällige Plätze), deshalb gibt es für Etappe 1 keine handgebauten Karten. Die Wegkarten in Etappe 2 kommen wie geplant in eine JSON-Datei.
+- **Weltumsegler:** „Einmal erreicht" heisst: Koko hat den Schatz auf der Schatzkarte schon angesagt (Merker `schatzAngesagt.weltflagge`). Ein zusätzlicher Merker in `migrate()` war damit nicht nötig.
+- **Kokos Zimmer:** Kleine Dinge sind im Plan gleiche graue Punkte (4 Stück), Möbel in Aufgabe 7–8 werden in eine von vier gestrichelten Lücken gelegt. Tippt das Kind bei den Punkten auf ein Möbel, sagt Koko nur, was es ist (zählt nicht).
+- **Die Insel von oben:** 3 Dinge (Aufgaben 1–3), 5 Dinge (4–6), umgekehrt mit 4 Dingen (7–8). „Zwei vertauscht" tauscht immer zwei Nachbarn, damit es nicht mit „verkehrt herum" zusammenfällt.
+- **Kartenzeichen:** 9 Zeichen (Wald, See, Fluss, Haus, Berg, Brücke, Strasse, Bahn, Kirche); „Tippe auf alle" mit Brücken, Häusern oder Wäldern auf 12 Kacheln.
+- **Sprach-Clips** für die neuen Sätze fehlen noch: einmal `python3 tools/gen-audio.py` am Mac. Bis dahin liest die Sprachausgabe des Geräts vor.
+
+**Als Nächstes:** auf dem iPad mit Ihrem Kind ausprobieren (Grösse der Bilder von oben, Verständlichkeit des Plans), dann Etappe 2.

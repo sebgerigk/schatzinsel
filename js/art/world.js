@@ -306,6 +306,60 @@ ISLAND_ART.programmieren = () => {
     </g>`;
 };
 
+/* ---------- Balloninsel ---------- */
+
+/** Tanne (Spitze oben), Fuss bei x/y. */
+export function fir(x, y, s = 1, fill = G2) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-5" y="-14" width="10" height="16" rx="2" fill="${WOOD2}"/>
+    <path d="M0 -92 L22 -56 H12 L30 -30 H16 L36 -12 H-36 L-16 -30 H-30 L-12 -56 H-22Z" fill="${fill}"/></g>`;
+}
+
+/** Berg mit Schneekappe, Fuss-Mitte x/y. */
+export function mountain(x, y, w, h, fill = '#8fa3c0') {
+  const top = y - h, l = x - w / 2, r = x + w / 2;
+  const sx = w * 0.16, sy = h * 0.3;
+  return `<path d="M${l} ${y} L${x} ${top} L${r} ${y}Z" fill="${fill}"/>
+    <path d="M${x - sx} ${top + sy} L${x} ${top} L${x + sx} ${top + sy} Q${x + sx / 2} ${top + sy * 0.7} ${x} ${top + sy * 1.1} Q${x - sx / 2} ${top + sy * 0.7} ${x - sx} ${top + sy}Z" fill="#fff"/>`;
+}
+
+/** Heissluftballon: Hülle mit Streifen, Seile, Korb. Mitte oben bei cx, Korbunterkante bei y + 172·s. */
+export function balloon(cx, y, s = 1) {
+  return `<g transform="translate(${cx} ${y}) scale(${s})">
+    <path d="M-18 124 L-12 150 M18 124 L12 150" fill="none" stroke-width="3"/>
+    <path d="M0 0 C56 0 70 62 40 100 L20 124 H-20 L-40 100 C-70 62 -56 0 0 0Z" fill="${CORAL}"/>
+    <path d="M0 0 C-26 14 -30 70 -12 124 H12 C30 70 26 14 0 0Z" fill="${GOLD}"/>
+    <path d="M0 0 C-48 8 -62 60 -40 100 L-28 112 C-44 70 -34 18 0 0Z" fill="#fff7e2"/>
+    <path d="M0 0 C48 8 62 60 40 100 L28 112 C44 70 34 18 0 0Z" fill="#fff7e2"/>
+    <path d="M0 0 C56 0 70 62 40 100 L20 124 H-20 L-40 100 C-70 62 -56 0 0 0Z" fill="none"/>
+    <path d="M-40 100 Q0 110 40 100" fill="none" stroke-width="3"/>
+    <rect x="-16" y="148" width="32" height="24" rx="4" fill="${WOOD}"/>
+    <path d="M-16 156 H16 M-8 148 V172 M0 148 V172 M8 148 V172" stroke="${WOOD2}" stroke-width="2.5"/>
+    <path d="M-36 30 Q-30 14 -16 8" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+  </g>`;
+}
+
+/** Ein Ballon allein (z. B. am Himmel über dem Inselweg). */
+export const balloonSvg = () => `<svg class="balloon-svg" viewBox="-60 -6 120 186" aria-hidden="true">${group(balloon(0, 0, 1))}</svg>`;
+
+/** Schweizer Fahne an einer Stange (Fuss bei x/y). */
+export function swissFlag(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M0 0 V-70" stroke-width="5"/>
+    <rect x="0" y="-70" width="34" height="34" rx="3" fill="#e8312a"/>
+    <path d="M17 -63 V-43 M7 -53 H27" stroke="#fff" stroke-width="6" stroke-linecap="butt"/></g>`;
+}
+
+// Balloninsel: Heissluftballon an einem Pflock, Schneeberge, Tannen, Schweizer Fähnchen
+ISLAND_ART.geo = () => `
+    ${mountain(262, 196, 104, 92)}
+    ${mountain(296, 200, 62, 52, '#6f84a6')}
+    ${fir(70, 200, 0.62)}${fir(98, 206, 0.46, G1)}
+    ${swissFlag(232, 214, 0.55)}
+    <path d="M150 214 Q160 190 168 170" fill="none" stroke="${WOOD2}" stroke-width="3" stroke-dasharray="1 7"/>
+    <rect x="144" y="206" width="12" height="12" rx="2" fill="${WOOD2}"/>
+    <g class="geo-balloon">${balloon(166, 6, 0.95)}</g>`;
+
 export function islandSvg(kind) {
   return `<svg class="island-svg" viewBox="0 0 340 262" aria-hidden="true">${group(islandBase() + ISLAND_ART[kind]())}</svg>`;
 }

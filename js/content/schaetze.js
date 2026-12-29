@@ -2,7 +2,7 @@
 // Gezählt wird nur echtes Lernen und Spielen (Sterne, Medaillen, Spieltage), nie Münzen.
 // Bewusst keine Tage „am Stück": verpasste Tage sollen keinen Druck machen.
 import { ISLANDS, ISLAND_ORDER, visibleStations } from './stations.js';
-import { settings } from '../engine/storage.js';
+import { settings, hasFlag } from '../engine/storage.js';
 
 const shownIslands = () => ISLAND_ORDER.filter(id => settings().islands[id]);
 const starsOf = (state, id) => (state.stars || {})[id] || 0;
@@ -23,10 +23,12 @@ export const ACHIEVEMENTS = {
     },
   },
   // Auf jeder Insel mindestens drei Stationen geschafft.
+  // Einmal erreicht (Koko hat es auf der Schatzkarte angesagt), bleibt erreicht – auch wenn eine neue Insel dazukommt.
   weltumsegler: {
     icon: 'insel', say: 'schatz_need_welt',
     progress(state) {
       const shown = shownIslands();
+      if (hasFlag('schatzAngesagt', 'weltflagge')) return { have: shown.length, want: shown.length };
       const have = shown.filter(id => visibleStations(ISLANDS[id], state).filter(s => starsOf(state, s.id) > 0).length >= 3).length;
       return { have, want: shown.length };
     },

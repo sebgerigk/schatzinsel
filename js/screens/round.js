@@ -13,12 +13,13 @@ import { denken } from '../games/denken.js';
 import { zahlen } from '../games/zahlen.js';
 import { mengen } from '../games/mengen.js';
 import { formen } from '../games/formen.js';
+import { geo } from '../games/geo.js';
 import { medalSvg } from '../art/sea.js';
 import { createKoko } from '../art/koko.js';
 import { skySvg, chestSvg, horizonSvg } from '../art/world.js';
 import { ICON, coinSvg, starSvg } from '../art/icons.js';
 
-const GAMES = { rechnen, lesen, schreiben, programmieren, denken, zahlen, mengen, formen };
+const GAMES = { rechnen, lesen, schreiben, programmieren, denken, zahlen, mengen, formen, geo };
 
 /** Alle Texte in den Aufgaben (Wörter, Sätze, Geschichten). preload() nimmt nur die mit Clip. */
 function textsIn(value, out = [], depth = 0) {
