@@ -241,5 +241,14 @@
   "prog_fehler_schau": "Wo fährt das Schiff falsch? Tippe auf die Fussspuren. Dann fährt es Schritt für Schritt, und der Pfeil leuchtet mit.",
   "prog_fehler_flagge": "Beim Fähnchen biegt das Schiff falsch ab. Fahre mit den Fussspuren hin und schau, welcher Pfeil dann leuchtet.",
   "prog_schritt_stoss": "Hoppla! Welcher Pfeil leuchtet gerade? Den kannst du antippen und ändern.",
-  "prog_schritt_ende": "Das war der letzte Pfeil. Ist das Schiff schon beim Schatz?"
+  "prog_schritt_ende": "Das war der letzte Pfeil. Ist das Schiff schon beim Schatz?",
+  "tabelle_intro": "Das ist die Lauttabelle: A wie Apfel, B wie Ball. Hör dir das Wort an. Tippe für jeden Laut auf das Bild, das genauso anfängt.",
+  "silben_schreiben_intro": "Schreibe das lange Wort Silbe für Silbe. Jeder Bogen ist eine Silbe.",
+  "zauber_intro": "Zauberei! Aus dem ersten Wort wird das zweite. Tippe auf den Buchstaben, der weg muss. Dann wähle den neuen Buchstaben.",
+  "zauber_anders": "Hör genau, was anders klingt.",
+  "ie_intro": "Ist das i lang, wie bei Biene? Dann schreibt man ie. Ist es kurz, wie bei Fisch, schreibt man nur i.",
+  "ie_lang": "Das i ist lang. Darum schreibt man ie.",
+  "ie_kurz": "Das i ist kurz. Darum schreibt man nur i.",
+  "verl_intro": "Am Ende klingt d oft wie t. Verlängere das Wort: Hund, zwei Hunde. Jetzt hörst du das d! Tippe auf die zwei Bilder, dann hörst du das lange Wort.",
+  "merken_intro": "Merkwörter schreibt man anders, als man sie hört. Schau dir das Wort genau an, vor allem die gelben Buchstaben. Dann tippe auf das Auge und schreibe das Wort aus dem Kopf."
 }

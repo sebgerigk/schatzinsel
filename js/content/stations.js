@@ -32,17 +32,29 @@ export const ISLANDS = {
   schreiben: {
     name: 'Schreibinsel',
     welcome: 'welcome_schreiben',
-    areas: [['strand', 'schreiben-woerter'], ['dschungel', 'schreiben-hoeren']],
+    // Strand: Laute und Buchstaben, lautgetreu schreiben · Dschungel: Rechtschreibung mit Strategien (ie, Verlängern, Merkwörter)
+    areas: [['strand', 'schreiben-woerter'], ['dschungel', 'schreiben-ie']],
     // Die Wörter werden schwieriger: zuerst lautgetreu, dann mit sch/ei/au, dann doppelte Buchstaben, im Diktat alle.
     stations: [
       { id: 'schreiben-woerter', title: 'Wörter bauen', game: 'schreiben', opts: { kind: 'tiles', maxLen: 4, maxLv: 1 } },
+      // Für jeden Laut das Bild suchen, das so anfängt (A wie Apfel)
+      { id: 'schreiben-tabelle', title: 'Lauttabelle', game: 'schreiben', opts: { kind: 'tabelle', maxLen: 5, maxLv: 1 } },
+      // Einen Buchstaben austauschen: aus Maus wird Haus
+      { id: 'schreiben-zaubern', title: 'Wörter verzaubern', game: 'schreiben', opts: { kind: 'zaubern' } },
+      // Lange Wörter in Silbenbögen schreiben
+      { id: 'schreiben-silben', title: 'Silbe für Silbe', game: 'schreiben', opts: { kind: 'silben', maxLv: 2 } },
       { id: 'schreiben-lang', title: 'Lange Wörter', game: 'schreiben', opts: { kind: 'tiles', minLen: 5, maxLv: 2 } },
       { id: 'schreiben-luecke', title: 'Welcher Laut fehlt?', game: 'schreiben', opts: { kind: 'gap' } },
       { id: 'schreiben-doppelt', title: 'Einer oder zwei?', game: 'schreiben', opts: { kind: 'doppel' } },
+      { id: 'schreiben-ie', title: 'i oder ie?', game: 'schreiben', opts: { kind: 'ie' } },
+      // Am Ende klingt d wie t: Hund – zwei Hunde
+      { id: 'schreiben-verlaengern', title: 'Verlängern', game: 'schreiben', opts: { kind: 'verlaengern' } },
       { id: 'schreiben-hoeren', title: 'Hören und bauen', game: 'schreiben', opts: { kind: 'hoeren', maxLen: 5, maxLv: 3 } },
       // lower: true -> wird ausgeblendet, wenn „nur Grossbuchstaben" eingeschaltet ist
       { id: 'schreiben-grossklein', title: 'Gross oder klein?', lower: true, game: 'schreiben', opts: { kind: 'gross' } },
       { id: 'schreiben-tippen', title: 'Wörter schreiben', game: 'schreiben', opts: { kind: 'tippen', maxLen: 5, maxLv: 3 } },
+      // Anschauen, zudecken, aus dem Kopf schreiben
+      { id: 'schreiben-merken', title: 'Merkwörter', game: 'schreiben', opts: { kind: 'merken', maxLen: 8 } },
       // Ganzes Wort schreiben, dann prüfen und vergleichen
       { id: 'schreiben-diktat', title: 'Diktat', game: 'schreiben', opts: { kind: 'diktat', maxLen: 7 } },
     ],

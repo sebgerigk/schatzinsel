@@ -471,6 +471,47 @@ const PICS = {
     <path d="M18 52 L26 47 L34 53 L42 47 L50 53 L58 47 L66 53 L74 47 L82 52 V92 H18Z" fill="#d8dde3"/>
     <path d="M18 62 H82 V92 H18Z" fill="${BLUE}"/>
     ${shine('M30 16 V22')}`,
+  // Für die Lauttabelle (G, O, D) und fürs Verlängern (Zug – Züge, Korb – Körbe …)
+  ohr: () => `<path d="M44 92 C30 92 25 80 31 71 C19 63 15 50 17 38 C19 15 36 6 54 6 C77 6 89 22 87 42 C85 60 72 66 68 76 C64 88 56 92 44 92Z" fill="${SKIN}"/>
+    <path d="M35 60 C27 48 30 29 46 21 C61 15 75 26 72 40 C70 52 60 53 58 62 C56 70 50 74 43 70" stroke="#d58f66" stroke-width="5"/>
+    <path d="M45 46 Q50 37 59 41" stroke="#d58f66" stroke-width="4"/>`,
+  gabel: () => `<path d="M29 8 V36 Q29 50 44 52 V88 Q44 94 50 94 Q56 94 56 88 V52 Q71 50 71 36 V8 H63.5 V34 H59.5 V8 H52 V34 H48 V8 H40.5 V34 H36.5 V8Z" fill="#c5ccd6"/>
+    ${shine('M50 60 V84')}`,
+  delfin: () => `<path d="M48 31 Q50 12 64 16 Q58 22 59 33Z" fill="#3f8fd6"/>
+    <path d="M78 52 Q86 40 96 40 Q92 48 94 58 Q86 56 80 60Z" fill="#3f8fd6"/>
+    <path d="M6 64 Q10 58 20 57 Q30 34 56 32 Q76 32 82 54 Q74 64 56 64 Q42 66 30 70 Q16 74 6 64Z" fill="#5aa9e6"/>
+    <path d="M22 62 Q40 58 56 60 Q66 60 74 56" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <path d="M40 64 Q46 74 54 70" fill="#3f8fd6"/>
+    ${eye(31, 51, 3)}<path d="M8 64 Q14 66 20 63" stroke-width="2.6"/>
+    ${waves(88)}`,
+  zug: () => `<path d="M3 91 H97" stroke="${DARK}" stroke-width="4"/>
+    <path d="M6 76 V36 Q6 26 16 26 H66 Q90 26 94 52 V76Z" fill="${RED}"/>
+    <rect x="13" y="34" width="14" height="15" rx="2.5" fill="${GLASS}"/><rect x="33" y="34" width="14" height="15" rx="2.5" fill="${GLASS}"/><rect x="53" y="34" width="11" height="15" rx="2.5" fill="${GLASS}"/>
+    <path d="M71 34 H80 Q88 39 90 49 H71Z" fill="${GLASS}"/>
+    <path d="M8 60 H92" stroke="#fff" stroke-width="4"/>
+    <circle cx="86" cy="68" r="3.5" fill="${YEL}" stroke-width="2.4"/>
+    <circle cx="22" cy="80" r="8" fill="${DARK}"/><circle cx="42" cy="80" r="8" fill="${DARK}"/><circle cx="62" cy="80" r="8" fill="${DARK}"/><circle cx="80" cy="80" r="8" fill="${DARK}"/>`,
+  berg: () => `<path d="M2 86 L34 36 L48 56 L66 16 L98 86Z" fill="#8c9bab"/>
+    <path d="M66 16 L55 41 L61 37 L66 44 L71 37 L78 42Z" fill="#fff"/>
+    <path d="M34 36 L26 49 L31 46 L35 51 L40 47Z" fill="#fff"/>
+    <path d="M2 86 Q26 66 48 78 Q72 64 98 86Z" fill="${G1}"/>`,
+  korb: () => `${tube('M22 50 Q22 10 50 10 Q78 10 78 50', '#c98a42', 5)}
+    <circle cx="38" cy="35" r="11" fill="${RED}"/><circle cx="60" cy="33" r="11" fill="${G1}"/>
+    <path d="M60 23 Q61 17 64 15" stroke-width="2.6"/>
+    <path d="M12 48 H88 L78 90 H22Z" fill="#e3ad62"/>
+    <path d="M15 62 H85 M18 76 H82 M34 50 L37 90 M50 50 V90 M66 50 L63 90" stroke="#a96c2c" stroke-width="2.6"/>
+    <rect x="8" y="42" width="84" height="11" rx="5.5" fill="#c98a42"/>`,
+  pferd: () => `<path d="M55 20 L56 4 L66 16Z" fill="${WOOD}"/>
+    <path d="M62 16 Q84 20 90 46 Q94 70 88 94 H54 Q56 74 48 62 L38 66 Q24 76 14 70 Q6 64 10 54 L28 28 Q40 12 62 16Z" fill="${WOOD}"/>
+    <path d="M60 14 Q74 12 82 26 Q92 44 92 62 Q94 80 90 94 H82 Q86 70 80 52 Q74 34 62 26Z" fill="${DARK}"/>
+    <path d="M58 16 Q50 10 46 18 Q52 20 56 26Z" fill="${DARK}"/>
+    ${eye(44, 34, 3.4)}<circle cx="17" cy="60" r="2.6" fill="${INK}" stroke="none"/><path d="M14 69 Q20 70 24 67" stroke-width="2.6"/>`,
+  zelt: () => `<path d="M50 14 V2 L64 6 L50 10" fill="${RED}"/>
+    <path d="M4 88 H96" stroke-width="3"/>
+    <path d="M50 14 L90 86 H10Z" fill="#ff9f43"/>
+    <path d="M50 22 L36 86 H64Z" fill="#7a3d12"/>
+    <path d="M50 22 L36 86 H44 Q46 56 50 22Z M50 22 L64 86 H56 Q54 56 50 22Z" fill="#ffc46b"/>
+    <path d="M10 86 L2 94 M90 86 L98 94" stroke-width="2.6"/>`,
 };
 
 export const PIC_NAMES = Object.keys(PICS);

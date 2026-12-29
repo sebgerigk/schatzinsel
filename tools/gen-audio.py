@@ -157,6 +157,8 @@ def collect():
             if int(price) > 0:
                 texts.append(f"{name}: {price} Münzen.")
     texts.extend(load("extras.json")["grossSaetze"])
+    # Verlängern: Koko sagt die Mehrzahl („zwei Hunde.“) – wie mzSay in schreiben.js
+    texts.extend(f"zwei {w['mz']}." for w in load("words.json") if "mz" in w)
     # Silben klatschen: Koko spricht das Wort in Silben („Ba, na, ne.“) – wie sylSpoken() in lesen.js
     for w in load("words.json"):
         parts = w["syl"].split("-")

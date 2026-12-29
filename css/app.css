@@ -796,6 +796,70 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
 .kb-shift { background: #e4eefc; }
 .kb.shift .kb-key { text-transform: uppercase; }
 .kb.shift .kb-shift { background: #9fc4f5; }
+/* Merkwörter: erst das Wort anschauen (Merkstellen gelb), dann zudecken und aus dem Kopf schreiben */
+.merk .mk-pic { width: 12vmin; height: 12vmin; padding: 1vmin; }
+.merk .dk-line { min-width: 44vmin; }
+.merk .dk-row .key { width: 10.4vmin; height: 10.4vmin; }
+.mk-word { display: none; }
+.merk.look .mk-word { display: inline; }
+.merk.look .dk-text, .merk.look .dk-caret { display: none; }
+.merk.look .kb, .merk.look .key-del, .merk.look .key-ok { opacity: .35; pointer-events: none; }
+.mk-word .mk { background: #ffe066; color: #d8372a; border-radius: .12em; box-shadow: 0 0 0 .06em #ffe066; }
+.key-eye { background: #fff3b0; }
+
+/* Lauttabelle: zu jedem Laut ein Bild */
+.tabelle { display: flex; flex-direction: column; align-items: center; gap: 2.6vmin; width: 100%; }
+.tb-top { display: flex; align-items: center; gap: 3vmin; }
+.tb-top .build-pic { width: 17vmin; height: 17vmin; padding: 1.4vmin; }
+.tb-top .slots { padding: 0; }
+.tb-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1.3vmin; width: min(100%, 148vmin); }
+.tb-cell {
+  display: flex; flex-direction: column; align-items: center; gap: .3vmin; padding: .9vmin .4vmin .7vmin; background: #fff;
+  border: 3px solid var(--ink); border-radius: 1.8vmin; box-shadow: 0 .7vmin 0 var(--ink); transition: transform .06s, box-shadow .06s;
+}
+.tb-cell .pic { width: auto; height: 10.5vmin; max-width: 100%; aspect-ratio: 1; }
+.tb-cell b { font-family: var(--read); font-weight: 700; font-size: 4.2vmin; line-height: 1; white-space: nowrap; }
+.tb-cell b i { font-style: normal; margin-left: .14em; }
+html.caps .tb-cell b i { display: none; }
+.tb-cell:active { transform: translateY(.5vmin); box-shadow: 0 .2vmin 0 var(--ink); }
+.tb-cell.hint { background: #b9f0c6; animation: pulse 1s ease-in-out infinite; }
+
+/* Silbe für Silbe: unter jeder Silbe ein Bogen */
+.syl-slots { gap: 3vmin; }
+.syl { position: relative; display: flex; gap: 1.2vmin; padding-bottom: 3.8vmin; }
+.syl::after {
+  content: ''; position: absolute; left: .8vmin; right: .8vmin; bottom: .2vmin; height: 3vmin;
+  border: .75vmin solid #c9b48c; border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.syl.now::after { border-color: var(--coral); }
+.syl.done::after { border-color: var(--green2); }
+.silben .build-pic { width: 20vmin; height: 20vmin; }
+.silben.long .slot-l { width: 7.4vmin; height: 9.4vmin; font-size: 6.4vmin; }
+.silben.long .syl-slots { gap: 2.2vmin; }
+
+/* Wörter verzaubern: einen Buchstaben austauschen */
+.zauber { display: flex; flex-direction: column; align-items: center; gap: 3.2vmin; }
+.zb-pics { display: flex; align-items: center; gap: 2.4vmin; }
+.zb-pic { width: 21vmin; height: 21vmin; padding: 1.8vmin; }
+.zb-wand-svg { width: 13vmin; height: auto; display: block; }
+.zb-word { display: flex; gap: 1.4vmin; padding: 1vmin 2vmin; border-radius: 3vmin; }
+.zb-l { width: 11.4vmin; height: 12.4vmin; font-size: 8vmin; }
+.zb-l.gone { background: rgba(255, 255, 255, .75); border-style: dashed; border-color: var(--coral); box-shadow: none; animation: pulse 1.3s ease-in-out infinite; }
+.zb-l.magic { background: #e6d8ff; animation: okPop .45s; }
+.zb-l.hint, .zb-opt.hint { background: #b9f0c6; animation: pulse 1s ease-in-out infinite; }
+.zb-word.ok .zb-l { background: #c9f2d3; border-color: var(--green2); }
+.zb-choices { visibility: hidden; }
+.zb-choices.open { visibility: visible; animation: taskIn .3s ease both; }
+.zb-opt { min-width: 14vmin; }
+
+/* Verlängern: ein Hund – zwei Hunde */
+.verl-row { display: flex; align-items: center; justify-content: center; gap: 3.4vmin; flex-wrap: wrap; }
+.verl-btn { display: flex; flex-direction: column; align-items: center; gap: .4vmin; padding: 1.2vmin 1.8vmin 1vmin; background: #fff; }
+.verl-two { display: flex; }
+.verl-two .pic { width: 11.5vmin; height: 11.5vmin; }
+.verl-two .pic + .pic { margin-left: -2.4vmin; }
+.verl-btn b { font-family: var(--read); font-weight: 700; font-size: 5.2vmin; line-height: 1; }
+.verl-btn.flash { background: #fff3b0; animation: okPop .45s; }
 
 /* Breite Plättchen für Silben und ganze Wörter */
 .build.wide .slots { flex-wrap: wrap; justify-content: center; max-width: 94vw; }
@@ -1165,6 +1229,13 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
   .numpad { grid-template-columns: repeat(6, 1fr); }
   .slot-l { width: 8.4vmin; height: 10.4vmin; font-size: 7vmin; }
   .kb-key { width: 8vmin; height: 8.6vmin; }
+  .merk .dk-line { min-width: 38vmin; font-size: 7vmin; }
+  .merk .dk-row { gap: 1.6vmin; }
+  .tb-grid { grid-template-columns: repeat(5, 1fr); width: 92vw; gap: 1.8vmin; }
+  /* 4 Reihen: auf breiten iPads (4:3) wird es im Hochformat eng – Bild dann kleiner */
+  .tb-cell .pic { height: min(12.5vmin, calc((100vh - var(--top) - var(--deck) - 30vmin) / 4 - 7.5vmin)); }
+  .tb-cell b { font-size: 5vmin; }
+  .silben.long .slot-l { width: 6.8vmin; height: 8.8vmin; font-size: 6vmin; }
   .bubble { max-width: 62vw; }
   .strahl-row { flex-direction: column; }
   .uhr-set { flex-direction: column; }
