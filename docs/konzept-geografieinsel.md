@@ -704,3 +704,20 @@ Gebaut im Branch `claude/balloninsel-konzept`: die Insel mit dem Gebiet Strand u
 - **Sprach-Clips** für die neuen Sätze fehlen noch: einmal `python3 tools/gen-audio.py` am Mac. Bis dahin liest die Sprachausgabe des Geräts vor.
 
 **Als Nächstes:** auf dem iPad mit Ihrem Kind ausprobieren (Grösse der Bilder von oben, Verständlichkeit des Plans), dann Etappe 2.
+
+---
+
+## 17. Umsetzung Etappe 2 (Dschungel)
+
+Gebaut im Branch `claude/balloninsel-konzept`: das Gebiet Dschungel mit den Stationen 5–8. Ausprobiert im Browser (Playwright, 11" quer und hoch), **noch nicht auf dem iPad**.
+
+**Neue Dateien:** `js/games/geo-wege.js` (die vier Stationen), `js/games/geo-ui.js` (gemeinsame Bausteine: Auswahl mit Hilfe in Stufen, Auftrag sagen), `js/art/wege.js` (Wegkarten, Quartierplan, Lebensraum-Karten, Orientierungspunkte, neue Tiere: Murmeltier, Eichhörnchen, Steinbock, Specht), `js/content/geowege.js` (Wegnetze und Quartier).
+
+**Wo die Umsetzung vom Konzept abweicht oder es genauer festlegt:**
+
+- **Wegnetze statt 16 einzelner Karten:** zwei handgebaute Wegnetze, beide als Baum angelegt (zu jedem Ziel genau ein Weg, also immer eine eindeutige Beschreibung). Gespiegelt und mit zufällig verteilten Orientierungspunkten (Palme, Felsen, Brunnen, Kapelle, Tanne, Kuh) und Zielen (Hütte, Turm, Höhle, Zelt, Schatzkiste) ergeben sie viele verschiedene Karten. Die Daten liegen in `js/content/geowege.js` statt in einer JSON-Datei.
+- **Dem Weg nach:** Koko spricht den Weg Satz für Satz („Geh an der Palme vorbei. Geh über die Brücke. Geh bis zur Hütte.“), jeder Satz ist ein eigener Clip. Wo es nur einen Weg gibt, geht Koko von selbst weiter; Fussspuren erscheinen nur an Kreuzungen. Falscher Abzweig: Koko geht ein Stück hinein, sagt „Hier ist es nicht!“ und kommt zurück, die Fussspur wird grau. Beim zweiten Fehler öffnet sich die Bildkarten-Leiste, ab dem dritten leuchtet die richtige Fussspur. Aufgaben 7–8 haben einen Lockvogel (derselbe Orientierungspunkt an einem falschen Abzweig).
+- **Wie ging der Weg?:** Koko geht den Weg, eine rote Spur bleibt. Dann legt das Kind die Bildkarten in nummerierte Rahmen. Eine Karte, die nicht auf dem Weg liegt, wird grau („Da sind wir nicht vorbeigekommen.“); eine Karte in falscher Reihenfolge wackelt („Was kam davor?“). Beim zweiten Fehler geht Koko den Weg nochmals und die Orientierungspunkte leuchten auf, ab dem dritten leuchtet die nächste richtige Karte. Der Knopf mit dem Pfeil lässt Koko jederzeit nochmals gehen.
+- **Mein Schulweg:** ein fester Quartierplan (zwei Strassen, Haus, Schule, Spielplatz, Bäckerei), die Aufgaben wechseln: zum Spielplatz und zur Bäckerei (Aufgaben 1–2), „Tippe auf den Fussgängerstreifen“ (3 und 5), zur Schule mit zwei möglichen Wegen, nur einer mit Fussgängerstreifen (4 und 6), und „an der Bäckerei vorbei zur Schule“ (7–8). Wer über eine Strasse ohne Fussgängerstreifen will, bleibt am Trottoirrand stehen: „Halt! Hier gibt es keinen Fussgängerstreifen.“ Ein eigener Wohnort aus dem Elternbereich ist noch nicht eingebaut.
+- **Wo wohnt das Tier?:** Karte von oben mit Bergen (samt Alpweide), Wald, See und Weide; in den Aufgaben 7–8 kommt eine Blumenwiese dazu. Statt eines Teichs (Fisch und Frosch wären dann mehrdeutig) gibt es nur einen See. Tiere lassen sich antippen und dann setzen oder direkt ziehen. Ein falscher Lebensraum wird für dieses Tier grau, beim zweiten Fehler leuchtet der richtige, beim dritten setzt Koko das Tier.
+- **56 neue Sätze** in `content/phrases.json`; Clips am Mac mit `python3 tools/gen-audio.py`.

@@ -1,0 +1,147 @@
+// Wegnetze für die Balloninsel (Gebiet Dschungel). Handgebaut und so angelegt, dass es zu jedem Ziel
+// genau einen Weg gibt (Baum) – dann ist jede Wegbeschreibung eindeutig. Gespiegelt und mit zufällig
+// verteilten Orientierungspunkten entstehen daraus viele verschiedene Karten.
+// Koordinaten im Kartenraster 800 × 520. Kanten: [von, nach, Kontrollpunkt, { bridge: t, side }].
+import { shuffle, pick } from '../engine/util.js';
+
+const WEGNETZE = {
+  // Start unten links; Kreuzungen A, B, C; vier Ziele, eines hinter dem Fluss mit zwei weiteren Abzweigungen
+  a: {
+    nodes: { S: [90, 462], A: [230, 405], B: [300, 200], C: [600, 190], L1: [196, 110], L2: [700, 120], L3: [420, 450], L4: [720, 360] },
+    edges: [
+      ['S', 'A', [170, 450]], ['A', 'B', [250, 300], { side: 1 }], ['A', 'L3', [320, 440], { side: -1 }], ['B', 'L1', [240, 150], { side: -1 }],
+      ['B', 'C', [450, 180], { bridge: 0.65 }], ['C', 'L2', [660, 140], { side: 1 }], ['C', 'L4', [680, 260], { side: 1 }],
+    ],
+    river: [470, -10, 440, 120, 500, 200, 560, 290, 520, 400, 480, 470, 520, 540],
+    deco: [[60, 250, 0.6], [130, 330, 0.45, 1], [770, 480, 0.55], [600, 480, 0.5, 1]],
+  },
+  // Start unten in der Mitte; drei Wege ab der ersten Kreuzung, einer führt über eine Brücke
+  b: {
+    nodes: { S: [400, 488], A: [400, 390], D: [230, 310], E: [570, 310], L5: [400, 215], L1: [90, 190], L2: [270, 150], L3: [690, 110], L4: [720, 440] },
+    edges: [
+      ['S', 'A', [400, 440]], ['A', 'D', [320, 380], { side: -1 }], ['A', 'E', [480, 380], { side: 1 }], ['A', 'L5', [380, 300], { side: 1 }],
+      ['D', 'L1', [140, 280], { side: -1 }], ['D', 'L2', [230, 220], { side: -1 }], ['E', 'L3', [600, 200], { bridge: 0.68 }], ['E', 'L4', [660, 360], { side: 1 }],
+    ],
+    river: [560, -10, 600, 110, 650, 170, 720, 230, 810, 220],
+    deco: [[120, 450, 0.55], [700, 505, 0.5, 1], [40, 330, 0.5], [500, 120, 0.45, 1]],
+  },
+};
+
+export const ORIENTIERUNG = ['palme', 'felsen', 'brunnen', 'kapelle', 'tanne', 'kuh'];
+export const ZIELE = ['huette', 'turm', 'hoehle', 'zelt', 'schatz'];
+
+/** Kanten mit Koordinaten aufbauen, gespiegelt nach flipX/flipY. */
+function build(net, { flipX = false, flipY = false } = {}) {
+  const fx = x => (flipX ? 800 - x : x), fy = y => (flipY ? 520 - y : y);
+  const P = ([x, y]) => [fx(x), fy(y)];
+  const nodes = Object.fromEntries(Object.entries(net.nodes).map(([k, p]) => [k, P(p)]));
+  const edges = net.edges.map(([u, v, c, extra = {}], i) => ({
+    id: 'e' + i, u, v, a: nodes[u], b: nodes[v], c: P(c), bridge: extra.bridge || 0,
+    side: (extra.side || 1) * (flipX !== flipY ? -1 : 1),
+  }));
+  const river = net.river ? net.river.map((n, i) => (i % 2 ? fy(n) : fx(n))) : null;
+  const deco = (net.deco || []).map(([x, y, s, k]) => [fx(x), flipY ? 540 - y : y, s, k]);
+  return { nodes, edges, river, deco };
+}
+
+export const edgeOf = (map, u, v) => map.edges.find(e => (e.u === u && e.v === v) || (e.u === v && e.v === u));
+export const neighbors = (map, n) => map.edges.filter(e => e.u === n || e.v === n).map(e => (e.u === n ? e.v : e.u));
+
+/** Weg im Baum vom Start zum Ziel (Breitensuche). */
+export function routeTo(map, from, to) {
+  const prev = { [from]: null }, queue = [from];
+  while (queue.length) {
+    const n = queue.shift();
+    if (n === to) break;
+    for (const m of neighbors(map, n)) if (!(m in prev)) { prev[m] = n; queue.push(m); }
+  }
+  const path = [];
+  for (let n = to; n !== null && n !== undefined; n = prev[n]) path.unshift(n);
+  return path;
+}
+
+/** Wie viele Kreuzungen (Knoten mit Wahl) auf dem Weg liegen. */
+export function forksOn(map, route) {
+  return route.slice(0, -1).filter((n, i) => neighbors(map, n).filter(m => m !== route[i - 1]).length > 1).length;
+}
+
+/**
+ * Eine fertige Wegkarte: Orientierungspunkte zufällig verteilt, Ziele an den Enden.
+ * forks: wie viele Kreuzungen der Weg haben soll · lockvogel: der erste Orientierungspunkt steht auch an einem falschen Abzweig.
+ */
+export function makeWegKarte({ forks, lockvogel = false }) {
+  for (let tries = 0; tries < 60; tries++) {
+    const net = forks >= 3 ? WEGNETZE.a : WEGNETZE[pick(['a', 'b'])];
+    const map = build(net, { flipX: Math.random() < 0.5, flipY: Math.random() < 0.3 });
+    const leaves = Object.keys(map.nodes).filter(n => n !== 'S' && neighbors(map, n).length === 1);
+    const goal = shuffle(leaves).find(l => forksOn(map, routeTo(map, 'S', l)) === forks);
+    if (!goal) continue;
+    const dests = shuffle(ZIELE);
+    map.places = leaves.map((l, i) => ({ k: dests[i], node: l, x: map.nodes[l][0], y: map.nodes[l][1] }));
+    const lms = shuffle(ORIENTIERUNG);
+    map.edges.filter(e => e.u !== 'S' && !e.bridge).forEach((e, i) => { e.lm = lms[i % lms.length]; });
+    map.start = 'S';
+    map.route = routeTo(map, 'S', goal);
+    map.goal = goal;
+    if (lockvogel) {
+      const first = edgeOf(map, map.route[1], map.route[2]);
+      const sibling = map.edges.find(e => e !== first && !e.bridge && (e.u === map.route[1] || e.v === map.route[1]) && e.u !== 'S');
+      if (!first.lm || !sibling) continue;
+      sibling.lm = first.lm;
+    }
+    return map;
+  }
+  return null;
+}
+
+/** Was Koko sagt und welche Bildkarten oben stehen: Orientierungspunkte, Brücken, das Ziel. */
+export function describe(map) {
+  const items = [];
+  for (let i = 1; i < map.route.length; i++) {
+    const e = edgeOf(map, map.route[i - 1], map.route[i]);
+    if (e.bridge) items.push({ k: 'bruecke', say: 'geo_weg_bruecke', edge: e.id });
+    else if (e.lm) items.push({ k: e.lm, say: 'geo_weg_vorbei_' + e.lm, edge: e.id });
+  }
+  const dest = map.places.find(p => p.node === map.goal).k;
+  items.push({ k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
+  return items;
+}
+
+/* ---------- Quartier für den Schulweg (ein fester Plan, die Aufgaben wechseln) ---------- */
+
+const QUARTIER = {
+  nodes: { H: [150, 440], a: [300, 440], b: [490, 440], c: [300, 350], d: [490, 350], e: [300, 200], f: [490, 200], P: [650, 440], S: [650, 160], Bk: [170, 200] },
+  // cross: Kante führt über eine Strasse (X1 … X5)
+  edges: [['H', 'a'], ['a', 'b', 'X1'], ['a', 'c'], ['b', 'd'], ['b', 'P'], ['c', 'd', 'X2'], ['c', 'e', 'X3'], ['d', 'f', 'X4'], ['e', 'f', 'X5'], ['e', 'Bk'], ['f', 'S']],
+};
+
+export function makeQuartier({ zebras, route, extra = [] }) {
+  const nodes = QUARTIER.nodes;
+  const edges = QUARTIER.edges.map(([u, v, cross], i) => {
+    const a = nodes[u], b = nodes[v];
+    return { id: cross || 'w' + i, u, v, a, b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cross: !!cross, zebra: !!cross && zebras.includes(cross) };
+  });
+  const places = [['H', 'haus'], ['S', 'schule'], ['P', 'spielplatz'], ['Bk', 'baeckerei']].map(([n, k]) => ({ k, node: n, x: nodes[n][0], y: nodes[n][1] }));
+  return { nodes, edges, places, start: 'H', route, goal: route[route.length - 1], extra };
+}
+
+/** Wegbeschreibung im Quartier: Fussgängerstreifen, die Bäckerei (wenn gewünscht), das Ziel. */
+export function describeQuartier(map, { baeckerei = false } = {}) {
+  const items = [];
+  for (let i = 1; i < map.route.length; i++) {
+    const e = edgeOf(map, map.route[i - 1], map.route[i]);
+    if (e.zebra && !baeckerei) items.push({ k: 'streifen', say: 'geo_weg_streifen', edge: e.id });
+    if (baeckerei && map.route[i] === 'e') items.push({ k: 'baeckerei', say: 'geo_weg_vorbei_baeckerei', node: 'e' });
+  }
+  const dest = map.places.find(p => p.node === map.goal).k;
+  items.push({ k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
+  return items;
+}
+
+export const QUARTIER_WEGE = {
+  spielplatz: { route: ['H', 'a', 'b', 'P'], zebras: ['X1'] },
+  baeckerei: { route: ['H', 'a', 'c', 'e', 'Bk'], zebras: ['X3'] },
+  rechts: { route: ['H', 'a', 'b', 'd', 'f', 'S'], zebras: ['X1', 'X4'] },
+  links: { route: ['H', 'a', 'c', 'e', 'f', 'S'], zebras: ['X3', 'X5'] },
+  umweg: { route: ['H', 'a', 'c', 'e', 'f', 'S'], zebras: ['X1', 'X3', 'X4', 'X5'] },
+};

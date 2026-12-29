@@ -1355,3 +1355,65 @@ html.caps .tb-cell b i { display: none; }
   .geo-alle-map { grid-template-columns: repeat(4, 19vmin); }
   .geo-tile { width: 19vmin; height: 19vmin; }
 }
+
+/* ---------- Balloninsel, Gebiet Dschungel ---------- */
+.geo-mapbox { position: relative; padding: 1vmin; background: #fff8e4; }
+.geo-mapbox > .geo-map { display: block; width: 100%; height: auto; }
+.geo-lm, .geo-step, .geo-koko { transform-box: fill-box; transform-origin: center; }
+.geo-lm.geo-glow { filter: drop-shadow(0 0 4px #ffcb3d) drop-shadow(0 0 10px #ffcb3d); }
+.geo-step { cursor: pointer; animation: pulse 1.4s ease-in-out infinite; }
+.geo-step.no { opacity: .3; filter: grayscale(1); animation: none; }
+.geo-step.geo-hint circle { fill: #c9f2d3; stroke: var(--green2); }
+
+/* Dem Weg nach, Schulweg: Bildkarten-Leiste oben, Karte darunter */
+.geo-weg { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+.geo-weg .geo-mapbox { width: min(92vw, calc((100vh - var(--top) - var(--deck) - 19vmin) * 800 / 520)); }
+.geo-chips { position: relative; display: flex; align-items: center; gap: 1.2vmin; padding: 1vmin 1.6vmin; min-height: 11.5vmin; }
+.geo-chips > b { font-size: 4vmin; opacity: .5; }
+.geo-chip { width: 9.5vmin; height: 9.5vmin; background: #fff; border: 3px solid var(--ink); border-radius: 1.8vmin; padding: .5vmin; }
+.geo-chip.done { background: #c9f2d3; border-color: var(--green2); }
+.geo-chip > svg { width: 100%; height: 100%; }
+.geo-chips.zu .geo-chip, .geo-chips.zu > b { display: none; }
+.geo-chips .geo-hoer { position: static; margin-left: 1vmin; }
+.geo-cross.geo-hint path { stroke: rgba(255, 203, 61, .45); }
+
+/* Wie ging der Weg? */
+.geo-wegbild { position: relative; display: flex; align-items: center; gap: 3vmin; }
+.geo-wegbild .geo-mapbox { width: min(56vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
+.geo-order { display: flex; flex-direction: column; gap: 3vmin; align-items: center; }
+.geo-slots, .geo-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vmin; max-width: 36vw; }
+.geo-slot { position: relative; width: 12vmin; height: 12vmin; border: 3px dashed rgba(59, 42, 32, .45); border-radius: 2vmin; background: rgba(255, 255, 255, .55); padding: .6vmin; }
+.geo-slot.full { border-style: solid; border-color: var(--green2); background: #c9f2d3; }
+.geo-slot > i { position: absolute; left: -1.4vmin; top: -1.4vmin; width: 4.6vmin; height: 4.6vmin; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 2.6vmin; }
+.geo-slot > svg, .geo-card > svg { width: 100%; height: 100%; }
+.geo-card { width: 12vmin; height: 12vmin; padding: .8vmin; background: #fff; }
+.geo-card.used { visibility: hidden; }
+.geo-card.no { opacity: .35; filter: grayscale(.8); }
+.geo-card.geo-hint { box-shadow: 0 0 0 1vmin rgba(63, 181, 99, .6), 0 .9vmin 0 rgba(59, 42, 32, .3); }
+.geo-card:disabled:not(.used):not(.no) { opacity: .6; }
+.geo-replay { position: absolute; right: -1vmin; top: -1vmin; z-index: 3; }
+
+/* Wo wohnt das Tier? */
+.geo-tiere { display: flex; align-items: center; gap: 3vmin; }
+.geo-tiere .geo-mapbox { width: min(74vw, calc((100vh - var(--top) - var(--deck) - 5vmin) * 800 / 520)); }
+.geo-tray { display: flex; flex-direction: column; gap: 2.4vmin; }
+.geo-animal.choice-pic { width: 16vmin; height: 16vmin; padding: 1.4vmin; touch-action: none; }
+.geo-animal.picked { background: #fff; border-color: var(--coral); translate: 0 -1vmin; box-shadow: 0 0 0 1vmin rgba(240, 85, 63, .45), 0 1.4vmin 0 var(--ink); }
+.geo-animal.used { visibility: hidden; }
+.geo-zone { cursor: pointer; }
+.geo-zone.no { fill: rgba(80, 80, 90, .28); }
+.geo-zone.geo-hint { fill: rgba(255, 203, 61, .38); }
+.geo-ghost { position: fixed; z-index: 90; width: 16vmin; height: 16vmin; translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 1vmin .6vmin rgba(59, 42, 32, .35)); }
+.geo-ghost svg { width: 100%; height: 100%; }
+
+@media (orientation: portrait) {
+  .geo-weg .geo-mapbox { width: 94vw; }
+  .geo-wegbild { flex-direction: column; }
+  .geo-wegbild .geo-mapbox { width: 92vw; }
+  .geo-slots, .geo-cards { max-width: 92vw; }
+  .geo-slot, .geo-card { width: 14vmin; height: 14vmin; }
+  .geo-tiere { flex-direction: column; }
+  .geo-tiere .geo-mapbox { width: 94vw; }
+  .geo-tray { flex-direction: row; }
+  .geo-animal.choice-pic { width: 19vmin; height: 19vmin; }
+}

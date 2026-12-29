@@ -133,13 +133,17 @@ export const ISLANDS = {
   geo: {
     name: 'Balloninsel',
     welcome: 'welcome_geo',
-    // Strand: von oben schauen (Etappe 1). Dschungel, Berge und Hafen folgen (docs/konzept-geografieinsel.md).
-    areas: [['strand', 'geo-vonoben']],
+    // Strand: von oben schauen · Dschungel: Wege und Lebensräume. Berge und Hafen folgen (docs/konzept-geografieinsel.md).
+    areas: [['strand', 'geo-vonoben'], ['dschungel', 'geo-weg']],
     stations: [
       { id: 'geo-vonoben', title: 'Von oben', game: 'geo', opts: { kind: 'vonoben' } },
       { id: 'geo-zimmer', title: 'Kokos Zimmer', game: 'geo', opts: { kind: 'zimmer' } },
       { id: 'geo-insel', title: 'Die Insel von oben', game: 'geo', opts: { kind: 'insel' } },
       { id: 'geo-zeichen', title: 'Karten\u00adzeichen', game: 'geo', opts: { kind: 'zeichen' } },
+      { id: 'geo-weg', title: 'Dem Weg nach', game: 'geo', opts: { kind: 'weg' } },
+      { id: 'geo-wegbild', title: 'Wie ging der Weg?', game: 'geo', opts: { kind: 'wegbild' } },
+      { id: 'geo-schulweg', title: 'Mein Schulweg', game: 'geo', opts: { kind: 'schulweg' } },
+      { id: 'geo-tiere', title: 'Wo wohnt das Tier?', game: 'geo', opts: { kind: 'tiere' } },
     ],
   },
 };

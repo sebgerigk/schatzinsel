@@ -3,14 +3,16 @@
 //   zimmer  – Kokos Zimmer und sein Plan: Möbel finden, kleine Dinge finden, Möbel in den Plan legen
 //   insel   – Welche Karte zeigt die Insel? (und umgekehrt: Welches Bild passt zur Karte?)
 //   zeichen – Kartenzeichen: Bild → Zeichen, Zeichen → Bild, „Tippe auf alle …“
+// Gebiet Dschungel (Wege, Schulweg, Lebensräume) steht in geo-wege.js.
 // Regeln wie überall (docs/konzept-geografieinsel.md, Abschnitt 6): ein Fehltipp ist frei, falsch Getipptes
 // wird grau und gesperrt, beim zweiten Fehltipp kommt eine Hilfe, beim dritten zeigt Koko die Lösung.
 // Tipps auf Stellen ohne Bedeutung zählen nie als Fehler.
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
-import { shuffle, pick, wait } from '../engine/util.js';
+import { shuffle, pick } from '../engine/util.js';
 import { picture } from '../art/pictures.js';
-import { ICON } from '../art/icons.js';
+import { one, choices, ask, hoerBtn } from './geo-ui.js';
+import { WEGE_INTRO, wegeLabel, makeWege, mountWege } from './geo-wege.js';
 import {
   DINGE, UEBERRASCHUNG, obenSvg, lookDownSvg, SLOTS, MOEBEL, KLEIN, roomSvg, planSvg,
   INSELDINGE, panoramaSvg, islandMapSvg, ZEICHEN_ARTEN, echtSvg, zeichenSvg, tileSvg,
@@ -28,54 +30,8 @@ const INTRO = {
   zimmer: 'geo_zimmer_intro', 'zimmer-klein': 'geo_zimmer_klein_intro', 'zimmer-legen': 'geo_zimmer_legen_intro',
   insel: 'geo_insel_intro', 'insel-um': 'geo_insel_umgekehrt',
   zeichen: 'geo_zeichen_intro', 'zeichen-um': 'geo_zeichen_umgekehrt', 'zeichen-alle': 'geo_zeichen_alle_intro',
+  ...WEGE_INTRO,
 };
-
-const one = v => (Array.isArray(v) ? pick(v) : v);
-
-/**
- * Auswahl mit Hilfe in Stufen. Alles in box mit [data-k] (bzw. keyAttr) ist eine Antwort.
- * name(k): was Koko nach einem Fehltipp sagt · hint: { say, show } beim 2. Fehltipp · onRight: vor dem Lob.
- * ignore(el): Tipp, der nichts zählt (Koko sagt höchstens etwas dazu).
- */
-function choices(box, api, { right, keyAttr = 'k', name, hint, correctSay, onRight, ignore }) {
-  let tries = 0, locked = false;
-  box.addEventListener('click', async e => {
-    if (locked) return;
-    const free = ignore && ignore(e.target);
-    if (free) return;
-    const btn = e.target.closest(`[data-${keyAttr}]`);
-    if (!btn || btn.disabled || btn.classList.contains('no')) return;
-    const k = btn.dataset[keyAttr];
-    if (k === String(right)) {
-      locked = true;
-      btn.classList.add('ok');
-      if (onRight) onRight(btn);
-      await api.correct({ target: btn, say: correctSay });
-      api.done(tries <= 1);
-      return;
-    }
-    tries++;
-    btn.classList.add('no');
-    if ('disabled' in btn) btn.disabled = true;
-    if (tries === 1) { api.wrong({ target: btn, say: name(k) }); return; }
-    if (tries === 2) { api.wrong({ target: btn, say: hint.say }); hint.show(); return; }
-    // Dritter Fehltipp: Koko zeigt die Lösung. Es geht immer weiter.
-    locked = true;
-    sfx('wrong');
-    const sol = box.querySelector(`[data-${keyAttr}="${right}"]`);
-    if (sol) { sol.classList.add('ok'); if (onRight) onRight(sol); }
-    await Promise.all([api.koko.say(P('solution')), wait(2000)]);
-    api.done(false);
-  });
-}
-
-/** Den Auftrag der Aufgabe sagen, sobald die Anleitung fertig ist; der Knopf wiederholt ihn. */
-function ask(root, api, text) {
-  api.ready.then(() => { if (api.alive()) api.koko.say(text); });
-  const btn = root.querySelector('.geo-hoer');
-  if (btn) btn.addEventListener('click', () => api.koko.say(text));
-}
-const hoerBtn = () => `<button class="listen-btn geo-hoer" aria-label="Nochmal hören">${ICON.sound}</button>`;
 
 /* ---------- 1 · Von oben ---------- */
 
@@ -309,6 +265,7 @@ export const geo = {
   intro: (opts, t) => P(INTRO[t.kind]),
   /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
   label(t) {
+    if (WEGE_INTRO[t.kind]) return wegeLabel(t);
     if (t.kind === 'vonoben') return `${NAME[t.k]} von oben erkennen`;
     if (t.kind === 'vonoben-um') return `Von oben gesehen: ${NAME[t.k]}`;
     if (t.kind === 'zimmer') return `Im Plan: ${NAME[t.k]} finden`;
@@ -324,9 +281,11 @@ export const geo = {
     if (kind === 'vonoben') return makeVonoben();
     if (kind === 'zimmer') return makeZimmer();
     if (kind === 'insel') return makeInsel();
-    return makeZeichen();
+    if (kind === 'zeichen') return makeZeichen();
+    return makeWege(kind);
   },
   mount(root, t, api) {
+    if (WEGE_INTRO[t.kind]) return mountWege(root, t, api);
     if (t.kind.startsWith('vonoben')) return mountVonoben(root, t, api);
     if (t.kind.startsWith('zimmer')) return mountZimmer(root, t, api);
     if (t.kind.startsWith('insel')) return mountInsel(root, t, api);
