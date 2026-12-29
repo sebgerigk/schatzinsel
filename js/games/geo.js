@@ -13,6 +13,7 @@ import { shuffle, pick } from '../engine/util.js';
 import { picture } from '../art/pictures.js';
 import { one, choices, ask, hoerBtn } from './geo-ui.js';
 import { WEGE_INTRO, wegeLabel, makeWege, mountWege } from './geo-wege.js';
+import { BERGE_INTRO, bergeLabel, makeBerge, mountBerge, makeLandschaft, makeSchweiz, makeFlug } from './geo-berge.js';
 import {
   DINGE, UEBERRASCHUNG, obenSvg, lookDownSvg, SLOTS, MOEBEL, KLEIN, roomSvg, planSvg,
   INSELDINGE, panoramaSvg, islandMapSvg, ZEICHEN_ARTEN, echtSvg, zeichenSvg, tileSvg,
@@ -31,6 +32,7 @@ const INTRO = {
   insel: 'geo_insel_intro', 'insel-um': 'geo_insel_umgekehrt',
   zeichen: 'geo_zeichen_intro', 'zeichen-um': 'geo_zeichen_umgekehrt', 'zeichen-alle': 'geo_zeichen_alle_intro',
   ...WEGE_INTRO,
+  ...BERGE_INTRO,
 };
 
 /* ---------- 1 · Von oben ---------- */
@@ -259,13 +261,23 @@ function mountAlle(root, t, api) {
   });
 }
 
+/* ---------- 11 · Ballonfahrt: je eine schwierigere Aufgabe aus allen Stationen, zum Schluss ein Flug ---------- */
+
+function makeBallonfahrt() {
+  const tasks = [makeVonoben()[4], makeInsel()[4], makeWege('weg')[4], makeWege('schulweg')[6],
+    makeWege('tiere')[4], makeLandschaft()[4], makeSchweiz()[3], makeFlug()];
+  tasks[0] = { ...tasks[0], intro: 'geo_ballonfahrt_intro' };
+  return tasks;
+}
+
 /* ---------- Schnittstelle für die Runde ---------- */
 
 export const geo = {
-  intro: (opts, t) => P(INTRO[t.kind]),
+  intro: (opts, t) => P(t.intro || INTRO[t.kind]),
   /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
   label(t) {
     if (WEGE_INTRO[t.kind]) return wegeLabel(t);
+    if (BERGE_INTRO[t.kind]) return bergeLabel(t);
     if (t.kind === 'vonoben') return `${NAME[t.k]} von oben erkennen`;
     if (t.kind === 'vonoben-um') return `Von oben gesehen: ${NAME[t.k]}`;
     if (t.kind === 'zimmer') return `Im Plan: ${NAME[t.k]} finden`;
@@ -282,10 +294,13 @@ export const geo = {
     if (kind === 'zimmer') return makeZimmer();
     if (kind === 'insel') return makeInsel();
     if (kind === 'zeichen') return makeZeichen();
+    if (BERGE_INTRO[kind]) return makeBerge(kind);
+    if (kind === 'mix') return makeBallonfahrt();
     return makeWege(kind);
   },
   mount(root, t, api) {
     if (WEGE_INTRO[t.kind]) return mountWege(root, t, api);
+    if (BERGE_INTRO[t.kind]) return mountBerge(root, t, api);
     if (t.kind.startsWith('vonoben')) return mountVonoben(root, t, api);
     if (t.kind.startsWith('zimmer')) return mountZimmer(root, t, api);
     if (t.kind.startsWith('insel')) return mountInsel(root, t, api);

@@ -77,8 +77,10 @@ export function createKoko() {
   let last = '';
   let lastSpoken = '';
   let talkId = 0;
+  let again = null;   // eigene Wiederholung, z. B. eine Wegbeschreibung aus mehreren Clips
 
-  function show(text) {
+  function show(text, repeatWith = null) {
+    again = repeatWith;
     last = text;
     lastSpoken = text;
     span.textContent = text;
@@ -115,7 +117,7 @@ export function createKoko() {
   }
 
   // Antippen von Koko oder der Sprechblase wiederholt den letzten Satz.
-  const repeat = () => { sfx('tap'); if (last) sayAs(last, lastSpoken || last); };
+  const repeat = () => { sfx('tap'); if (again) again(); else if (last) sayAs(last, lastSpoken || last); };
   bird.addEventListener('click', repeat);
   bubble.addEventListener('click', repeat);
 

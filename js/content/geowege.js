@@ -44,6 +44,68 @@ function build(net, { flipX = false, flipY = false } = {}) {
   return { nodes, edges, river, deco };
 }
 
+/** Punkt und Richtung auf einer Kante (quadratische Kurve a → c → b) an der Stelle t. */
+export function onEdge(e, t) {
+  const [ax, ay] = e.a, [bx, by] = e.b, [cx, cy] = e.c, u = 1 - t;
+  return {
+    x: u * u * ax + 2 * u * t * cx + t * t * bx,
+    y: u * u * ay + 2 * u * t * cy + t * t * by,
+    dx: 2 * u * (cx - ax) + 2 * t * (bx - cx),
+    dy: 2 * u * (cy - ay) + 2 * t * (by - cy),
+  };
+}
+export const edgeLen = e => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) * 1.05;
+export const FUSS_R = 44;   // Halbmesser der Fussspuren
+/**
+ * Wo auf der Kante (0 = Kreuzung) die Fussspur liegt: neben Koko, aber noch vor der Mitte des Wegs.
+ * Führt der Weg über eine Strasse, liegt sie drüben – so sieht man, ob es dort einen Fussgängerstreifen hat.
+ */
+export const fussT = (e, max = 0.55) => (e.cross ? 0.97 : Math.min(max, 118 / edgeLen(e)));
+
+/**
+ * Jeder Orientierungspunkt bekommt einen freien Platz neben seinem Weg: nicht unter Fussspuren, Zielen oder Koko,
+ * nicht auf Wegen oder dem Fluss und deutlich näher am eigenen Weg als an jedem anderen.
+ */
+export function placeLandmarks(map) {
+  const ts = Array.from({ length: 21 }, (_, i) => i / 20);
+  const road = e => ts.map(t => onEdge(e, t));
+  const forks = Object.keys(map.nodes).filter(n => neighbors(map, n).length > 2);
+  // [x, y, Mindestabstand zur Bildmitte des Orientierungspunkts]
+  const fixed = [
+    ...map.edges.filter(e => forks.includes(e.u)).map(e => { const p = onEdge(e, fussT(e)); return [p.x, p.y, FUSS_R + 33]; }),
+    ...Object.values(map.nodes).map(([x, y]) => [x, y, 62]),
+    ...map.places.map(pl => [pl.x, pl.y - 26, 72]),
+  ];
+  if (map.river) for (let i = 0; i + 5 < map.river.length; i += 4) {
+    const [ax, ay, cx, cy, bx, by] = map.river.slice(i, i + 6);
+    fixed.push(...road({ a: [ax, ay], c: [cx, cy], b: [bx, by] }).map(p => [p.x, p.y, 58]));
+  }
+  const roads = new Map(map.edges.map(e => [e, road(e)]));
+  const near = (pts, x, y) => Math.min(...pts.map(p => Math.hypot(p.x - x, p.y - y)));
+  let worst = 0;
+  for (const e of map.edges.filter(d => d.lm)) {
+    let best = null;
+    for (let t = 0.3; t <= 0.96; t += 0.06) for (const side of [1, -1]) for (const off of [52, 60, 70, 82]) {
+      const p = onEdge(e, t), n = Math.hypot(p.dx, p.dy) || 1;
+      const x = p.x - p.dy / n * off * side, y = p.y + p.dx / n * off * side;
+      let bad = Math.max(0, 42 - x, x - 758, 42 - y, y - 478) * 3;
+      for (const [fx, fy, min] of fixed) bad += Math.max(0, min - Math.hypot(fx - x, fy - y));
+      const own = near(roads.get(e), x, y);
+      bad += Math.max(0, 46 - own);
+      for (const o of map.edges) if (o !== e) bad += Math.max(0, own + 24 - near(roads.get(o), x, y));
+      const score = bad * 10 + off * 0.2 + Math.abs(t - 0.6) * 20;
+      if (!best || score < best.score) best = { score, bad, x, y };
+    }
+    e.lx = best.x; e.ly = best.y;
+    fixed.push([best.x, best.y, 72]);
+    worst = Math.max(worst, best.bad);
+  }
+  // Büsche und Blumen nur, wo sie nichts stören
+  const lms = map.edges.filter(d => d.lm);
+  map.deco = map.deco.filter(([x, y]) => near([...roads.values()].flat(), x, y - 12) > 48 && lms.every(l => Math.hypot(l.lx - x, l.ly - y + 12) > 66) && fixed.every(([fx, fy]) => Math.hypot(fx - x, fy - y + 12) > 56));
+  return worst;
+}
+
 export const edgeOf = (map, u, v) => map.edges.find(e => (e.u === u && e.v === v) || (e.u === v && e.v === u));
 export const neighbors = (map, n) => map.edges.filter(e => e.u === n || e.v === n).map(e => (e.u === n ? e.v : e.u));
 
@@ -89,6 +151,8 @@ export function makeWegKarte({ forks, lockvogel = false }) {
       if (!first.lm || !sibling) continue;
       sibling.lm = first.lm;
     }
+    map.eng = placeLandmarks(map);   // 0 = alles frei
+    if (map.eng > 6 && tries < 40) continue;
     return map;
   }
   return null;

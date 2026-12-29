@@ -46,6 +46,8 @@ const defaults = () => ({
     caps: false, limitMin: 0, unlockAll: false, islands: { lesen: true, schreiben: true, rechnen: true, programmieren: true, geo: true },
     // Programmierinsel: Teil 2 (Steuerrad) 'auto' = sichtbar, sobald Teil 1 geschafft ist; Fahrtempo des Schiffs
     progPart2: 'auto', progSpeed: 'normal',
+    // Balloninsel: Wohnort (id aus js/content/schweiz.js) – Koko zeigt ihn auf der Schweizer Karte
+    wohnort: '',
   },
   // Spielzeit: heute (Sekunden, Bonus) und Minuten der letzten Tage
   playtime: { date: '', sec: 0, bonus: 0 }, history: {},

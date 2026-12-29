@@ -38,7 +38,7 @@ export const SAILS = {
   pirat: { base: NIGHT, emblem: 'stern' },
   gold: { base: GOLD, stripe: GOLD2, emblem: 'stern' },
 };
-export const FLAGS = { rot: CORAL, blau: '#2f86d8', gruen: G1, regenbogen: 'rainbow', stern: NIGHT };
+export const FLAGS = { rot: CORAL, blau: '#2f86d8', gruen: G1, regenbogen: 'rainbow', stern: NIGHT, schweiz: '#e8312a' };
 export const HULLS = {
   holz: { fill: WOOD, line: WOOD2, rail: GOLD },
   dunkel: { fill: '#7b4a2a', line: '#58321a', rail: GOLD },
@@ -168,6 +168,7 @@ export function shipSvg(cfg) {
       <path d="M156 18 q5 -4 9 0 q-2 5 -7 4Z M164 27 q5 -3 8 1 q-3 5 -6 4Z" fill="${G1}" stroke="${G2}" stroke-width="1.5"/>
       <path d="M153 24 H175 M164 13 Q158 24 164 35 M164 13 Q170 24 164 35" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>`
     : `<path class="ship-flag" d="M138 18 Q157 7 178 20 Q158 31 138 37Z" fill="${flag === 'rainbow' ? `url(#rb${n})` : flag}"/>`}
+    ${c.flagge === 'schweiz' && !has('weltflagge') ? '<path d="M156 16 V29 M149.5 22.5 H162.5" stroke="#fff" stroke-width="3.6" stroke-linecap="butt"/>' : ''}
     ${c.flagge === 'stern' && !has('weltflagge') ? `<polygon points="${starPoints(154, 22, 6, 2.6)}" fill="${GOLD}" stroke="none"/>` : ''}
     <path d="${sail}" fill="${sailStyle.rainbow ? `url(#rb${n})` : sailStyle.base}"/>
     ${stripes}${emblem}
@@ -358,7 +359,7 @@ ISLAND_ART.geo = () => `
     ${swissFlag(232, 214, 0.55)}
     <path d="M150 214 Q160 190 168 170" fill="none" stroke="${WOOD2}" stroke-width="3" stroke-dasharray="1 7"/>
     <rect x="144" y="206" width="12" height="12" rx="2" fill="${WOOD2}"/>
-    <g class="geo-balloon">${balloon(166, 6, 0.95)}</g>`;
+    <g class="geo-lift"><g class="geo-balloon">${balloon(166, 6, 0.95)}</g></g>`;
 
 export function islandSvg(kind) {
   return `<svg class="island-svg" viewBox="0 0 340 262" aria-hidden="true">${group(islandBase() + ISLAND_ART[kind]())}</svg>`;

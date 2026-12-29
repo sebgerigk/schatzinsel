@@ -3,6 +3,7 @@
 import { register, go } from '../engine/router.js';
 import { getState, settings, setSetting, applySettings, exportState, importState, resetProgress, storageInfo, werkstatt } from '../engine/storage.js';
 import { ISLANDS, ISLAND_ORDER, part2Visible } from '../content/stations.js';
+import { WOHNORTE } from '../content/schweiz.js';
 import { content } from '../engine/content.js';
 import { minutesToday, lastDays, addBonus, timeIsUp } from '../engine/playtime.js';
 import { ICON } from '../art/icons.js';
@@ -102,6 +103,14 @@ function contentHtml() {
     <p>Fahrtempo des Schiffs auf der Programmierinsel:</p>
     <div class="choices-row">${[['normal', 'Normal'], ['langsam', 'Langsam']].map(([v, l]) => `<button class="opt ${s.progSpeed === v ? 'on' : ''}" data-speed="${v}">${l}</button>`).join('')}</div>
     </section><section>
+    <h3>Balloninsel: unser Wohnort</h3>
+    <p class="hint">Koko zeigt ihn Ihrem Kind auf der Schweizer Karte („Hier wohnen wir!“). Ohne Angabe erscheint Bern.</p>
+    <select class="wohnort" aria-label="Wohnort">
+      <option value="">– kein Wohnort –</option>
+      ${WOHNORTE.map(o => `<option value="${o.id}" ${s.wohnort === o.id ? 'selected' : ''}>${o.name} (${o.kanton})</option>`).join('')}
+    </select>
+    <p class="hint">Wohnen Sie anderswo? Wählen Sie den nächstgelegenen Ort.</p>
+    <p class="msg" data-msg="wohnort"></p>
     <h3>Programmierinsel</h3>
     ${toggle('progPart2', 'Teil 2: Steuerrad', part2Visible(getState()), s.progPart2 === 'auto' || s.progPart2 === undefined
     ? 'Ist zu Beginn ausgeblendet. Schalten Sie ihn ein, wenn Ihr Kind Teil 1 sicher kann (eher ab Ende der ersten Klasse).'
@@ -165,6 +174,13 @@ register('eltern', (el, { tab = 'fortschritt' }) => {
     render();
   });
   el.querySelector('.back').addEventListener('click', () => go('map'));
+
+  body.addEventListener('change', e => {
+    const sel = e.target.closest('select.wohnort');
+    if (!sel) return;
+    setSetting('wohnort', sel.value);
+    msg('wohnort', sel.value ? 'Gespeichert.' : 'Kein Wohnort gewählt: Koko zeigt Bern.');
+  });
 
   body.addEventListener('click', async e => {
     const limit = e.target.closest('[data-limit]');

@@ -46,6 +46,10 @@ export const ACHIEVEMENTS = {
     icon: 'stern', say: 'schatz_need_sterne',
     progress: state => ({ have: Object.values(state.stars || {}).reduce((a, b) => a + b, 0), want: 100 }),
   },
+  ballonfahrt: {
+    icon: 'ballon', say: 'schatz_need_ballon',
+    progress: state => ({ have: starsOf(state, 'geo-ballonfahrt') > 0 ? 1 : 0, want: 1 }),
+  },
   meister: {
     icon: 'steuerrad', say: 'werft_locked',
     progress: state => ({ have: starsOf(state, 'prog-meister') > 0 ? 1 : 0, want: 1 }),

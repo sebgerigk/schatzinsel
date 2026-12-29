@@ -3,8 +3,9 @@
 // legt das Spiel selbst darüber (js/games/geo.js).
 import { INK } from '../engine/util.js';
 import { picture } from './pictures.js';
-import { palm, fir, mountain } from './world.js';
+import { palm, fir } from './world.js';
 import { obenSvg } from './karten.js';
+import { onEdge } from '../content/geowege.js';
 
 const G1 = '#45b565', G2 = '#2c8f4b', WOOD = '#b0703f', WOOD2 = '#8a5530', GOLD = '#ffcb3d';
 const RED = '#ea4630', LAKE = '#5cc3e6', ROCK = '#aab3bf', ROCK2 = '#6f84a6';
@@ -35,7 +36,7 @@ const ORTE = {
     <path d="M24 40 V74 M42 40 V74 M60 40 V74 M78 40 V74" stroke="${WOOD2}" stroke-width="3"/><path d="M2 38 H98 M2 76 H98" stroke-width="6"/>`,
   // Schulweg
   streifen: () => `<rect x="2" y="30" width="96" height="44" fill="#b9bec6"/><path d="M2 30 H98 M2 74 H98" stroke-width="3"/>
-    ${[14, 32, 50, 68, 86].map(x => `<rect x="${x - 6}" y="34" width="12" height="36" fill="#fff" stroke="none"/>`).join('')}`,
+    ${[14, 32, 50, 68, 86].map(x => `<rect x="${x - 6}" y="34" width="12" height="36" fill="#ffc400" stroke="none"/>`).join('')}`,
   haus: () => `<rect x="18" y="48" width="64" height="44" fill="#fde9bd"/><path d="M8 50 L50 14 L92 50Z" fill="#2f86d8"/>
     <rect x="42" y="64" width="16" height="28" rx="2" fill="${WOOD}"/><path d="M50 36 q-8 -8 0 -12 q8 4 0 12Z" fill="#ff6f91" stroke-width="2.5"/>`,
   schule: () => `<rect x="8" y="40" width="84" height="52" fill="#ffe0a3"/><path d="M4 42 L50 18 L96 42Z" fill="${RED}"/>
@@ -51,16 +52,10 @@ export const ortSvg = k => wrap(ORTE[k]());
 
 /* ---------- Wegkarten ---------- */
 
-/** Punkt und Richtung auf einer Kante (quadratische Kurve a → c → b) an der Stelle t. */
-export function onEdge(e, t) {
-  const [ax, ay] = e.a, [bx, by] = e.b, [cx, cy] = e.c, u = 1 - t;
-  return {
-    x: u * u * ax + 2 * u * t * cx + t * t * bx,
-    y: u * u * ay + 2 * u * t * cy + t * t * by,
-    dx: 2 * u * (cx - ax) + 2 * t * (bx - cx),
-    dy: 2 * u * (cy - ay) + 2 * t * (by - cy),
-  };
-}
+const bush = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s.toFixed(2)})"><path d="M-28 0 Q-36 -18 -18 -22 Q-10 -38 6 -30 Q26 -34 28 -14 Q34 0 24 0Z" fill="#6fbf5e" stroke-width="3"/></g>`;
+const flowers = (x, y) => [[0, 0, '#ff6f91'], [22, -8, GOLD], [12, 14, '#fff']]
+  .map(([dx, dy, c]) => `<circle cx="${x + dx}" cy="${y + dy}" r="7" fill="${c}" stroke-width="2.5"/>`).join('');
+
 const edgeD = e => `M${e.a[0]} ${e.a[1]} Q${e.c[0]} ${e.c[1]} ${e.b[0]} ${e.b[1]}`;
 const riverD = pts => `M${pts[0]} ${pts[1]}` + Array.from({ length: (pts.length - 2) / 4 }, (_, i) => ` Q${pts.slice(2 + i * 4, 6 + i * 4).join(' ')}`).join('');
 
@@ -79,13 +74,10 @@ export function wegMapSvg(map) {
     + map.edges.map(e => `<path d="${edgeD(e)}" fill="none" stroke="#f3d79a" stroke-width="25"/>`).join('');
   const river = map.river ? `<path d="${riverD(map.river)}" fill="none" stroke="${INK}" stroke-width="62"/><path d="${riverD(map.river)}" fill="none" stroke="${LAKE}" stroke-width="52"/>` : '';
   const bridges = map.edges.filter(e => e.bridge).map(e => bridgeAt(e, e.bridge)).join('');
-  const lms = map.edges.filter(e => e.lm).map(e => {
-    const p = onEdge(e, 0.58), n = Math.hypot(p.dx, p.dy) || 1;
-    const side = e.side || 1, ox = -p.dy / n * 62 * side, oy = p.dx / n * 62 * side;
-    return `<g class="geo-lm" data-k="${e.lm}">${place(ortSvg(e.lm), p.x + ox - 34, p.y + oy - 38, 68)}</g>`;
-  }).join('');
+  const lms = map.edges.filter(e => e.lm).map(e => `<g class="geo-lm" data-k="${e.lm}">${place(ortSvg(e.lm), e.lx - 34, e.ly - 34, 68)}</g>`).join('');
   const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}">${place(ortSvg(pl.k), pl.x - 40, pl.y - 66, 80)}</g>`).join('');
-  const deco = (map.deco || []).map(([x, y, s, k]) => k ? fir(x, y, s, G1) : fir(x, y, s)).join('');
+  // Büsche und Blumen, bewusst keine Bäume: „Geh an der Tanne vorbei“ muss eindeutig sein.
+  const deco = (map.deco || []).map(([x, y, s, k]) => (k ? flowers(x, y) : bush(x, y, s * 1.5))).join('');
   return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(`
     <rect x="2" y="2" width="796" height="516" rx="26" fill="#a6d98b"/>
     <g stroke="none" fill="#93cc78"><ellipse cx="140" cy="300" rx="90" ry="40"/><ellipse cx="660" cy="300" rx="110" ry="46"/><ellipse cx="330" cy="60" rx="80" ry="30"/></g>
@@ -97,10 +89,10 @@ export function wegMapSvg(map) {
 
 const STREET = '#b9bec6';
 function zebra(e) {
-  // Streifen quer über die Strasse an der Mitte der Kante
+  // Gelbe Streifen (wie in der Schweiz) quer über die Strasse an der Mitte der Kante
   const p = onEdge(e, 0.5), deg = Math.atan2(p.dy, p.dx) * 180 / Math.PI;
   return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)})" stroke="none">
-    ${[-40, -24, -8, 8, 24].map(k => `<rect x="${k}" y="-26" width="10" height="52" fill="#fff"/>`).join('')}</g>`;
+    ${[-25, -11, 3, 17].map(k => `<rect x="${k}" y="-26" width="10" height="52" fill="#ffc400"/>`).join('')}</g>`;
 }
 
 /** Quartier von oben: zwei Strassen, Häuserblocks, Trottoirs (die Wege), Fussgängerstreifen. */
@@ -169,11 +161,15 @@ export const ZONE_PLATZ = { berg: [[230, 200], [320, 170], [140, 220]], wald: [[
 
 const eye = (x, y, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/>`;
 const TIERE = {
-  murmeltier: () => `<path d="M28 92 Q18 60 32 40 Q40 30 50 30 Q60 30 68 40 Q82 60 72 92Z" fill="#b98a5a"/>
-    <path d="M38 92 Q34 66 50 60 Q66 66 62 92Z" fill="#e7c79a" stroke="none"/><circle cx="50" cy="28" r="18" fill="#b98a5a"/>
-    <circle cx="36" cy="14" r="5" fill="#9a6d42"/><circle cx="64" cy="14" r="5" fill="#9a6d42"/><ellipse cx="50" cy="34" rx="9" ry="7" fill="#e7c79a"/>
-    ${eye(43, 24, 2.6)}${eye(57, 24, 2.6)}<path d="M47 31 H53 L50 34Z" fill="${INK}" stroke-width="2"/><path d="M47 38 H53 V43 H47Z" fill="#fff" stroke-width="2"/>
-    <path d="M36 56 Q42 62 46 58 M64 56 Q58 62 54 58" stroke-width="3"/>`,
+  // Kennzeichen: kleine Ohren seitlich, dunkle Kappe, Nagezähne, rundlicher Körper, buschiger Schwanz
+  murmeltier: () => `<path d="M70 84 Q92 86 95 70 Q92 60 82 66 Q76 72 68 72Z" fill="#7a5634"/>
+    <path d="M26 92 Q14 62 32 42 Q40 34 50 34 Q60 34 68 42 Q86 62 74 92Z" fill="#b98a5a"/><path d="M37 92 Q31 64 50 58 Q69 64 63 92Z" fill="#ecd0a4" stroke="none"/>
+    <circle cx="30" cy="24" r="4.5" fill="#9a6d42"/><circle cx="70" cy="24" r="4.5" fill="#9a6d42"/>
+    <path d="M30 30 Q28 8 50 8 Q72 8 70 30 Q70 46 50 47 Q30 46 30 30Z" fill="#b98a5a"/><path d="M31 24 Q31 8 50 8 Q69 8 69 24 Q58 16 50 18 Q42 16 31 24Z" fill="#6f4d2e" stroke="none"/>
+    <ellipse cx="50" cy="35" rx="13" ry="9" fill="#ecd0a4" stroke="none"/>${eye(39, 26, 2.8)}${eye(61, 26, 2.8)}
+    <path d="M46 30 H54 L50 34Z" fill="${INK}" stroke-width="2"/><path d="M45.5 38 H54.5 V46 H45.5Z M50 38 V46" fill="#fff" stroke-width="2"/>
+    <path d="M36 35 L24 33 M36 38 L25 40 M64 35 L76 33 M64 38 L75 40" stroke-width="1.8"/>
+    <path d="M34 60 Q42 68 47 63 M66 60 Q58 68 53 63" stroke-width="3.2"/><path d="M34 92 H44 M56 92 H66" stroke-width="5"/>`,
   eichhoernchen: () => `<path d="M62 86 Q96 82 92 46 Q90 18 70 14 Q60 26 72 36 Q82 48 74 62 Q68 72 62 74Z" fill="#d9692c"/>
     <path d="M28 88 Q24 64 36 54 Q50 46 60 60 Q66 74 58 88Z" fill="#e07a3a"/>
     <circle cx="36" cy="40" r="15" fill="#e07a3a"/><path d="M28 28 L26 16 L36 26Z" fill="#e07a3a"/>
@@ -190,4 +186,3 @@ const TIERE = {
 };
 export const tierSvg = k => (TIERE[k] ? wrap(TIERE[k]()) : picture(k));
 
-export { mountain };

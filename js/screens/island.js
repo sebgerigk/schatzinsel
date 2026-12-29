@@ -8,6 +8,7 @@ import { sfx } from '../engine/audio.js';
 import { shake, pick } from '../engine/util.js';
 import { ISLANDS, visibleStations, areasOf } from '../content/stations.js';
 import { sceneSvg, chestSvg, balloonSvg } from '../art/world.js';
+import { bergeSceneSvg, SIGN_BERGE } from '../art/berge.js';
 import { createKoko } from '../art/koko.js';
 import { ICON, coinSvg, starSvg } from '../art/icons.js';
 import { medalSvg, tableSvg } from '../art/sea.js';
@@ -59,6 +60,7 @@ function signSvg(dir, target) {
     strand: '<circle cx="62" cy="38" r="12" fill="#ffcb3d"/>',
     dschungel: '<path d="M62 50 Q44 38 62 18 Q80 38 62 50Z" fill="#45b565"/><path d="M62 48 V24" fill="none" stroke-width="2.5"/>',
     hoehle: '<path d="M52 50 L58 26 L64 20 L70 50Z" fill="#7fd3f0"/><path d="M64 50 L70 32 L76 50Z" fill="#ff9ecf"/>',
+    berge: SIGN_BERGE,
     vulkan: '<path d="M46 52 L58 28 H66 L78 52Z" fill="#8a5a44"/><path d="M58 28 Q62 22 66 28Z" fill="#ff7a2e"/><circle cx="62" cy="18" r="5" fill="#fff"/>',
   }[target] || '';
   const board = dir > 0 ? 'M14 16 H96 L114 38 L96 60 H14Z' : 'M106 16 H24 L6 38 L24 60 H106Z';
@@ -95,7 +97,7 @@ register('island', (el, { island, area: wantArea }) => {
 
   const items = area.list.map(posOf);   // Plätze in list
   el.innerHTML = `
-    <div class="scene">${sceneSvg(area.id)}${island === 'geo' ? `<div class="sky-balloon deco" data-deko="ballon"><div class="deco-body">${balloonSvg()}</div></div>` : ''}</div>
+    <div class="scene">${area.id === 'berge' ? bergeSceneSvg() : sceneSvg(area.id)}${island === 'geo' ? `<div class="sky-balloon deco" data-deko="ballon"><div class="deco-body">${balloonSvg()}</div></div>` : ''}</div>
     <header class="hud">
       <button class="round-btn back" aria-label="Zurück zur Karte">${ICON.back}</button>
       <div class="plank">${isl.name}<span class="area-name">${area.name}</span></div>
@@ -122,6 +124,15 @@ register('island', (el, { island, area: wantArea }) => {
   const koko = createKoko();
   el.appendChild(koko.el);
   if (freshArea) koko.say(P('gebiet_' + area.id));
+  // Balloninsel: Beim ersten Besuch eines neuen Gebiets steigt der Ballon ein Stück höher.
+  if (freshArea && island === 'geo') {
+    const rise = document.createElement('div');
+    rise.className = 'balloon-rise';
+    rise.innerHTML = balloonSvg();
+    el.appendChild(rise);
+    sfx('whoosh');
+    setTimeout(() => rise.remove(), 3400);
+  }
   else if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
 
   // Alles auf die Fläche verteilen – neu, sobald sich die Grösse ändert (iPad drehen).

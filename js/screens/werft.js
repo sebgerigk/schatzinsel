@@ -10,15 +10,17 @@ import { SHIPYARD } from '../content/shipyard.js';
 import { shipSvg, skySvg } from '../art/world.js';
 import { createKoko } from '../art/koko.js';
 import { ICON, coinSvg, starSvg } from '../art/icons.js';
-import { THUMBS } from '../art/schaetze.js';
+import { THUMBS as THUMBS_SEA } from '../art/schaetze.js';
+import { THUMBS_BERGE, balloonShape } from '../art/berge.js';
 import { medalSvg } from '../art/sea.js';
 import { achievement } from '../content/schaetze.js';
 
+const THUMBS = { ...THUMBS_SEA, ...THUMBS_BERGE };
 let visited = false;
 /** Welcher Klang zu welchem Schatz gehört (Schiff antippen). */
-export const SHIP_SOUND = { shanty: 'shanty', nebelhorn: 'horn', glocke: 'bell', katze: 'miau', aeffchen: 'affe' };
+export const SHIP_SOUND = { shanty: 'shanty', nebelhorn: 'horn', glocke: 'bell', kuhglocke: 'kuhglocke', katze: 'miau', aeffchen: 'affe' };
 export const shipSound = extras => {
-  const id = ['shanty', 'nebelhorn', 'glocke', 'katze', 'aeffchen'].find(x => (extras || []).includes(x));
+  const id = ['shanty', 'nebelhorn', 'glocke', 'kuhglocke', 'katze', 'aeffchen'].find(x => (extras || []).includes(x));
   return id ? SHIP_SOUND[id] : null;
 };
 
@@ -77,7 +79,7 @@ register('werft', el => {
   // Ehren-Schätze gibt es erst nach einer Leistung (js/content/schaetze.js), zusätzlich zu den Münzen.
   const need = item => (item.needs ? achievement(item.needs, state) : null);
   const locked = item => !!item.needs && !need(item).done;
-  const NEED_ICON = { stern: () => starSvg(true), medaille: medalSvg };
+  const NEED_ICON = { stern: () => starSvg(true), medaille: medalSvg, ballon: () => balloonShape() };
   const picture = (c, item) => (item.thumb ? THUMBS[item.thumb]() : shipSvg(shipWith(c.cat, item.id, c.multi)));
   const isOn = (c, item) => (c.multi ? (state.ship.extras || []).includes(item.id) : state.ship[c.cat] === item.id);
 

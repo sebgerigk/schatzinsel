@@ -6,6 +6,7 @@ import { SHIPYARD } from '../content/shipyard.js';
 import { achievement } from '../content/schaetze.js';
 import { shipSound } from './werft.js';
 import { rainbowShape, burstShape, whaleShape, spoutShape, dolphinShape } from '../art/schaetze.js';
+import { balloonShape } from '../art/berge.js';
 import { openGate } from './gate.js';
 import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
@@ -33,7 +34,9 @@ register('map', el => {
     const isl = ISLANDS[id];
     const list = visibleStations(isl, state);
     const got = list.reduce((sum, s) => sum + (state.stars[s.id] || 0), 0);
-    return `<button class="island island-${id}" data-id="${id}">
+    // Balloninsel: Der Ballon steigt mit jedem geschafften Gebiet ein Stück höher.
+    const lift = id === 'geo' ? ['geo-zeichen', 'geo-tiere', 'geo-ballonfahrt'].filter(k => state.stars[k] > 0).length : 0;
+    return `<button class="island island-${id}" data-id="${id}"${lift ? ` style="--lift:${lift}"` : ''}>
       ${islandSvg(id)}
       <span class="ribbon">${isl.name}</span>
       <span class="isl-stars">${starSvg(true)}<b>${got}</b><i>/ ${list.length * 3}</i></span>
@@ -49,6 +52,7 @@ register('map', el => {
     on('feuerwerk') ? `<div class="map-fireworks">${['#f0553f', '#ffcb3d', '#45b565', '#ff8fb3'].map((c, i) => `<span style="--i:${i}">${burstShape(c)}</span>`).join('')}</div>` : '',
     on('schnee') ? `<div class="map-snow">${Array.from({ length: 36 }, (_, i) => `<i style="--x:${(i * 37) % 100};--d:${(i * 7) % 10};--s:${0.6 + (i % 4) * 0.25}"></i>`).join('')}</div>` : '',
     on('wal') ? `<div class="map-whale"><svg viewBox="-6 -40 200 124" aria-hidden="true">${whaleShape()}<g transform="translate(44 -18)"><g class="spout">${spoutShape()}</g></g></svg></div>` : '',
+    on('ballon') ? `<div class="map-balloon">${balloonShape()}</div>` : '',
     on('delfin') ? `<div class="map-dolphin"><svg viewBox="-4 -4 130 76" aria-hidden="true">${dolphinShape()}</svg></div>` : '',
   ].join('');
 

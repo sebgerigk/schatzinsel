@@ -29,6 +29,7 @@ export const SHIPYARD = [
       { id: 'gruen', name: 'Grün', price: 3 },
       { id: 'regenbogen', name: 'Regenbogen', price: 8 },
       { id: 'stern', name: 'Sternenflagge', price: 10 },
+      { id: 'schweiz', name: 'Schweizer Flagge', price: 6 },
     ],
   },
   {
@@ -88,8 +89,11 @@ export const SHIPYARD = [
       { id: 'glocke', name: 'Schiffsglocke', price: 30, thumb: 'glocke' },
       { id: 'nebelhorn', name: 'Nebelhorn', price: 40, thumb: 'nebelhorn' },
       { id: 'shanty', name: 'Seemannslied', price: 50, thumb: 'shanty' },
+      { id: 'kuhglocke', name: 'Kuhglocke', price: 30, thumb: 'kuhglocke' },
       // Ehren-Schätze: Münzen und eine Leistung
       { id: 'steuerrad', name: 'Steuerrad', price: 40, needs: 'meister' },
+      // Ehren-Schatz der Balloninsel: schwebt über der Schatzkarte
+      { id: 'ballon', name: 'Heissluftballon', price: 60, thumb: 'ballon', needs: 'ballonfahrt' },
       { id: 'weltflagge', name: 'Weltumsegler-Flagge', price: 60, needs: 'weltumsegler' },
       { id: 'kompassrose', name: 'Kompassrose', price: 60, needs: 'kompass5' },
       { id: 'nordstern', name: 'Nordstern', price: 70, needs: 'tage7' },

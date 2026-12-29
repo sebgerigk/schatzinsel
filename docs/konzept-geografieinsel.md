@@ -1,6 +1,6 @@
 # Konzept: Die Balloninsel (Arbeitstitel „Geografieinsel")
 
-Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15) mit Entwürfen, noch nichts gebaut
+Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), Etappe 4 (Extras) offen
 
 ---
 
@@ -721,3 +721,28 @@ Gebaut im Branch `claude/balloninsel-konzept`: das Gebiet Dschungel mit den Stat
 - **Mein Schulweg:** ein fester Quartierplan (zwei Strassen, Haus, Schule, Spielplatz, Bäckerei), die Aufgaben wechseln: zum Spielplatz und zur Bäckerei (Aufgaben 1–2), „Tippe auf den Fussgängerstreifen“ (3 und 5), zur Schule mit zwei möglichen Wegen, nur einer mit Fussgängerstreifen (4 und 6), und „an der Bäckerei vorbei zur Schule“ (7–8). Wer über eine Strasse ohne Fussgängerstreifen will, bleibt am Trottoirrand stehen: „Halt! Hier gibt es keinen Fussgängerstreifen.“ Ein eigener Wohnort aus dem Elternbereich ist noch nicht eingebaut.
 - **Wo wohnt das Tier?:** Karte von oben mit Bergen (samt Alpweide), Wald, See und Weide; in den Aufgaben 7–8 kommt eine Blumenwiese dazu. Statt eines Teichs (Fisch und Frosch wären dann mehrdeutig) gibt es nur einen See. Tiere lassen sich antippen und dann setzen oder direkt ziehen. Ein falscher Lebensraum wird für dieses Tier grau, beim zweiten Fehler leuchtet der richtige, beim dritten setzt Koko das Tier.
 - **56 neue Sätze** in `content/phrases.json`; Clips am Mac mit `python3 tools/gen-audio.py`.
+
+---
+
+## 18. Umsetzung Etappe 3 (Berge)
+
+Gebaut im Branch `claude/balloninsel-konzept`: das Gebiet Berge mit den Stationen 9–11, der Wohnort im Elternbereich, das Ballon-Zwischenspiel und die Werft-Schätze. Geprüft im Browser auf acht Formaten (iPad mini, 10,2", 11" und 13", quer und hoch), **noch nicht auf dem iPad**.
+
+**Neue Dateien:** `js/games/geo-berge.js` (Stationen 9 und 10, Schlussflug), `js/art/berge.js` (Szene, Tal in drei Ansichten, Schweizer Karte, Werft-Bilder), `js/content/schweiz.js` (Umriss, 12 Seen, Flüsse, 39 Orte).
+
+- **Umriss der Schweiz:** einmalig umgerechnet aus Natural Earth (gemeinfrei) und auf 173 Punkte vereinfacht. Die App lädt dafür nichts nach.
+- **Berg, See und Fluss:** ein Tal in drei Ansichten: als Bild (1–3), von oben mit dem Bild klein daneben (4–6), nur mit Kartenzeichen (7–8, das Bild kommt als Hilfe). Das Tal wird zufällig gespiegelt.
+- **Die Schweiz von oben:** hohe Berge, Genfersee („wie ein Gipfeli“), Bodensee, Matterhorn, Rheinfall, Tessin, Wohnort. Beim Wohnort zeigt zuerst ein Häuschen die Stelle, danach findet das Kind sie ohne Häuschen. Ohne Angabe im Elternbereich tritt Bern mit dem Bundeshaus an diese Stelle.
+- **Wohnort:** Auswahl aus 36 Orten (alle Kantonshauptorte und einige grössere Orte). Koko spricht feste Sätze, deshalb eine Liste statt eines freien Textfelds.
+- **Ballonfahrt:** je eine Aufgabe aus sieben Stationen (ohne Kokos Zimmer, Kartenzeichen und Wie ging der Weg?), am Schluss ein Flug vom Genfersee zum Bodensee.
+- **Der Ballon steigt** beim ersten Besuch von Dschungel und Bergen; auf der Schatzkarte schwebt er mit jedem geschafften Gebiet höher.
+- **Werft:** Schweizer Flagge (6), Kuhglocke (30), Heissluftballon über der Schatzkarte (60, erst nach der Ballonfahrt).
+
+**Dabei in den Etappen 1 und 2 korrigiert:**
+
+- Fussgängerstreifen sind jetzt **gelb** wie in der Schweiz (Bild und Kokos Satz).
+- Wegkarten: Orientierungspunkte bekommen einen **berechneten freien Platz** (`placeLandmarks`), vorher lagen sie teils unter den Fussspuren. Keine Deko-Tannen mehr, weil „Geh an der Tanne vorbei“ sonst mehrdeutig war. Die Fussspuren wandern beim Pulsieren nicht mehr.
+- Schulweg: Führt ein Weg über die Strasse, liegt die Fussspur drüben, damit der Fussgängerstreifen sichtbar bleibt. Falsch getippte Stellen werden grau.
+- Wegbeschreibung: Koko redet nach einer Unterbrechung nicht mehr weiter, und Antippen von Koko wiederholt den Weg mit den richtigen Clips.
+- Wie ging der Weg?: Eine zu früh getippte Karte wird bis zum nächsten Platz grau. Vorher konnte ein Kind dieselbe falsche Karte endlos antippen.
+- 13"-iPad hoch: „Von oben“ und „Die Insel von oben“ ragen nicht mehr ins Deck. Kokos Satz zum Plan sagt nicht mehr „rechts“, weil der Plan im Hochformat darunter steht.

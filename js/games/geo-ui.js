@@ -8,7 +8,7 @@ export const one = v => (Array.isArray(v) ? pick(v) : v);
 
 /**
  * Auswahl mit Hilfe in Stufen. Alles in box mit [data-k] (bzw. keyAttr) ist eine Antwort.
- * name(k): was Koko nach einem Fehltipp sagt · hint: { say, show } beim 2. Fehltipp · onRight: vor dem Lob.
+ * name(k): was Koko nach einem Fehltipp sagt · hint: { say, show } beim 2. Fehltipp · onRight: vor dem Lob (darf dauern, z. B. ein Flug).
  * ignore(el): Tipp, der nichts zählt (Koko sagt höchstens etwas dazu).
  * Ein Fehltipp ist frei; beim dritten zeigt Koko die Lösung.
  */
@@ -23,7 +23,7 @@ export function choices(box, api, { right, keyAttr = 'k', name, hint, correctSay
     if (k === String(right)) {
       locked = true;
       btn.classList.add('ok');
-      if (onRight) onRight(btn);
+      if (onRight) await onRight(btn);
       await api.correct({ target: btn, say: correctSay });
       api.done(tries <= 1);
       return;
@@ -36,7 +36,7 @@ export function choices(box, api, { right, keyAttr = 'k', name, hint, correctSay
     locked = true;
     sfx('wrong');
     const sol = box.querySelector(`[data-${keyAttr}="${right}"]`);
-    if (sol) { sol.classList.add('ok'); if (onRight) onRight(sol); }
+    if (sol) { sol.classList.add('ok'); if (onRight) await onRight(sol); }
     await Promise.all([api.koko.say(P('solution')), wait(2000)]);
     api.done(false);
   });

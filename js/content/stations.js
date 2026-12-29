@@ -133,8 +133,8 @@ export const ISLANDS = {
   geo: {
     name: 'Balloninsel',
     welcome: 'welcome_geo',
-    // Strand: von oben schauen · Dschungel: Wege und Lebensräume. Berge und Hafen folgen (docs/konzept-geografieinsel.md).
-    areas: [['strand', 'geo-vonoben'], ['dschungel', 'geo-weg']],
+    // Strand: von oben schauen · Dschungel: Wege und Lebensräume · Berge: die Schweiz. Der Hafen (Extras) folgt.
+    areas: [['strand', 'geo-vonoben'], ['dschungel', 'geo-weg'], ['berge', 'geo-landschaft']],
     stations: [
       { id: 'geo-vonoben', title: 'Von oben', game: 'geo', opts: { kind: 'vonoben' } },
       { id: 'geo-zimmer', title: 'Kokos Zimmer', game: 'geo', opts: { kind: 'zimmer' } },
@@ -144,6 +144,9 @@ export const ISLANDS = {
       { id: 'geo-wegbild', title: 'Wie ging der Weg?', game: 'geo', opts: { kind: 'wegbild' } },
       { id: 'geo-schulweg', title: 'Mein Schulweg', game: 'geo', opts: { kind: 'schulweg' } },
       { id: 'geo-tiere', title: 'Wo wohnt das Tier?', game: 'geo', opts: { kind: 'tiere' } },
+      { id: 'geo-landschaft', title: 'Berg, See und Fluss', game: 'geo', opts: { kind: 'landschaft' } },
+      { id: 'geo-schweiz', title: 'Die Schweiz von oben', game: 'geo', opts: { kind: 'schweiz' } },
+      { id: 'geo-ballonfahrt', title: 'Ballon\u00adfahrt', game: 'geo', opts: { kind: 'mix' } },
     ],
   },
 };
@@ -157,7 +160,7 @@ export const MERGED = {
   'rechnen-luecke': 'rechnen-familie',
 };
 
-export const AREA_NAMES = { strand: 'Strand', dschungel: 'Dschungel', hoehle: 'Höhle', vulkan: 'Vulkan' };
+export const AREA_NAMES = { strand: 'Strand', dschungel: 'Dschungel', hoehle: 'Höhle', vulkan: 'Vulkan', berge: 'Berge' };
 export const MAX_PER_AREA = 7;
 
 /**

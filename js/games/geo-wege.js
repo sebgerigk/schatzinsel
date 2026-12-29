@@ -6,12 +6,12 @@
 // Fair wie überall: ein Fehltipp pro Aufgabe ist frei, falsch Gewähltes wird grau, Hilfe in Stufen,
 // keine Sackgasse (ein falscher Abzweig führt immer zurück zur Kreuzung).
 import { P } from '../engine/content.js';
-import { sfx } from '../engine/audio.js';
-import { shuffle, pick, wait, shake } from '../engine/util.js';
+import { sfx, preload } from '../engine/audio.js';
+import { shuffle, pick, wait } from '../engine/util.js';
 import { ICON } from '../art/icons.js';
 import { one, choices, hoerBtn } from './geo-ui.js';
-import { wegMapSvg, quartierSvg, habitatSvg, onEdge, ortSvg, tierSvg, ZONE_PLATZ } from '../art/wege.js';
-import { makeWegKarte, describe, edgeOf, neighbors, makeQuartier, describeQuartier, QUARTIER_WEGE } from '../content/geowege.js';
+import { wegMapSvg, quartierSvg, habitatSvg, ortSvg, tierSvg, ZONE_PLATZ } from '../art/wege.js';
+import { makeWegKarte, describe, edgeOf, neighbors, onEdge, edgeLen, fussT, FUSS_R, makeQuartier, describeQuartier, QUARTIER_WEGE } from '../content/geowege.js';
 
 export const WEGE_INTRO = {
   weg: 'geo_weg_intro', wegbild: 'geo_wegbild_intro', schulweg: 'geo_schulweg_intro',
@@ -98,10 +98,9 @@ const KOKO_TOKEN = `<g class="geo-koko"><circle r="30" fill="#fff" stroke-width=
   <ellipse cx="0" cy="6" rx="15" ry="17" fill="#ea4630"/><circle cy="-10" r="13" fill="#ea4630"/>
   <circle cx="-5" cy="-12" r="2.6" fill="#3b2a20" stroke="none"/><circle cx="5" cy="-12" r="2.6" fill="#3b2a20" stroke="none"/>
   <path d="M-4 -6 L0 2 L4 -6Z" fill="#ffcb3d" stroke-width="2"/><path d="M-15 2 Q-24 12 -16 20Z M15 2 Q24 12 16 20Z" fill="#2f86d8" stroke-width="2.5"/></g>`;
-const FOOT = `<circle r="41" fill="#fff6b0" stroke-width="5"/><g fill="#3b2a20" stroke="none" transform="scale(1.25)"><ellipse cx="-8" cy="4" rx="6" ry="10"/><ellipse cx="8" cy="-6" rx="6" ry="10"/>
+const FOOT = `<circle r="${FUSS_R}" fill="#fff6b0" stroke-width="5"/><g fill="#3b2a20" stroke="none" transform="scale(1.25)"><ellipse cx="-8" cy="4" rx="6" ry="10"/><ellipse cx="8" cy="-6" rx="6" ry="10"/>
   <circle cx="-12" cy="-10" r="2.4"/><circle cx="-6" cy="-12" r="2.4"/><circle cx="4" cy="-20" r="2.4"/><circle cx="10" cy="-22" r="2.4"/></g>`;
 
-const edgeLen = e => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) * 1.05;
 /** Stelle t auf der Kante, gesehen vom Knoten from aus (0 = bei from). */
 const at = (e, from, t) => onEdge(e, e.u === from ? t : 1 - t);
 
@@ -138,13 +137,21 @@ const chipsHtml = (items, open) => `<div class="geo-chips panel${open ? '' : ' z
   ${items.map((it, i) => `${i ? '<b>›</b>' : ''}<span class="geo-chip" data-i="${i}">${ortSvg(it.k)}</span>`).join('')}
   ${hoerBtn()}</div>`;
 
-/** Koko spricht die Wegbeschreibung Stück für Stück (feste Clips), die Blase zeigt alles. */
+/**
+ * Koko spricht die Wegbeschreibung Stück für Stück (feste Clips), die Blase zeigt alles.
+ * stop() vor jedem anderen Satz: Sonst redet die Beschreibung nach der Unterbrechung einfach weiter.
+ */
 function routeSpeaker(api, items) {
   const pieces = items.map(it => P(it.say));
-  return async () => {
-    api.koko.show(pieces.join(' '));
-    for (const p of pieces) { if (!api.alive()) return; await api.koko.talk(p); }
+  preload([...pieces, P('geo_weg_falsch'), P('geo_schulweg_halt'), P('geo_weg_da')]);
+  let run = 0;
+  const say = async () => {
+    const my = ++run;
+    api.koko.show(pieces.join(' '), say);
+    for (const p of pieces) { if (my !== run || !api.alive()) return; await api.koko.talk(p); }
   };
+  say.stop = () => { run++; };
+  return say;
 }
 
 /* ---------- 5 · Dem Weg nach / 7 · Mein Schulweg ---------- */
@@ -157,10 +164,10 @@ function mountWalk(root, t, api) {
   const chips = root.querySelector('.geo-chips');
   const w = makeWalker(svg, map, api);
   const sayRoute = routeSpeaker(api, items);
-  api.ready.then(() => api.alive() && sayRoute().then(() => { if (api.alive() && !started) { started = true; next(); } }));
+  api.ready.then(() => { if (api.alive()) sayRoute(); });
   root.querySelector('.geo-hoer').addEventListener('click', () => sayRoute());
 
-  let cur = map.start, prev = null, step = 0, mistakes = 0, busy = false, hint = false, started = false;
+  let cur = map.start, prev = null, step = 0, mistakes = 0, busy = false, hint = false;
   const wrongAt = {};
   const done = new Set();
   const mark = (edgeId, node) => items.forEach((it, i) => {
@@ -174,7 +181,7 @@ function mountWalk(root, t, api) {
       if (opts.length === 1 && opts[0] === map.route[step + 1]) { await go(opts[0]); continue; }
       return showSteps(opts);
     }
-    sfx('correct');
+    sayRoute.stop();
     const goal = svg.querySelector(`.geo-ziel[data-k="${map.places.find(p => p.node === map.goal).k}"]`);
     await api.correct({ target: goal, say: P('geo_weg_da') });
     api.done(mistakes <= 1);
@@ -191,16 +198,16 @@ function mountWalk(root, t, api) {
   function showSteps(opts) {
     w.steps.innerHTML = opts.map(m => {
       const e = edgeOf(map, cur, m);
-      const p = at(e, cur, Math.min(0.55, 128 / edgeLen(e)));
+      // im Quartier sind manche Trottoirs kurz: die Fussspur darf dort bis ans Ende, sonst liegt sie unter Koko
+      const p = at(e, cur, fussT(e, quartier ? 0.95 : 0.55));
       const no = (wrongAt[cur] || new Set()).has(m);
       const glow = hint && m === map.route[step + 1];
-      return `<g class="geo-step${no ? ' no' : ''}${glow ? ' geo-hint' : ''}" data-to="${m}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${FOOT}</g>`;
+      return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="geo-step${no ? ' no' : ''}${glow ? ' geo-hint' : ''}" data-to="${m}">${FOOT}</g></g>`;
     }).join('');
   }
   svg.addEventListener('click', async e => {
     const st = e.target.closest('.geo-step');
     if (!st || busy || st.classList.contains('no')) return;
-    if (!started) { started = true; }
     const m = st.dataset.to;
     w.steps.innerHTML = '';
     sfx('pop');
@@ -212,6 +219,7 @@ function mountWalk(root, t, api) {
     const unsafe = quartier && edge.cross && !edge.zebra;
     busy = true;
     await w.walk(edge, cur, 0, unsafe ? 0.22 : 0.4);
+    sayRoute.stop();
     api.wrong({ target: w.tok, say: P(unsafe ? 'geo_schulweg_halt' : 'geo_weg_falsch') });
     await wait(1300);
     await w.walk(edge, cur, unsafe ? 0.22 : 0.4, 0);
@@ -220,8 +228,8 @@ function mountWalk(root, t, api) {
     if (mistakes >= 3) hint = true;
     showSteps(neighbors(map, cur).filter(n => n !== prev));
   });
-  // Falls die Anleitung lange dauert: Fussspuren spätestens nach dem ersten Satz zeigen.
-  api.ready.then(() => wait(400)).then(() => { if (api.alive() && !started) { started = true; next(); } });
+  // Koko läuft schon los, während die Beschreibung noch gesprochen wird.
+  api.ready.then(() => wait(400)).then(() => { if (api.alive()) next(); });
 }
 
 /* ---------- 7 · Fussgängerstreifen finden ---------- */
@@ -245,12 +253,11 @@ function mountStreifen(root, t, api) {
 function mountWegbild(root, t, api) {
   const { map, items, cards } = t;
   root.innerHTML = `<div class="geo-wegbild">
-    <div class="panel geo-mapbox">${wegMapSvg(map)}</div>
+    <div class="panel geo-mapbox">${wegMapSvg(map)}<button class="round-btn geo-replay" aria-label="Nochmal zuschauen" disabled>${ICON.again}</button></div>
     <div class="geo-order">
       <div class="geo-slots">${items.map((_, i) => `<span class="geo-slot" data-i="${i}"><i>${i + 1}</i></span>`).join('')}</div>
       <div class="geo-cards">${cards.map((k, i) => `<button class="choice panel geo-card" data-c="${i}" disabled>${ortSvg(k)}</button>`).join('')}</div>
     </div>
-    <button class="round-btn geo-replay" aria-label="Nochmal zuschauen" disabled>${ICON.again}</button>
   </div>`;
   const svg = root.querySelector('.geo-map');
   const w = makeWalker(svg, map, api);
@@ -300,6 +307,8 @@ function mountWegbild(root, t, api) {
       slots[filled].innerHTML = ortSvg(k);
       slots[filled].classList.add('full');
       filled++;
+      // Karten, die nur zu früh dran waren, sind für den nächsten Platz wieder frei.
+      btns.filter(b => b.classList.contains('early')).forEach(b => { b.classList.remove('no', 'early'); b.disabled = false; });
       showGlow();
       if (filled < items.length) return;
       locked = true;
@@ -309,7 +318,9 @@ function mountWegbild(root, t, api) {
     }
     mistakes++;
     const offRoute = !items.some(it => it.k === k);
-    if (offRoute) { btn.classList.add('no'); btn.disabled = true; }
+    btn.classList.add('no');
+    btn.disabled = true;
+    if (!offRoute) btn.classList.add('early');
     api.wrong({ target: btn, say: P(offRoute ? 'geo_wegbild_nicht' : 'geo_wegbild_davor') });
     if (mistakes === 2) { await wait(1500); api.koko.say(P('geo_wegbild_nochmal')); walkAll(true); }
     if (mistakes >= 3) { glowNext = true; showGlow(); }
@@ -362,7 +373,7 @@ function mountTiere(root, t, api) {
     else await api.correct({ target: placed.lastElementChild, say: P('geo_tier_' + k) });
     if (!api.alive()) return;
     left--;
-    if (left === 0) { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); return api.done(mistakes <= 1); }
+    if (left === 0) return api.done(mistakes <= 1);
     locked = false;
     select(root.querySelector('.geo-animal:not(.used)'));
   }
@@ -374,9 +385,11 @@ function mountTiere(root, t, api) {
     const btn = e.target.closest('.geo-animal');
     if (!btn || btn.disabled || locked) return;
     drag = { btn, x: e.clientX, y: e.clientY, ghost: null };
+    try { tray.setPointerCapture(e.pointerId); } catch { /* künstliche Ereignisse */ }
   });
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
+  tray.addEventListener('pointermove', onMove);
+  tray.addEventListener('pointerup', onUp);
+  tray.addEventListener('pointercancel', () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; });
   function onMove(e) {
     if (!drag) return;
     if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 18) {
@@ -403,7 +416,5 @@ function mountTiere(root, t, api) {
     if (!current) { api.koko.say(P('geo_zone_' + zone.dataset.zone)); return; }
     drop(zone);
   });
-  return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
 }
 
-void shake;

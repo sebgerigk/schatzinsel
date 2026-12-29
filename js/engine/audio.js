@@ -231,12 +231,15 @@ const SFX = {
     [[392, 0], [392, 0.22], [440, 0.44], [392, 0.66], [330, 0.88], [294, 1.1], [330, 1.32], [392, 1.54], [523, 1.86]]
       .forEach(([f, t], i, a) => tone(f, t, i === a.length - 1 ? 0.5 : 0.2, 'triangle', 0.16));
   },
+  // Balloninsel: Kuhglocke (blechern, zweimal) und der Brenner des Ballons
+  kuhglocke: () => { [0, 0.42].forEach(t => { tone(523, t, 0.6, 'square', 0.05); tone(1046, t, 0.35, 'triangle', 0.08); tone(1568, t, 0.2, 'sine', 0.05); }); },
+  whoosh: () => { tone(160, 0, 0.9, 'sawtooth', 0.04, 90); tone(320, 0.05, 0.8, 'triangle', 0.05, 180); },
   miau: () => { tone(620, 0, 0.18, 'triangle', 0.14, 900); tone(900, 0.18, 0.3, 'triangle', 0.14, 520); },
   affe: () => { [0, 0.16, 0.32].forEach(t => tone(700, t, 0.12, 'square', 0.06, 1100)); },
   boom: () => { tone(90, 0, 0.35, 'sawtooth', 0.12, 40); tone(1200, 0.05, 0.25, 'triangle', 0.06, 2400); },
 };
 
-const SFX_LEN = { tap: 0.08, pop: 0.14, correct: 0.42, wrong: 0.2, coin: 0.42, star: 0.48, fanfare: 1.15, sail: 0.6, step: 0.13, bump: 0.25, swirl: 0.2, scale: 0.35, bell: 1.7, horn: 1.3, shanty: 2.4, miau: 0.5, affe: 0.45, boom: 0.4 };
+const SFX_LEN = { tap: 0.08, pop: 0.14, correct: 0.42, wrong: 0.2, coin: 0.42, star: 0.48, fanfare: 1.15, sail: 0.6, step: 0.13, bump: 0.25, swirl: 0.2, scale: 0.35, bell: 1.7, horn: 1.3, kuhglocke: 1.1, whoosh: 1.0, shanty: 2.4, miau: 0.5, affe: 0.45, boom: 0.4 };
 
 export function sfx(name) {
   if (!ctx || ctx.state !== 'running' || !SFX[name]) return;

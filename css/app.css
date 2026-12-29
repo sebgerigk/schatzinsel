@@ -1342,11 +1342,11 @@ html.caps .tb-cell b i { display: none; }
 
 @media (orientation: portrait) {
   .geo-vonoben { flex-direction: column; gap: 5vmin; }
-  .geo-opts { grid-template-columns: repeat(2, 25vmin); gap: 4vmin; }
-  .geo-opt.choice-pic { width: 25vmin; height: 25vmin; }
+  .geo-opts { grid-template-columns: repeat(2, 23.5vmin); gap: 3.6vmin; }
+  .geo-opt.choice-pic { width: 23.5vmin; height: 23.5vmin; }
   .geo-zimmer { flex-direction: column; gap: 4vmin; }
   .geo-room, .geo-plan { width: min(90vw, calc((100vh - var(--top) - var(--deck) - 12vmin) / 2 * 400 / 260)); }
-  .geo-pano { width: 90vw; }
+  .geo-pano { width: min(90vw, calc((100vh - var(--top) - var(--deck)) * .32 * 400 / 170)); }
   .geo-insel.um { flex-direction: column; }
   .geo-insel.um .geo-pano { width: 72vw; }
   .geo-insel.um .geo-maps { grid-template-columns: repeat(2, 44vw); }
@@ -1375,23 +1375,26 @@ html.caps .tb-cell b i { display: none; }
 .geo-chip > svg { width: 100%; height: 100%; }
 .geo-chips.zu .geo-chip, .geo-chips.zu > b { display: none; }
 .geo-chips .geo-hoer { position: static; margin-left: 1vmin; }
+.geo-cross { cursor: pointer; }
 .geo-cross.geo-hint path { stroke: rgba(255, 203, 61, .45); }
+.geo-cross.no path { stroke: rgba(80, 80, 90, .35); }
+.geo-cross.ok path { stroke: rgba(63, 181, 99, .45); }
 
 /* Wie ging der Weg? */
 .geo-wegbild { position: relative; display: flex; align-items: center; gap: 3vmin; }
-.geo-wegbild .geo-mapbox { width: min(56vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
+.geo-wegbild .geo-mapbox { width: min(52vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
 .geo-order { display: flex; flex-direction: column; gap: 3vmin; align-items: center; }
-.geo-slots, .geo-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vmin; max-width: 36vw; }
-.geo-slot { position: relative; width: 12vmin; height: 12vmin; border: 3px dashed rgba(59, 42, 32, .45); border-radius: 2vmin; background: rgba(255, 255, 255, .55); padding: .6vmin; }
+.geo-slots, .geo-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vmin; max-width: 40vw; }
+.geo-slot { position: relative; width: 11vmin; height: 11vmin; border: 3px dashed rgba(59, 42, 32, .45); border-radius: 2vmin; background: rgba(255, 255, 255, .55); padding: .6vmin; }
 .geo-slot.full { border-style: solid; border-color: var(--green2); background: #c9f2d3; }
 .geo-slot > i { position: absolute; left: -1.4vmin; top: -1.4vmin; width: 4.6vmin; height: 4.6vmin; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 2.6vmin; }
 .geo-slot > svg, .geo-card > svg { width: 100%; height: 100%; }
-.geo-card { width: 12vmin; height: 12vmin; padding: .8vmin; background: #fff; }
+.geo-card { width: 11.6vmin; height: 11.6vmin; padding: .8vmin; background: #fff; }
 .geo-card.used { visibility: hidden; }
 .geo-card.no { opacity: .35; filter: grayscale(.8); }
 .geo-card.geo-hint { box-shadow: 0 0 0 1vmin rgba(63, 181, 99, .6), 0 .9vmin 0 rgba(59, 42, 32, .3); }
 .geo-card:disabled:not(.used):not(.no) { opacity: .6; }
-.geo-replay { position: absolute; right: -1vmin; top: -1vmin; z-index: 3; }
+.geo-replay { position: absolute; right: -2vmin; top: -2vmin; z-index: 3; }
 
 /* Wo wohnt das Tier? */
 .geo-tiere { display: flex; align-items: center; gap: 3vmin; }
@@ -1417,3 +1420,50 @@ html.caps .tb-cell b i { display: none; }
   .geo-tray { flex-direction: row; }
   .geo-animal.choice-pic { width: 19vmin; height: 19vmin; }
 }
+
+/* ---------- Balloninsel, Gebiet Berge ---------- */
+/* Berg, See und Fluss: von oben steht das Bild klein daneben */
+.geo-tal-box { display: flex; align-items: center; gap: 3vmin; }
+.geo-tal-box .geo-mapbox { width: min(84vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
+.geo-tal-box.mit-bild .geo-mapbox { width: min(62vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
+.geo-inset { width: 26vw; padding: .8vmin; background: #fff8e4; }
+.geo-inset > svg { display: block; width: 100%; height: auto; }
+.geo-inset.zu { visibility: hidden; }
+.geo-tal { cursor: pointer; }
+rect.geo-tal.no, ellipse.geo-tal.no, circle.geo-tal.no, path.geo-tal.no[fill="transparent"] { fill: rgba(80, 80, 90, .28); opacity: 1; filter: none; }
+path.geo-tal.no[fill="none"] { stroke: rgba(80, 80, 90, .28); opacity: 1; filter: none; }
+rect.geo-tal.geo-hint, ellipse.geo-tal.geo-hint, circle.geo-tal.geo-hint, path.geo-tal.geo-hint[fill="transparent"] { fill: rgba(255, 203, 61, .42); }
+path.geo-tal.geo-hint[fill="none"] { stroke: rgba(255, 203, 61, .55); }
+rect.geo-tal.ok, ellipse.geo-tal.ok, circle.geo-tal.ok, path.geo-tal.ok[fill="transparent"] { fill: rgba(63, 181, 99, .35); filter: none; }
+path.geo-tal.ok[fill="none"] { stroke: rgba(63, 181, 99, .45); filter: none; }
+
+/* Die Schweiz von oben */
+.geo-ch-box { display: flex; align-items: center; gap: 3vmin; }
+.geo-ch-box .geo-mapbox { width: min(86vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
+.geo-ch-box.mit-bild .geo-mapbox { width: min(70vw, calc((100vh - var(--top) - var(--deck) - 6vmin) * 800 / 520)); }
+.geo-ch-bild { width: 18vmin; height: 18vmin; padding: 1.6vmin; background: #fff; }
+.geo-ch-bild > svg { width: 100%; height: 100%; }
+.geo-ch-spot { cursor: pointer; }
+.geo-ch-spot.ok circle { fill: #c9f2d3; fill-opacity: .9; stroke: var(--green2); stroke-dasharray: none; }
+.geo-ch-spot.no circle { fill: #8b8b95; fill-opacity: .45; }
+.geo-ch-spot.no { opacity: 1; filter: none; }
+.geo-ch-spot.geo-hint circle { fill: #ffcb3d; fill-opacity: .6; }
+.geo-ch-balloon { transition: transform 2.2s ease-in-out; }
+
+/* Der Ballon steigt (beim ersten Besuch eines neuen Gebiets) und auf der Schatzkarte */
+.balloon-rise { position: absolute; z-index: 9; left: 50%; bottom: -30vmin; width: 22vmin; translate: -50% 0; pointer-events: none; animation: balloonRise 3.3s ease-in forwards; }
+.balloon-rise .balloon-svg { width: 100%; overflow: visible; }
+@keyframes balloonRise { 0% { transform: translateY(0) scale(1); } 60% { opacity: 1; } 100% { transform: translateY(-130vh) scale(.6); opacity: 0; } }
+.geo-lift { transform: translateY(calc(var(--lift, 0) * -9px)); transition: transform .6s; }
+.map-balloon { position: absolute; z-index: 2; left: 40%; top: 11vmin; width: 9vmin; animation: float 7s ease-in-out infinite; pointer-events: none; }
+.map-balloon .balloon-svg { width: 100%; overflow: visible; }
+
+.eltern-body select.wohnort { font: inherit; font-size: 17px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; max-width: 100%; }
+
+@media (orientation: portrait) {
+  .geo-tal-box, .geo-ch-box { flex-direction: column; }
+  .geo-tal-box .geo-mapbox, .geo-tal-box.mit-bild .geo-mapbox, .geo-ch-box .geo-mapbox, .geo-ch-box.mit-bild .geo-mapbox { width: 94vw; }
+  .geo-inset { width: 46vw; }
+  .geo-tal-box.mit-bild { flex-direction: column-reverse; }
+}
+@media (prefers-reduced-motion: reduce) { .balloon-rise { animation-duration: .01s; } }
