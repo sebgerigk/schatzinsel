@@ -43,7 +43,7 @@ const defaults = () => ({
   earned: {},
   // Einstellungen aus dem Elternbereich
   settings: {
-    caps: false, limitMin: 0, unlockAll: false, islands: { lesen: true, schreiben: true, rechnen: true, programmieren: true },
+    caps: false, limitMin: 0, unlockAll: false, islands: { lesen: true, schreiben: true, rechnen: true, programmieren: true, geo: true },
     // Programmierinsel: Teil 2 (Steuerrad) 'auto' = sichtbar, sobald Teil 1 geschafft ist; Fahrtempo des Schiffs
     progPart2: 'auto', progSpeed: 'normal',
   },

@@ -7,7 +7,7 @@ import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
 import { shake, pick } from '../engine/util.js';
 import { ISLANDS, visibleStations, areasOf } from '../content/stations.js';
-import { sceneSvg, chestSvg } from '../art/world.js';
+import { sceneSvg, chestSvg, balloonSvg } from '../art/world.js';
 import { createKoko } from '../art/koko.js';
 import { ICON, coinSvg, starSvg } from '../art/icons.js';
 import { medalSvg, tableSvg } from '../art/sea.js';
@@ -95,7 +95,7 @@ register('island', (el, { island, area: wantArea }) => {
 
   const items = area.list.map(posOf);   // Plätze in list
   el.innerHTML = `
-    <div class="scene">${sceneSvg(area.id)}</div>
+    <div class="scene">${sceneSvg(area.id)}${island === 'geo' ? `<div class="sky-balloon deco" data-deko="ballon"><div class="deco-body">${balloonSvg()}</div></div>` : ''}</div>
     <header class="hud">
       <button class="round-btn back" aria-label="Zurück zur Karte">${ICON.back}</button>
       <div class="plank">${isl.name}<span class="area-name">${area.name}</span></div>

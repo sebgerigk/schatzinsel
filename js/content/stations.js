@@ -130,9 +130,21 @@ export const ISLANDS = {
       { id: 'prog-meister', title: 'Meister\u00adprüfung', part: 2, game: 'programmieren', opts: { kind: 'mix' } },
     ],
   },
+  geo: {
+    name: 'Balloninsel',
+    welcome: 'welcome_geo',
+    // Strand: von oben schauen (Etappe 1). Dschungel, Berge und Hafen folgen (docs/konzept-geografieinsel.md).
+    areas: [['strand', 'geo-vonoben']],
+    stations: [
+      { id: 'geo-vonoben', title: 'Von oben', game: 'geo', opts: { kind: 'vonoben' } },
+      { id: 'geo-zimmer', title: 'Kokos Zimmer', game: 'geo', opts: { kind: 'zimmer' } },
+      { id: 'geo-insel', title: 'Die Insel von oben', game: 'geo', opts: { kind: 'insel' } },
+      { id: 'geo-zeichen', title: 'Karten\u00adzeichen', game: 'geo', opts: { kind: 'zeichen' } },
+    ],
+  },
 };
 
-export const ISLAND_ORDER = ['lesen', 'schreiben', 'rechnen', 'programmieren'];
+export const ISLAND_ORDER = ['lesen', 'schreiben', 'rechnen', 'programmieren', 'geo'];
 
 /** Aufgelöste Stationen und die Station, in der sie aufgegangen sind: Ihre Sterne wandern dorthin mit. */
 export const MERGED = {
