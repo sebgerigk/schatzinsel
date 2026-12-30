@@ -97,6 +97,8 @@ export function placeLandmarks(map) {
       if (!best || score < best.score) best = { score, bad, x, y };
     }
     e.lx = best.x; e.ly = best.y;
+    // Ein Plätzchen, das nur an diesem Weg hängt: So ist klar, zu welchem Weg der Brunnen gehört.
+    e.an = roads.get(e).reduce((a, p) => (Math.hypot(p.x - best.x, p.y - best.y) < Math.hypot(a.x - best.x, a.y - best.y) ? p : a));
     fixed.push([best.x, best.y, 72]);
     worst = Math.max(worst, best.bad);
   }
@@ -129,9 +131,9 @@ export function forksOn(map, route) {
 
 /**
  * Eine fertige Wegkarte: Orientierungspunkte zufällig verteilt, Ziele an den Enden.
- * forks: wie viele Kreuzungen der Weg haben soll · lockvogel: der erste Orientierungspunkt steht auch an einem falschen Abzweig.
+ * forks: wie viele Kreuzungen der Weg haben soll. Jedes Ding gibt es auf der Karte nur einmal.
  */
-export function makeWegKarte({ forks, lockvogel = false }) {
+export function makeWegKarte({ forks }) {
   for (let tries = 0; tries < 60; tries++) {
     const net = forks >= 3 ? WEGNETZE.a : WEGNETZE[pick(['a', 'b'])];
     const map = build(net, { flipX: Math.random() < 0.5, flipY: Math.random() < 0.3 });
@@ -145,12 +147,6 @@ export function makeWegKarte({ forks, lockvogel = false }) {
     map.start = 'S';
     map.route = routeTo(map, 'S', goal);
     map.goal = goal;
-    if (lockvogel) {
-      const first = edgeOf(map, map.route[1], map.route[2]);
-      const sibling = map.edges.find(e => e !== first && !e.bridge && (e.u === map.route[1] || e.v === map.route[1]) && e.u !== 'S');
-      if (!first.lm || !sibling) continue;
-      sibling.lm = first.lm;
-    }
     map.eng = placeLandmarks(map);   // 0 = alles frei
     if (map.eng > 6 && tries < 40) continue;
     return map;
@@ -167,7 +163,7 @@ export function describe(map, { geheim = false } = {}) {
   for (let i = 1; i < map.route.length; i++) {
     const e = edgeOf(map, map.route[i - 1], map.route[i]);
     if (e.bridge) items.push({ k: 'bruecke', say: 'geo_weg_bruecke', edge: e.id });
-    else if (e.lm) items.push({ k: e.lm, say: 'geo_weg_vorbei_' + e.lm, edge: e.id });
+    else if (e.lm) items.push({ k: e.lm, say: 'geo_weg_mit_' + e.lm, edge: e.id });
   }
   const dest = goalOf(map);
   items.push(geheim ? { k: 'frage', say: 'geo_weg_was', node: map.goal } : { k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
@@ -190,50 +186,137 @@ export function strayCard(map, nah) {
   return far.length ? (nah ? far[0] : far[far.length - 1]).k : null;
 }
 
-/* ---------- Quartier für den Schulweg (ein Plan, auch gespiegelt; die Aufgaben wechseln) ---------- */
+/* ---------- Kreuzwege: links, rechts, geradeaus – aus der Sicht dessen, der geht ---------- */
 
-const QUARTIER = {
-  nodes: { H: [150, 440], a: [300, 440], b: [490, 440], c: [300, 350], d: [490, 350], e: [300, 200], f: [490, 200], S: [650, 160] },
-  // cross: Kante führt über eine Strasse (X1 … X5)
-  edges: [['H', 'a'], ['a', 'b', 'X1'], ['a', 'c'], ['b', 'd'], ['c', 'd', 'X2'], ['c', 'e', 'X3'], ['d', 'f', 'X4'], ['e', 'f', 'X5'], ['f', 'S']],
-  // Bäckerei und Spielplatz stehen an einer Ecke direkt am Weg: „vorbei“ und „bis zur“ stimmen beide.
-  places: [['haus', 'H', 150, 440], ['schule', 'S', 650, 160], ['spielplatz', 'b', 578, 474], ['baeckerei', 'e', 220, 204]],
-};
-/** Bis hierhin (0 = Trottoir) geht Koko am Strassenrand, bevor es über die Strasse geht. */
-export const STRASSENRAND = 0.2;
+const SPALTEN = [125, 262, 400, 538, 675], REIHEN = [125, 260, 395];
+const RICHTUNGEN = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // hinauf, nach rechts, hinunter, nach links (im Uhrzeigersinn)
+export const ABBIEGEN = ['links', 'gerade', 'rechts'];
 
-export function makeQuartier({ zebras, route }, flip = false) {
-  const fx = x => (flip ? 800 - x : x);
-  const nodes = Object.fromEntries(Object.entries(QUARTIER.nodes).map(([k, [x, y]]) => [k, [fx(x), y]]));
-  const edges = QUARTIER.edges.map(([u, v, cross], i) => {
-    const a = nodes[u], b = nodes[v];
-    return { id: cross || 'w' + i, u, v, a, b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cross: !!cross, zebra: !!cross && zebras.includes(cross) };
-  });
-  const places = QUARTIER.places.map(([k, node, x, y]) => ({ k, node, x: fx(x), y }));
-  return { nodes, edges, places, start: 'H', route, goal: route[route.length - 1], flip };
-}
-
-/** Wegbeschreibung im Quartier: Fussgängerstreifen oder das, woran der Weg vorbeiführt, dann das Ziel. */
-export function describeQuartier(map, vorbei = null) {
-  const items = [];
-  for (let i = 1; i < map.route.length; i++) {
-    const e = edgeOf(map, map.route[i - 1], map.route[i]);
-    if (vorbei) { if (map.places.some(p => p.k === vorbei && p.node === map.route[i])) items.push({ k: vorbei, say: 'geo_weg_vorbei_' + vorbei, node: map.route[i] }); }
-    else if (e.zebra) items.push({ k: 'streifen', say: 'geo_weg_streifen', edge: e.id });
+/**
+ * Ein Weg mit so vielen Kreuzungen, wie n sagt. An jeder gehen Wege nach links, geradeaus und rechts ab, soweit Platz ist –
+ * mindestens zwei. Wege am Rand führen aus der Karte hinaus. abwaerts: Der erste Schritt geht nicht nach oben,
+ * damit links und rechts nicht dasselbe sind wie auf dem Bildschirm.
+ */
+export function makeKreuzwege(n, abwaerts = false) {
+  for (;;) {
+    const key = (c, r) => c + ',' + r, frei = (c, r) => c >= 0 && c < 5 && r >= 0 && r < 3;
+    let c = Math.floor(Math.random() * 5), r = Math.floor(Math.random() * 3);
+    let d = Math.floor(Math.random() * 4);
+    if (abwaerts && d === 0) continue;
+    const route = [[c, r]], dirs = [], turns = [];
+    let ok = true;
+    for (let i = 0; i <= n && ok; i++) {
+      if (i) { const t = pick([-1, 0, 1]); d = (d + t + 4) % 4; turns.push(ABBIEGEN[t + 1]); }
+      c += RICHTUNGEN[d][0]; r += RICHTUNGEN[d][1];
+      if (!frei(c, r) || route.some(([a, b]) => a === c && b === r)) ok = false;
+      route.push([c, r]); dirs.push(d);
+    }
+    // Abwechslung: nicht dreimal dasselbe, nicht nur geradeaus und möglichst beide Seiten
+    if (!ok || turns.filter(t => t !== 'gerade').length < Math.min(2, n - 1) || (n > 2 && !(turns.includes('links') && turns.includes('rechts'))) || turns.some((t, i) => i > 1 && t === turns[i - 1] && t === turns[i - 2])) continue;
+    const id = ([a, b]) => key(a, b), xy = ([a, b]) => [SPALTEN[a], REIHEN[b]];
+    const belegt = new Set(route.map(id)), nodes = {}, edges = [], enden = [];
+    route.forEach(p => { nodes[id(p)] = xy(p); });
+    const kante = (u, v) => { const a = nodes[u], b = nodes[v]; edges.push({ id: 'k' + edges.length, u, v, a, b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], bridge: 0 }); };
+    for (let i = 1; i < route.length; i++) kante(id(route[i - 1]), id(route[i]));
+    let gabel = true;
+    for (let i = 1; i < route.length - 1; i++) {
+      let wahl = 1;
+      for (const t of shuffle([-1, 0, 1])) {
+        const e = (dirs[i - 1] + t + 4) % 4;
+        if (e === dirs[i]) continue;
+        const [a, b] = [route[i][0] + RICHTUNGEN[e][0], route[i][1] + RICHTUNGEN[e][1]], k = key(a, b);
+        if (belegt.has(k)) continue;
+        belegt.add(k);
+        nodes[k] = frei(a, b) ? xy([a, b]) : [nodes[id(route[i])][0] + RICHTUNGEN[e][0] * 150, nodes[id(route[i])][1] + RICHTUNGEN[e][1] * 150];
+        if (frei(a, b)) enden.push(k);
+        kante(id(route[i]), k);
+        wahl++;
+      }
+      if (wahl < 2) gabel = false;
+    }
+    if (!gabel || !enden.length) continue;
+    // Am Ziel und an den anderen Enden steht je etwas anderes.
+    const goal = id(route[route.length - 1]), dinge = shuffle(ZIELE), rest = shuffle(ORIENTIERUNG);
+    const map = { nodes, edges, river: null, start: id(route[0]), route: route.map(id), goal, turns, kreuz: true };
+    map.places = [goal, ...enden].map((k, i) => ({ k: dinge[i] || rest[i - dinge.length], node: k, x: nodes[k][0], y: nodes[k][1] }));
+    const punkte = [...Object.values(nodes), ...edges.map(e => e.c)];
+    map.deco = [[190, 195, 0.5], [330, 330, 0.45, 1], [470, 190, 0.45, 1], [608, 330, 0.5], [735, 480, 0.5], [60, 480, 0.45, 1], [60, 50, 0.45], [740, 50, 0.45, 1]]
+      .filter(([x, y]) => punkte.every(([a, b]) => Math.hypot(a - x, b - y) > 62));
+    return map;
   }
-  const dest = goalOf(map);
-  items.push({ k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
-  return items;
 }
 
-const UNTEN = ['H', 'a', 'b', 'd', 'f', 'S'], OBEN = ['H', 'a', 'c', 'e', 'f', 'S'], ALLE = ['X1', 'X3', 'X4', 'X5'];
-export const QUARTIER_WEGE = {
-  spielplatz: { route: ['H', 'a', 'b'], zebras: ['X1'] },
-  baeckerei: { route: ['H', 'a', 'c', 'e'], zebras: ['X3'] },
-  // Zur Schule führt nur eine Reihe von Fussgängerstreifen …
-  unten: { route: UNTEN, zebras: ['X1', 'X4'] },
-  oben: { route: OBEN, zebras: ['X3', 'X5'] },
-  // … oder es gibt überall welche, und das Kind muss zuhören, woran der Weg vorbeiführt.
-  'am-spielplatz': { route: UNTEN, zebras: ALLE, vorbei: 'spielplatz' },
-  'an-der-baeckerei': { route: OBEN, zebras: ALLE, vorbei: 'baeckerei' },
-};
+/** „Geh nach links. Dann geradeaus. …“ – eine Anweisung je Kreuzung, zum Schluss die Frage, was dort steht. */
+export function describeKreuz(map) {
+  const items = map.turns.map((t, i) => ({ k: t, say: (i ? 'geo_dann_' : 'geo_geh_') + t, edge: edgeOf(map, map.route[i + 1], map.route[i + 2]).id }));
+  return [...items, { k: 'frage', say: 'geo_weg_was', node: map.goal }];
+}
+
+/** Wohin es von prev über cur nach next geht: links, gerade oder rechts. */
+export function abbiegen(map, prev, cur, next) {
+  const [p, c, n] = [prev, cur, next].map(k => map.nodes[k]);
+  const x = (c[0] - p[0]) * (n[1] - c[1]) - (c[1] - p[1]) * (n[0] - c[0]);
+  return Math.abs(x) < 1 ? 'gerade' : x > 0 ? 'rechts' : 'links';
+}
+
+/* ---------- Quartier für den Schulweg: neun Häuserblöcke, Strassen dazwischen ---------- */
+
+export const QUARTIER = { w: 224, h: 130, strasse: 56, rand: 8 };
+const blockXY = b => [QUARTIER.rand + (b % 3) * (QUARTIER.w + QUARTIER.strasse), QUARTIER.rand + Math.floor(b / 3) * (QUARTIER.h + QUARTIER.strasse)];
+/** Wo in einem Block das Gebäude steht und wo Koko. */
+export const blockPlatz = b => { const [x, y] = blockXY(b); return { x, y, haus: [x + 100, y + 44], koko: [x + 100, y + 98] }; };
+
+/** Alle zwölf Stellen, an denen man von einem Block zum nächsten kommt – mit Fussgängerstreifen, Baustelle oder nichts. */
+const STELLEN = Array.from({ length: 9 }, (_, b) => {
+  const { x, y } = blockPlatz(b), out = [];
+  if (b % 3 < 2) out.push({ id: `s${b}-${b + 1}`, u: b, v: b + 1, x: x + QUARTIER.w + QUARTIER.strasse / 2, y: y + 98, quer: true });
+  if (b < 6) out.push({ id: `s${b}-${b + 3}`, u: b, v: b + 3, x: x + 178, y: y + QUARTIER.h + QUARTIER.strasse / 2, quer: false });
+  return out;
+}).flat();
+
+/** Über welche Streifen kommt man mit möglichst wenig Strassen vom Start zur Schule, mit allen Besorgungen? (Breitensuche) */
+export function kuerzester(streifen, start, ziel, holen, besorgt = []) {
+  const alle = (1 << holen.length) - 1, bit = b => holen.reduce((m, h, i) => (h === b ? m | (1 << i) : m), 0);
+  const s0 = [start, besorgt.reduce((m, b) => m | bit(b), bit(start))], seen = new Map([[s0.join(), null]]), q = [s0];
+  while (q.length) {
+    const s = q.shift(), [b, m] = s;
+    if (b === ziel && m === alle) { const weg = []; for (let k = s.join(); seen.get(k); k = seen.get(k)[0]) weg.unshift(seen.get(k)[1]); return weg; }
+    for (const e of streifen) {
+      if (e.u !== b && e.v !== b) continue;
+      const n = e.u === b ? e.v : e.u, t = [n, m | bit(n)];
+      if (!seen.has(t.join())) { seen.set(t.join(), [s.join(), e]); q.push(t); }
+    }
+  }
+  return null;
+}
+const luftlinie = (a, b) => Math.abs(a % 3 - b % 3) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3));
+
+/**
+ * Ein Quartier-Rätsel. max: So oft muss man mindestens über die Strasse – und mehr ist nicht erlaubt.
+ * holen: Besorgungen unterwegs · umweg: Der gerade Weg geht nicht auf · baustelle: Ein Streifen auf dem kürzesten Weg ist gesperrt.
+ */
+export function makeQuartier({ max, holen = [], umweg = false, baustelle = false }) {
+  for (let versuch = 0; versuch < 20000; versuch++) {
+    const frei = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const start = frei.pop(), ziel = frei.pop(), orte = Object.fromEntries(holen.map(k => [k, frei.pop()]));
+    const stops = holen.map(k => orte[k]);
+    if (luftlinie(start, ziel) < 2) continue;
+    const mit = shuffle(STELLEN).slice(0, 8 + (versuch % 2));
+    let gesperrt = null;
+    const vorher = kuerzester(mit, start, ziel, stops);
+    if (!vorher) continue;
+    let offen = mit;
+    if (baustelle) { gesperrt = pick(vorher); offen = mit.filter(e => e !== gesperrt); }
+    const weg = kuerzester(offen, start, ziel, stops);
+    if (!weg || weg.length !== max || (baustelle && weg.length <= vorher.length)) continue;
+    // Umweg: Wer nur auf die Schule zuläuft, kommt nicht mit so wenig Strassen durch.
+    if (umweg && weg.length < luftlinie(start, ziel) + 2) continue;
+    // Mit Besorgungen muss man wirklich planen: Der direkte Weg zur Schule führt nicht schon überall vorbei.
+    if (holen.length && kuerzester(offen, start, ziel, []).length === max) continue;
+    if (holen.length === 2 && !luftlinie(stops[0], stops[1])) continue;
+    const deko = shuffle(['kapelle', 'brunnen', 'haeuser', 'park', 'haeuser', 'park']);
+    const bloecke = Array.from({ length: 9 }, (_, b) => (b === start ? 'haus' : b === ziel ? 'schule' : holen.find(k => orte[k] === b) || deko.pop() || 'haeuser'));
+    return { start, ziel, orte, holen, max, bloecke, stellen: STELLEN.map(e => ({ ...e, art: e === gesperrt ? 'baustelle' : offen.includes(e) ? 'streifen' : '' })) };
+  }
+  return null;
+}

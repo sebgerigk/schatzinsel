@@ -167,6 +167,15 @@ export const MERGED = {
   'rechnen-luecke': 'rechnen-familie',
 };
 
+/**
+ * Stationen mit ganz neuen Aufgaben: Wer sie schon gelöst hat, fängt dort einmal von vorne an (js/engine/storage.js).
+ * Je Überarbeitung ein eigener Eintrag; Einträge bleiben stehen, damit auch alte Sicherungen richtig ankommen.
+ */
+export const UEBERARBEITET = {
+  'balloninsel-2': { insel: 'geo', stationen: ['geo-vonoben', 'geo-zimmer', 'geo-insel', 'geo-zeichen', 'geo-weg', 'geo-wegbild', 'geo-schulweg',
+    'geo-tiere', 'geo-landschaft', 'geo-wo', 'geo-schweiz', 'geo-ballonfahrt'] },
+};
+
 export const AREA_NAMES = { strand: 'Strand', dschungel: 'Dschungel', hoehle: 'Höhle', vulkan: 'Vulkan', berge: 'Berge' };
 export const MAX_PER_AREA = 7;
 

@@ -1368,7 +1368,7 @@ html.caps .tb-cell b i { display: none; }
 /* Gemeinsam. Zustände nie nur mit Farbe: Hilfe pulsiert mit goldenem Rand, Richtiges hat ein Häkchen und einen
    dicken grünen Rand, falsch Getipptes ist blass. */
 .geo-object.geo-glow { box-shadow: 0 0 0 1.2vmin rgba(255, 203, 61, .75), 0 .9vmin 0 rgba(59, 42, 32, .3); }
-.geo-thing, .geo-spot, .geo-tile { transform-box: fill-box; transform-origin: center; }
+.geo-thing, .geo-spot { transform-box: fill-box; transform-origin: center; }
 .geo-thing.geo-glow { filter: drop-shadow(0 0 4px #ffcb3d) drop-shadow(0 0 8px #ffcb3d); animation: pulse 1s ease-in-out infinite; }
 .geo-thing.geo-seq { transform-origin: 50% 100%; animation: wiggle .55s ease-out both; }
 .geo-spot { cursor: pointer; }
@@ -1378,13 +1378,12 @@ html.caps .tb-cell b i { display: none; }
 .geo-hoer { position: absolute; right: -2vmin; top: -2vmin; z-index: 4; padding: .4em; font-size: clamp(20px, 3.6vmin, 34px); }
 .geo-haken { pointer-events: none; }
 .geo-haken > g { transform-box: fill-box; transform-origin: center; animation: chipIn .3s cubic-bezier(.3, 1.7, .5, 1) both; }
-.geo-opt, .geo-mapopt, .geo-tile { position: relative; }
+.geo-opt, .geo-mapopt { position: relative; }
 .geo-opt.ok, .geo-mapopt.ok { box-shadow: 0 0 0 .9vmin var(--green), 0 1.4vmin 0 rgba(59, 42, 32, .3); }
-.geo-opt.ok::after, .geo-mapopt.ok::after, .geo-tile.ok::after {
+.geo-opt.ok::after, .geo-mapopt.ok::after {
   content: ""; position: absolute; right: -1.6vmin; top: -1.6vmin; width: 6vmin; height: 6vmin; z-index: 3; animation: chipIn .3s cubic-bezier(.3, 1.7, .5, 1) both;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='26' fill='%233fb563' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M18 31 L27 40 L43 21' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.geo-tile.ok::after { right: .4vmin; top: .4vmin; width: 4.6vmin; height: 4.6vmin; }
 /* Umrisse in Zeichnungen (Dinge im Tal, Lebensräume, Kreise): durchsichtig, bis sie etwas anzeigen */
 @keyframes randPuls { 0%, 100% { stroke-width: 7; } 50% { stroke-width: 15; } }
 .geo-rand { fill: transparent; stroke: transparent; }
@@ -1394,7 +1393,6 @@ html.caps .tb-cell b i { display: none; }
 /* Station „Von oben“ und Kartenzeichen: Ding links, vier Antworten rechts */
 .geo-vonoben { display: flex; align-items: center; gap: 6vmin; }
 .geo-object { position: relative; width: 36vmin; padding: 1.6vmin 3vmin 3vmin; display: flex; flex-direction: column; align-items: center; background: var(--paper), linear-gradient(#e9f7ff, #fff8e4); }
-.geo-zeichen .geo-object { padding: 3vmin; }
 .geo-look { width: 13vmin; }
 .geo-side { width: 24vmin; margin-top: -2vmin; }
 .geo-vonoben.vorher .geo-opts { visibility: hidden; }   /* Koko führt zuerst vor, wie etwas kippt */
@@ -1406,7 +1404,6 @@ html.caps .tb-cell b i { display: none; }
 .geo-kipp-box svg { display: block; width: 100%; height: 100%; }
 .geo-kipp-seite { transform: translateZ(12vmin); }
 .geo-kipp-oben { transform: rotateX(90deg) translateZ(12vmin); }
-.geo-zeichen .geo-side { width: 28vmin; margin-top: 0; }
 .geo-opts { display: grid; grid-template-columns: repeat(2, 21vmin); gap: 3vmin; }
 .geo-opt.choice-pic { width: 21vmin; height: 21vmin; }
 
@@ -1425,15 +1422,26 @@ html.caps .tb-cell b i { display: none; }
 .geo-pano > svg, .geo-mapopt > svg { display: block; width: 100%; height: auto; border-radius: 1.8vmin; }
 .geo-maps { grid-template-columns: repeat(4, min(21vw, 30vmin)); gap: 2vw; }
 .geo-mapopt { padding: .8vmin; background: #fff; }
+.geo-anker.geo-glow { filter: drop-shadow(0 0 3px #ff9f1a) drop-shadow(0 0 7px #ff9f1a); }
 
 /* Kartenzeichen: „Tippe auf alle …“ */
-.geo-alle { display: flex; align-items: center; gap: 5vmin; }
-.geo-alle-ziel { position: relative; width: 22vmin; padding: 2.4vmin; background: #fff; }
-.geo-alle-map { display: grid; grid-template-columns: repeat(4, 14vmin); padding: 1vmin; overflow: hidden; }
-.geo-tile { width: 14vmin; height: 14vmin; transition: opacity .2s; }
-.geo-tile > svg { width: 100%; height: 100%; }
-.geo-tile.no { opacity: .25; filter: grayscale(1); }
-.geo-tile.ok { outline: .7vmin solid var(--green); outline-offset: -.7vmin; animation: okPop .45s; }
+/* Kartenzeichen: eine Karte zeichnen, einen Weg aus Zeichen finden */
+.geo-zeichnen { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 2vmin 2.4vmin; }
+.geo-zeichnen .geo-mapbox { width: min(44vw, calc((100vh - var(--top) - var(--deck) - 26vmin) * 800 / 520)); }
+.geo-zeichnen .geo-vorlage .geo-tal { cursor: default; }
+.geo-leer .geo-tal[data-k="berg"]:not(.da), .geo-leer .geo-tal[data-k="wald"]:not(.da), .geo-leer .geo-tal[data-k="see"]:not(.da), .geo-leer .geo-tal[data-k="dorf"]:not(.da) { visibility: hidden; }
+.geo-leer .geo-tal.da { animation: okPop .45s; transform-box: fill-box; transform-origin: center; }
+.geo-platz { cursor: pointer; }
+.geo-platz.geo-hint circle { stroke: #ff9f1a; stroke-dasharray: none; fill: #ffe58a; animation: randPuls 1s ease-in-out infinite; }
+.geo-zeichen-ablage { grid-column: 1 / -1; justify-self: center; display: flex; gap: 1.8vmin; padding: 1.4vmin 2vmin; }
+.geo-zeichen-karte { width: 14vmin; height: 14vmin; padding: 1.2vmin; border-radius: 2.2vmin; background: #fffdf4; border: 3px solid rgba(59, 42, 32, .3); touch-action: none; transition: transform .15s; }
+.geo-zeichen-karte.picked { background: #fff3a8; border-color: #ff9f1a; transform: translateY(-.8vmin) scale(1.06); }
+.geo-zeichen-karte.used { opacity: .15; pointer-events: none; }
+.geo-zeichenweg { position: relative; display: flex; flex-direction: column; gap: 1.7vmin; }
+.geo-zeichenweg .geo-mapopt { width: auto; }
+.geo-zeichenweg .geo-mapopt > svg { display: block; width: auto; height: min(13vmin, 15vw); border-radius: 1.8vmin; }
+.geo-zeichenweg .geo-hoer { position: absolute; right: -9vmin; top: 0; }
+.geo-zw.geo-hint > rect { fill: #ffe58a; stroke: #ff9f1a; stroke-width: 7; }
 
 @media (orientation: portrait) {
   .geo-vonoben { flex-direction: column; gap: 5vmin; }
@@ -1446,9 +1454,11 @@ html.caps .tb-cell b i { display: none; }
   .geo-insel.um .geo-pano { width: 72vw; }
   .geo-insel.um .geo-maps { grid-template-columns: repeat(2, 44vw); }
   .geo-maps { grid-template-columns: repeat(2, 44vw); gap: 3vw; }
-  .geo-alle { flex-direction: column; }
-  .geo-alle-map { grid-template-columns: repeat(4, 19vmin); }
-  .geo-tile { width: 19vmin; height: 19vmin; }
+  .geo-insel.um.talkarte .geo-pano { width: 60vw; }
+  .geo-insel.um.talkarte .geo-maps { grid-template-columns: repeat(2, 38vw); }
+  .geo-zeichnen { grid-template-columns: auto; }
+  .geo-zeichnen .geo-mapbox { width: min(74vw, calc((100vh - var(--top) - var(--deck) - 30vmin) / 2 * 800 / 520)); }
+  .geo-zeichenweg .geo-hoer { right: 0; top: -10vmin; }
 }
 
 /* ---------- Balloninsel, Gebiet Dschungel ---------- */
@@ -1459,7 +1469,7 @@ html.caps .tb-cell b i { display: none; }
 .geo-step { cursor: pointer; animation: pulse 1.4s ease-in-out infinite; transition: opacity .3s; }
 .geo-step.ruhig { opacity: .5; animation: none; }   /* Koko beschreibt den Weg noch */
 .geo-step.no { opacity: .3; filter: grayscale(1); animation: none; }
-.geo-step.geo-hint > circle { fill: #ffe58a; stroke: #ff9f1a; animation: randPuls 1s ease-in-out infinite; }
+.geo-step.geo-hint .geo-fuss { fill: #ffe58a; stroke: #ff9f1a; animation: randPuls 1s ease-in-out infinite; }
 @keyframes hops { 25% { translate: 0 -14px; } 50% { translate: 0 0; } 75% { translate: 0 -8px; } }
 .geo-hops { animation: hops .6s ease-out; }
 .geo-koko-leib { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -1470,6 +1480,7 @@ html.caps .tb-cell b i { display: none; }
   58%, 78% { translate: calc(var(--qx) * 11px) calc(var(--qy) * 11px); } 92%, 100% { translate: 0 0; }
 }
 .geo-koko-leib.schaut .geo-koko-kopf { animation: schauen 2s ease-in-out; }
+.geo-trails, .geo-schulweg .geo-koko { pointer-events: none; }   /* die Spur darf keinen Tipp schlucken */
 .geo-trails.weg { opacity: 0; transition: opacity .9s .3s; }
 
 /* Dem Weg nach, Schulweg: Bildkarten-Leiste oben, Karte darunter */
@@ -1483,6 +1494,18 @@ html.caps .tb-cell b i { display: none; }
 .geo-chips.zu .geo-chip, .geo-chips.zu > b { display: none; }
 .geo-chips .geo-hoer { position: static; margin-left: 1vmin; }
 .geo-cross { cursor: pointer; }
+.geo-cross.geo-hint rect { fill: rgba(255, 159, 26, .3); stroke: #ff9f1a; stroke-width: 8; animation: randPuls 1s ease-in-out infinite; }
+@keyframes winkt { 30%, 70% { fill: rgba(255, 203, 61, .6); } }
+.geo-cross.winkt rect { animation: winkt .8s ease-out; }
+.geo-schulweg .geo-mapbox { overflow: visible; }
+.geo-zaehler { display: flex; gap: .7vmin; margin-left: 1.4vmin; padding-left: 1.8vmin; border-left: 3px solid rgba(59, 42, 32, .25); }
+.geo-zaehler i { display: block; width: 6.4vmin; height: 6.4vmin; transition: opacity .3s, scale .3s; }
+.geo-zaehler i svg { width: 100%; height: 100%; }
+.geo-zaehler i.weg { opacity: .22; scale: .8; filter: grayscale(1); }
+.geo-schild { pointer-events: none; font-family: var(--read); animation: chipIn .3s ease-out both; }
+.geo-tiere.raetsel .geo-tray { gap: 1.1vmin; }
+.geo-tiere.raetsel .geo-animal { width: 11.8vmin; height: 11.8vmin; padding: .9vmin; }
+@media (orientation: portrait) { .geo-tiere.raetsel .geo-animal { width: 14vmin; height: 14vmin; } }
 .geo-cross.geo-hint path { stroke: rgba(255, 159, 26, .38); animation: crossPuls 1s ease-in-out infinite; }
 @keyframes crossPuls { 50% { stroke-width: 104; } }
 .geo-cross.no path { stroke: rgba(255, 255, 255, .7); }

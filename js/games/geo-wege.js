@@ -1,24 +1,23 @@
 // Balloninsel, Gebiet Dschungel – Wege finden:
-//   weg      – Dem Weg nach: Koko beschreibt den Weg, das Kind wählt an jeder Kreuzung die Fussspuren
-//   wegbild  – Wie ging der Weg?: Koko geht, das Kind legt die Orientierungspunkte der Reihe nach
-//   schulweg – Mein Schulweg: Quartierplan mit Fussgängerstreifen
-//   tiere    – Wo wohnt das Tier?: Tiere in ihren Lebensraum auf der Karte setzen
+//   weg      – Dem Weg nach: „Nimm den Weg mit dem Brunnen“; weg-lr: links, rechts, geradeaus aus Kokos Sicht
+//   wegbild  – Wie ging der Weg?: Koko geht, das Kind legt die Bilder der Reihe nach; wegbild-lr: mit Pfeilen
+//   tiere    – Wo wohnt das Tier?: Tiere in ihren Lebensraum setzen; tierraetsel: zuerst herausfinden, welches Tier gemeint ist
+//   (Mein Schulweg steht in geo-schulweg.js.)
 // Führt ein Weg über mehrere Kreuzungen (oder sind es mehrere Tiere), ist ein Fehltipp frei; sonst zählt der erste Tipp.
 // Hilfe in Stufen, keine Sackgasse (ein falscher Abzweig führt immer zurück zur Kreuzung, und Koko sagt den Weg neu).
 import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
-import { shuffle, wait, shake, withTimeout } from '../engine/util.js';
+import { shuffle, wait, shake } from '../engine/util.js';
 import { ICON } from '../art/icons.js';
-import { choices, question, breathe, finished, draggable, hoerBtn } from './geo-ui.js';
-import { wegMapSvg, quartierSvg, habitatSvg, ortSvg, tierSvg, ZONE_PLATZ } from '../art/wege.js';
+import { question, breathe, finished, draggable, hoerBtn } from './geo-ui.js';
+import { wegMapSvg, habitatSvg, ortSvg, tierSvg, ZONE_PLATZ } from '../art/wege.js';
 import {
-  makeWegKarte, describe, goalOf, strayCard, edgeOf, neighbors, forksOn, onEdge, edgeLen, fussT, FUSS_R,
-  makeQuartier, describeQuartier, QUARTIER_WEGE, STRASSENRAND,
+  makeWegKarte, makeKreuzwege, describe, describeKreuz, abbiegen, ABBIEGEN, goalOf, strayCard, edgeOf, neighbors, forksOn, onEdge, edgeLen, fussT, FUSS_R,
 } from '../content/geowege.js';
 
 export const WEGE_INTRO = {
-  weg: 'geo_weg_intro', wegbild: 'geo_wegbild_intro', schulweg: 'geo_schulweg_intro',
-  'schulweg-streifen': 'geo_schulweg_streifen_intro', tiere: 'geo_tiere_intro',
+  weg: 'geo_weg_intro', 'weg-lr': 'geo_weg_lr_intro', wegbild: 'geo_wegbild_intro', 'wegbild-lr': 'geo_wegbild_lr_intro',
+  tiere: 'geo_tiere_intro', tierraetsel: 'geo_tierraetsel_intro',
 };
 
 const NAME = {
@@ -36,71 +35,62 @@ const TIER_ZONE = {
 };
 
 export function makeWege(kind) {
-  const karte = (forks, lockvogel) => makeWegKarte({ forks, lockvogel }) || makeWegKarte({ forks: 1 });
+  const kreuz = (kd, n) => { const map = makeKreuzwege(n, true); return { kind: kd, map, items: describeKreuz(map), open: false }; };
   if (kind === 'weg') {
-    // 1–3: eine Kreuzung · 4–6: zwei · 7–8: drei, mit Lockvogel (dasselbe Ding steht zweimal an der ersten Kreuzung).
-    // Bildkarten offen und Ziel genannt nur in 1–3; danach findet das Kind heraus, was am Ende steht.
-    return [1, 1, 1, 2, 2, 2, 3, 3].map((f, i) => {
-      const map = karte(f, f === 3);
-      return { kind, map, items: describe(map, { geheim: i >= 3 }), open: i < 3 };
-    });
+    // 1–3: Dinge am Weg, zwei oder drei Kreuzungen; das Ziel verrät Koko nicht. · 4–8: links, rechts, geradeaus, zwei bis vier Kreuzungen
+    const dinge = f => { const map = makeWegKarte({ forks: f }); return { kind, map, items: describe(map, { geheim: true }), open: false }; };
+    return [dinge(2), dinge(2), dinge(3), ...[2, 3, 3, 4, 4].map(n => kreuz('weg-lr', n))];
   }
   if (kind === 'wegbild') {
-    // Immer eine Karte zu viel; in 7–8 steht das falsche Ding näher am Weg.
-    return [1, 1, 1, 2, 2, 2, 3, 3].map(f => {
+    // 1–3: mit Bildern, immer eine Karte zu viel (sie steht nahe am Weg) · 4–6: mit Pfeilen
+    const bilder = f => {
       for (let i = 0; ; i++) {
-        const map = karte(f, false), extra = strayCard(map, f === 3);
+        const map = makeWegKarte({ forks: f }), extra = strayCard(map, true);
         if (!extra && i < 50) continue;
         const items = describe(map);
         return { kind, map, items, cards: shuffle([...items.map(it => it.k), ...(extra ? [extra] : [])]) };
       }
-    });
-  }
-  if (kind === 'schulweg') {
-    const flip = () => Math.random() < 0.5;
-    const walk = (weg, open = false) => {
-      const map = makeQuartier(QUARTIER_WEGE[weg], flip());
-      return { kind, map, items: describeQuartier(map, QUARTIER_WEGE[weg].vorbei), open, weg };
     };
-    const [x, y] = shuffle(['X1', 'X2', 'X3', 'X4', 'X5']);
-    const streifen = target => ({ kind: 'schulweg-streifen', map: makeQuartier({ zebras: [target], route: ['H'] }, flip()), target });
-    const [w1, w2] = shuffle(['unten', 'oben']), [w3, w4] = shuffle(['am-spielplatz', 'an-der-baeckerei']);
-    return [walk('spielplatz', true), walk('baeckerei', true), streifen(x), walk(w1), streifen(y), walk(w2), walk(w3), walk(w4)];
+    const pfeile = n => { const t = kreuz('wegbild-lr', n); return { ...t, items: t.items.slice(0, -1), cards: ABBIEGEN }; };
+    return [bilder(2), bilder(3), bilder(3), pfeile(2), pfeile(3), pfeile(3)];
   }
-  // tiere
-  const easy = shuffle(['fisch', 'kuh', 'murmeltier', 'eichhoernchen']);
-  const zones4 = ['berg', 'wald', 'see', 'weide'];
-  const one4 = k => ({ kind, zones: zones4, animals: [k] });
-  const three = () => ({ kind, zones: zones4, animals: shuffle(['fisch', 'kuh', 'murmeltier', 'eichhoernchen', 'eule', 'schaf']).slice(0, 3) });
-  const hard = () => ({ kind, zones: [...zones4, 'wiese'], animals: shuffle(['steinbock', 'frosch', 'biene', 'specht']).slice(0, 3) });
-  return [one4(easy[0]), one4(easy[1]), one4(easy[2]), three(), three(), three(), hard(), hard()];
+  // tiere: zuerst drei auf einmal, dann Rätsel. Zur Wahl stehen fünf Tiere aus verschiedenen Lebensräumen.
+  const alle = Object.keys(TIER_ZONE), zonen = ['berg', 'wald', 'see', 'weide', 'wiese'];
+  const drei = list => ({ kind, zones: zonen, animals: shuffle(list).slice(0, 3) });
+  const raetsel = k => ({ kind: 'tierraetsel', zones: zonen, k, animals: shuffle([k, ...shuffle(alle.filter(x => x !== k)).slice(0, 4)]) });
+  return [drei(['murmeltier', 'eichhoernchen', 'eule', 'schaf']), drei(['steinbock', 'frosch', 'biene', 'specht']), ...shuffle(alle).slice(0, 6).map(raetsel)];
 }
 
 export function wegeLabel(t) {
-  const dest = t.map && t.map.goal !== 'H' ? NAME[goalOf(t.map)] : '';
-  if (t.kind === 'weg') return `Weg zu ${dest} (${t.items.length - 1} Orientierungspunkte)`;
+  const dest = t.map ? NAME[goalOf(t.map)] : '';
+  if (t.kind === 'weg') return `Weg zu ${dest} (${t.items.length - 1} Hinweise)`;
+  if (t.kind === 'weg-lr') return `Links, rechts, geradeaus: ${t.map.turns.length} Kreuzungen`;
   if (t.kind === 'wegbild') return `Weg zu ${dest} nacherzählen`;
-  if (t.kind === 'schulweg') {
-    return { 'am-spielplatz': 'Schulweg am Spielplatz vorbei', 'an-der-baeckerei': 'Schulweg an der Bäckerei vorbei' }[t.weg] || `Schulweg zu ${dest}`;
-  }
-  if (t.kind === 'schulweg-streifen') return 'Fussgängerstreifen finden';
+  if (t.kind === 'wegbild-lr') return `Weg mit Pfeilen nacherzählen (${t.map.turns.length})`;
+  if (t.kind === 'tierraetsel') return `Tierrätsel: ${NAME[t.k]}`;
   return `Lebensraum: ${t.animals.map(k => NAME[k]).join(', ')}`;
 }
 
 export function mountWege(root, t, api) {
-  if (t.kind === 'wegbild') return mountWegbild(root, t, api);
-  if (t.kind === 'schulweg-streifen') return mountStreifen(root, t, api);
+  if (t.kind.startsWith('wegbild')) return mountWegbild(root, t, api);
+  if (t.kind === 'tierraetsel') return mountRaetsel(root, t, api);
   if (t.kind === 'tiere') return mountTiere(root, t, api);
   return mountWalk(root, t, api);
 }
 
 /* ---------- Spielstein und Gehen ---------- */
 
-export const KOKO_TOKEN = `<g class="geo-koko"><g class="geo-koko-leib"><circle r="30" fill="#fff" stroke-width="4"/>
+export const KOKO_TOKEN = `<g class="geo-koko"><path class="geo-koko-nase" d="M27 -13 L46 0 L27 13Z" fill="#ffcb3d" stroke-width="4" style="display:none"/><g class="geo-koko-leib"><circle r="30" fill="#fff" stroke-width="4"/>
   <ellipse cx="0" cy="6" rx="15" ry="17" fill="#ea4630"/><g class="geo-koko-kopf"><circle cy="-10" r="13" fill="#ea4630"/>
   <circle cx="-5" cy="-12" r="2.6" fill="#3b2a20" stroke="none"/><circle cx="5" cy="-12" r="2.6" fill="#3b2a20" stroke="none"/>
   <path d="M-4 -6 L0 2 L4 -6Z" fill="#ffcb3d" stroke-width="2"/></g><path d="M-15 2 Q-24 12 -16 20Z M15 2 Q24 12 16 20Z" fill="#2f86d8" stroke-width="2.5"/></g></g>`;
-const FOOT = `<circle r="${FUSS_R}" fill="#fff6b0" stroke-width="5"/><g fill="#3b2a20" stroke="none" transform="scale(1.25)"><ellipse cx="-8" cy="4" rx="6" ry="10"/><ellipse cx="8" cy="-6" rx="6" ry="10"/>
+/** Der gelbe Zacken am Spielstein zeigt, wohin Koko schaut. */
+export function blick(tok, dx, dy) {
+  const n = tok.querySelector('.geo-koko-nase');
+  n.style.display = '';
+  n.setAttribute('transform', `rotate(${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)})`);
+}
+const FOOT = `<circle r="54" fill="transparent" stroke="none"/><circle class="geo-fuss" r="${FUSS_R}" fill="#fff6b0" stroke-width="5"/><g fill="#3b2a20" stroke="none" transform="scale(1.25)"><ellipse cx="-8" cy="4" rx="6" ry="10"/><ellipse cx="8" cy="-6" rx="6" ry="10"/>
   <circle cx="-12" cy="-10" r="2.4"/><circle cx="-6" cy="-12" r="2.4"/><circle cx="4" cy="-20" r="2.4"/><circle cx="10" cy="-22" r="2.4"/></g>`;
 
 /** Stelle t auf der Kante, gesehen vom Knoten from aus (0 = bei from). */
@@ -129,27 +119,20 @@ function makeWalker(svg, map, api, tempo = 3.2) {
       const frame = now => {
         if (!api.alive()) return resolve();
         const k = Math.min(1, (now - begin) / ms);
-        const p = at(e, from, t0 + (t1 - t0) * k);
+        const p = at(e, from, t0 + (t1 - t0) * k), vor = e.u === from ? 1 : -1;
         set(p.x, p.y);
+        if (t1 > t0) blick(tok, p.dx * vor, p.dy * vor);   // zurück geht Koko rückwärts: Links bleibt links
         if (k < 1) requestAnimationFrame(frame); else resolve();
       };
       requestAnimationFrame(frame);
     });
-  }
-  /** Am Strassenrand stehen und nach beiden Seiten in die Strasse schauen. */
-  async function look(e) {
-    const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1], n = Math.hypot(dx, dy);
-    leib.style.setProperty('--qx', (-dy / n).toFixed(2));
-    leib.style.setProperty('--qy', (dx / n).toFixed(2));
-    play(leib, 'schaut');
-    await wait(2000);
   }
   const trails = dyn.querySelector('.geo-trails');
   function trail(e) {
     trails.insertAdjacentHTML('beforeend',
       `<path d="M${e.a[0]} ${e.a[1]} Q${e.c[0]} ${e.c[1]} ${e.b[0]} ${e.b[1]}" fill="none" stroke="#f0553f" stroke-width="7" stroke-dasharray="2 14"/>`);
   }
-  return { walk, look, trail, trails, home, hop: () => play(leib, 'hopst'), steps: dyn.querySelector('.geo-steps'), tok };
+  return { walk, trail, trails, home, hop: () => play(leib, 'hopst'), steps: dyn.querySelector('.geo-steps'), tok };
 }
 
 const chipsHtml = (items, open) => `<div class="geo-chips panel${open ? '' : ' zu'}">
@@ -162,7 +145,7 @@ const chipsHtml = (items, open) => `<div class="geo-chips panel${open ? '' : ' z
  * Endet mit true, wenn alles gesagt ist. stop() vor jedem anderen Satz: Sonst redet die Beschreibung danach einfach weiter.
  */
 function routeSpeaker(api, items, rest) {
-  preload([...items.map(it => P(it.say)), P('geo_weg_falsch'), P('geo_weg_auch'), P('geo_schulweg_halt'), P('geo_schulweg_warten'), P('geo_weg_da')]);
+  preload([...items.map(it => P(it.say)), P('geo_weg_falsch')]);
   let run = 0;
   const say = async () => {
     const my = ++run, pieces = rest().map(it => P(it.say));
@@ -174,19 +157,22 @@ function routeSpeaker(api, items, rest) {
   return say;
 }
 
-/* ---------- 5 · Dem Weg nach / 7 · Mein Schulweg ---------- */
+/* ---------- 5 · Dem Weg nach ---------- */
+
+/** Kleines Schild an einer Fussspur: links, geradeaus oder rechts. */
+const schild = k => `<g transform="translate(0 40)"><g class="geo-schild"><rect x="${k === 'gerade' ? -56 : -36}" y="-15" width="${k === 'gerade' ? 112 : 72}" height="30" rx="9" fill="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="21" font-weight="800" fill="#1f5fbf" stroke="none">${k === 'gerade' ? 'geradeaus' : k}</text></g></g>`;
 
 function mountWalk(root, t, api) {
   const { map, items } = t;
-  const quartier = t.kind === 'schulweg';
-  root.innerHTML = `<div class="geo-weg">${chipsHtml(items, t.open)}<div class="panel geo-mapbox">${quartier ? quartierSvg(map) : wegMapSvg(map)}</div></div>`;
+  const kreuz = t.kind === 'weg-lr';
+  root.innerHTML = `<div class="geo-weg">${chipsHtml(items, t.open)}<div class="panel geo-mapbox">${wegMapSvg(map)}</div></div>`;
   const svg = root.querySelector('.geo-map');
   const chips = root.querySelector('.geo-chips');
   const w = makeWalker(svg, map, api);
   const done = new Set();   // schon erreichte Stücke der Beschreibung
   const sayRoute = routeSpeaker(api, items, () => items.filter((_, i) => !done.has(i)));
 
-  let cur = map.start, prev = null, step = 0, mistakes = 0, busy = true, hint = false, warned = false;
+  let cur = map.start, prev = null, step = 0, mistakes = 0, busy = true, hint = false;
   let heard = false;   // erst wenn Koko den Weg einmal ganz gesagt hat, sind die Fussspuren wach
   let turn = 0;
   const wrongAt = {};
@@ -209,21 +195,13 @@ function mountWalk(root, t, api) {
     q.over = true;
     sayRoute.stop();
     const k = goalOf(map);
-    await api.correct({ target: svg.querySelector(`.geo-ziel[data-k="${k}"]`), say: P(items.some(it => it.k === 'frage') ? 'geo_weg_gefunden_' + k : 'geo_weg_da') });
+    await api.correct({ target: svg.querySelector(`.geo-ziel[data-k="${k}"]`), say: P('geo_weg_gefunden_' + k) });
     api.done(mistakes <= (forksOn(map, map.route) > 1 ? 1 : 0));
   }
   async function go(m) {
     const e = edgeOf(map, cur, m);
     busy = true;
-    if (e.cross) {
-      // Auch am Fussgängerstreifen: anhalten, nach beiden Seiten schauen, dann gehen.
-      await w.walk(e, cur, 0, STRASSENRAND);
-      sayRoute.stop();
-      const said = warned || !api.alive() ? null : api.koko.say(P('geo_schulweg_warten'));
-      warned = true;
-      await Promise.all([w.look(e), said && withTimeout(said, 6000)]);
-      await w.walk(e, cur, STRASSENRAND, 1);
-    } else await w.walk(e, cur, 0, 1);
+    await w.walk(e, cur, 0, 1);
     w.trail(e);
     mark(e.id, m);
     prev = cur; cur = m; step++;
@@ -231,28 +209,22 @@ function mountWalk(root, t, api) {
   function showSteps(opts) {
     w.steps.innerHTML = opts.map(m => {
       const e = edgeOf(map, cur, m);
-      // im Quartier sind manche Trottoirs kurz: die Fussspur darf dort bis ans Ende, sonst liegt sie unter Koko
-      const p = at(e, cur, fussT(e, quartier ? 0.95 : 0.55));
-      const cls = wrongHere().has(m) ? ' no' : hint && m === map.route[step + 1] ? ' geo-hint' : '';
-      return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="geo-step${cls}${heard ? '' : ' ruhig'}" data-to="${m}">${FOOT}</g></g>`;
+      const p = at(e, cur, kreuz ? 80 / Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) : fussT(e));
+      const cls = wrongHere().has(m) ? ' no' : mistakes >= 2 && hint && m === map.route[step + 1] ? ' geo-hint' : '';
+      return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="geo-step${cls}${heard ? '' : ' ruhig'}" data-to="${m}">${kreuz ? `<g transform="scale(.86)">${FOOT}</g>` : FOOT}</g>${kreuz && hint ? schild(abbiegen(map, prev, cur, m)) : ''}</g>`;
     }).join('');
     busy = false;
   }
 
-  /** Wohin führt ein Tipp auf ein Ziel, einen Orientierungspunkt oder einen Fussgängerstreifen? Nur wenn der Weg dorthin hier abzweigt. */
-  function leadsTo(thing, opts) {
-    return opts.find(m => {
-      const e = edgeOf(map, cur, m);
-      return thing.classList.contains('geo-cross') ? e.id === thing.dataset.k && e.zebra : thing.dataset.e ? e.id === thing.dataset.e : thing.dataset.node === m;
-    });
-  }
+  /** Wohin führt ein Tipp auf ein Ziel oder einen Orientierungspunkt? Nur wenn der Weg dorthin hier abzweigt. */
+  const leadsTo = (thing, opts) => opts.find(m => (thing.dataset.e ? edgeOf(map, cur, m).id === thing.dataset.e : thing.dataset.node === m));
   svg.addEventListener('click', e => {
     if (busy || q.over) return;
     const steps = [...w.steps.querySelectorAll('.geo-step')];
     const st = e.target.closest('.geo-step');
     let m = st && st.dataset.to;
     if (!st) {
-      const thing = e.target.closest('.geo-lm, .geo-cross');
+      const thing = e.target.closest('.geo-lm');
       if (!thing) return;
       m = leadsTo(thing, steps.map(s => s.dataset.to));
       if (!m || wrongHere().has(m)) {
@@ -275,20 +247,19 @@ function mountWalk(root, t, api) {
     w.steps.innerHTML = '';
     sfx('pop');
     if (m === map.route[step + 1]) { await go(m); return next(); }
-    // Falscher Abzweig: ein Stück hineingehen (nie auf die Strasse), merken, zurück. Keine Sackgasse.
+    // Falscher Abzweig: ein Stück hineingehen, merken, zurück. Keine Sackgasse.
     mistakes++;
     wrongAt[cur] = wrongHere().add(m);
     const e = edgeOf(map, cur, m);
-    const want = items.find((_, i) => !done.has(i));
-    const key = e.cross && !e.zebra ? 'geo_schulweg_halt' : e.lm && want && e.lm === want.k ? 'geo_weg_auch' : 'geo_weg_falsch';
-    const deep = e.cross ? STRASSENRAND : 0.4;
+    const deep = 0.4;
     await w.walk(e, cur, 0, deep);
     sayRoute.stop();
-    const said = api.wrong({ target: w.tok, say: P(key) });
+    const said = api.wrong({ target: w.tok, say: P(kreuz ? 'geo_weg_lr_falsch' : 'geo_weg_falsch') });
     await breathe(said);
     await w.walk(e, cur, deep, 0);
     if (!api.alive()) return;
-    hint = mistakes >= 2;
+    // Bei links und rechts beschriften schon nach dem ersten Fehler Schilder die Spuren; das richtige leuchtet ab dem zweiten.
+    hint = mistakes >= 2 || kreuz;
     const closed = chips.classList.contains('zu');
     chips.classList.remove('zu');
     showSteps(neighbors(map, cur).filter(n => n !== prev));
@@ -301,25 +272,10 @@ function mountWalk(root, t, api) {
   api.ready.then(() => wait(400)).then(() => { if (api.alive()) next(); });
 }
 
-/* ---------- 7 · Fussgängerstreifen finden ---------- */
-
-function mountStreifen(root, t, api) {
-  root.innerHTML = `<div class="geo-weg"><div class="panel geo-mapbox">${quartierSvg(t.map)}${hoerBtn()}</div></div>`;
-  const svg = root.querySelector('.geo-map');
-  const q = question(root, api, P('geo_schulweg_streifen_intro'), { spoken: true });
-  choices(svg, api, q, {
-    right: t.target,
-    ignore: el => !el.closest('.geo-cross'),
-    name: () => P('geo_schulweg_kein_streifen'),
-    hint: { say: P('geo_schulweg_streifen_tipp'), show: () => svg.querySelector(`.geo-cross[data-k="${t.target}"]`).classList.add('geo-hint') },
-    correctSay: P('geo_schulweg_streifen_da'),
-  });
-}
-
 /* ---------- 6 · Wie ging der Weg? ---------- */
 
 function mountWegbild(root, t, api) {
-  const { map, items, cards } = t;
+  const { map, items, cards } = t, pfeile = t.kind === 'wegbild-lr';
   root.innerHTML = `<div class="geo-wegbild">
     <div class="panel geo-mapbox">${wegMapSvg(map)}<button class="round-btn geo-replay" aria-label="Nochmal zuschauen" disabled>${ICON.again}</button></div>
     <div class="geo-order">
@@ -370,7 +326,7 @@ function mountWegbild(root, t, api) {
     const b = btns.find(x => !x.disabled && cards[Number(x.dataset.c)] === items[filled].k);
     if (b) b.classList.add('geo-hint');
   }
-  const q = question(root, api, P('geo_wegbild_intro'), { spoken: true });
+  const q = question(root, api, P(WEGE_INTRO[t.kind]), { spoken: true });
   api.ready.then(() => api.alive() && walkAll(false));
   replay.addEventListener('click', () => { if (q.over || locked) return; sfx('tap'); walkAll(mistakes >= 2); });
 
@@ -380,8 +336,8 @@ function mountWegbild(root, t, api) {
     const k = cards[Number(btn.dataset.c)];
     if (k === items[filled].k) {
       sfx('pop');
-      btn.classList.add('used');
-      btn.disabled = true;
+      // Pfeile darf man mehrmals brauchen, jedes Bild gibt es nur einmal.
+      if (!pfeile) { btn.classList.add('used'); btn.disabled = true; }
       slots[filled].innerHTML = ortSvg(k);
       slots[filled].classList.add('full');
       filled++;
@@ -395,12 +351,12 @@ function mountWegbild(root, t, api) {
       return;
     }
     mistakes++;
-    const offRoute = !items.some(it => it.k === k);
+    const offRoute = !pfeile && !items.some(it => it.k === k);
     btn.classList.add('no');
     btn.disabled = true;
     if (!offRoute) btn.classList.add('early');
     locked = true;
-    const said = api.wrong({ target: btn, say: P(offRoute ? 'geo_wegbild_nicht' : filled ? 'geo_wegbild_davor' : 'geo_wegbild_zuerst') });
+    const said = api.wrong({ target: btn, say: P(pfeile ? 'geo_wegbild_lr_nein' : offRoute ? 'geo_wegbild_nicht' : filled ? 'geo_wegbild_davor' : 'geo_wegbild_zuerst') });
     await (mistakes === 2 ? finished : breathe)(said);
     if (!api.alive()) return;
     if (mistakes >= 3) glowNext = true;
@@ -481,4 +437,63 @@ function mountTiere(root, t, api) {
     const zone = e.target.closest('.geo-zone');
     if (zone) drop(zone);
   });
+}
+
+/** Tierrätsel: Koko beschreibt ein Tier mit zwei Hinweisen. Das Kind findet es unter fünf und setzt es in seinen Lebensraum. */
+function mountRaetsel(root, t, api) {
+  root.innerHTML = `<div class="geo-tiere raetsel">
+    <div class="panel geo-mapbox">${habitatSvg(t.zones)}${hoerBtn()}</div>
+    <div class="geo-tray">${t.animals.map(k => `<button class="choice panel choice-pic geo-animal" data-a="${k}" aria-label="${NAME[k]}">${tierSvg(k)}</button>`).join('')}</div>
+  </div>`;
+  const svg = root.querySelector('.geo-map'), placed = svg.querySelector('.geo-placed'), tiere = [...root.querySelectorAll('.geo-animal')];
+  const btn = root.querySelector(`.geo-animal[data-a="${t.k}"]`), zone = svg.querySelector(`.geo-zone[data-zone="${TIER_ZONE[t.k]}"]`);
+  let gefunden = false, mistakes = 0, tries = 0, busy = false;
+  const q = question(root, api, null, { say: () => api.koko.say(P(gefunden ? 'geo_tiere_wo_' + t.k : 'geo_raetsel_' + t.k)) });
+
+  function finden() {
+    gefunden = true;
+    tries = 0;
+    tiere.forEach(b => { b.classList.remove('geo-hint'); b.classList.toggle('picked', b === btn); if (b !== btn) b.classList.add('no'); });
+    q.say();
+  }
+  async function setzen(shown) {
+    q.over = true;
+    const [x, y] = ZONE_PLATZ[TIER_ZONE[t.k]][0];
+    placed.insertAdjacentHTML('beforeend', `<g class="geo-thing">${tierSvg(t.k).replace(/<svg class="pic"/, `<svg x="${x - 44}" y="${y - 44}" width="88" height="88"`)}</g>`);
+    btn.classList.add('used');
+    svg.querySelectorAll('.geo-zone').forEach(z => z.classList.remove('no', 'geo-hint'));
+    if (shown) { sfx('wrong'); await Promise.all([api.koko.say(P('geo_tier_' + t.k)), wait(1800)]); }
+    else await api.correct({ target: placed.lastElementChild, say: P('geo_tier_' + t.k) });
+    api.done(mistakes <= 1);
+  }
+  /** Ein Fehler: blass machen, etwas sagen, beim zweiten die Lösung leuchten lassen. */
+  async function daneben(el, key, ziel) {
+    mistakes++; tries++;
+    el.classList.add('no');
+    busy = true;
+    if (tries === 2) ziel.classList.add('geo-hint');
+    await breathe(api.wrong({ target: el, say: P(key) }));
+    busy = false;
+  }
+  async function tier(b) {
+    if (q.over || busy || gefunden || b.classList.contains('no')) return;
+    if (!q.open) { sfx('tap'); shake(b); return; }   // Koko erklärt noch
+    if (b === btn) { sfx('pop'); finden(); return; }
+    await daneben(b, 'geo_raetsel_nein', btn);
+    if (tries >= 3 && api.alive()) finden();
+  }
+  async function ort(z) {
+    if (q.over || busy || z.classList.contains('no')) return;
+    if (!gefunden) { sfx('tap'); tiere.filter(b => !b.classList.contains('no')).forEach(b => shake(b)); return; }
+    if (z === zone) { sfx('pop'); setzen(false); return; }
+    await daneben(z, 'geo_raetsel_ort', zone);
+    if (tries >= 3 && api.alive()) setzen(true);
+  }
+  draggable(root.querySelector('.geo-tray'), '.geo-animal', {
+    ghost: b => tierSvg(b.dataset.a),
+    can: b => !q.over && !busy && gefunden && b === btn,
+    drop: (b, under) => { const z = under.closest('.geo-zone'); if (z) ort(z); },
+  });
+  root.querySelector('.geo-tray').addEventListener('click', e => { const b = e.target.closest('.geo-animal'); if (b) tier(b); });
+  svg.addEventListener('click', e => { const z = e.target.closest('.geo-zone'); if (z) ort(z); });
 }

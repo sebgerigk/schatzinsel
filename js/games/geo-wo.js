@@ -22,10 +22,10 @@ export function makeWo() {
     used.add(where.nr + right.id);
     const others = shuffle(['see', 'fluss', 'wald'].filter(s => s !== right.seite)).map(s => pick(orte.filter(o => o.seite === s)));
     const twin = orte.find(o => o.seite === right.seite && o !== right);
-    // 1–2: drei verschiedene Dinge · 3–4: dasselbe Ding, andere Seite · 5–6: nur Kartenzeichen · 7–8: von der Karte zum Bild
+    // Immer dabei: dasselbe Ding, andere Seite. 1–2: von oben · 3–5: nur Kartenzeichen · 6–8: von der Karte zum Bild
     return {
-      kind: i < 6 ? 'wo' : 'wo-um', tal: where, view: i < 4 ? 'oben' : 'zeichen', right: right.id,
-      options: shuffle([right, ...others, ...(i < 2 ? [] : [twin])].map(o => o.id)),
+      kind: i < 5 ? 'wo' : 'wo-um', tal: where, view: i < 2 ? 'oben' : 'zeichen', right: right.id,
+      options: shuffle([right, ...others, twin].map(o => o.id)),
     };
   });
 }

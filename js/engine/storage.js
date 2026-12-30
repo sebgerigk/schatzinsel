@@ -2,7 +2,7 @@
 // Er wird doppelt gesichert: in localStorage und in einer IndexedDB. Beim Start gilt die neuere Fassung.
 // So geht nichts verloren, wenn das Gerät einen der beiden Speicher leert oder nicht rechtzeitig schreibt.
 import { SHIPYARD, MOVED_FROM_SCHAETZE } from '../content/shipyard.js';
-import { MERGED } from '../content/stations.js';
+import { MERGED, UEBERARBEITET } from '../content/stations.js';
 
 const KEY = 'schatzinsel.v1';
 const DB_NAME = 'schatzinsel';
@@ -143,6 +143,35 @@ function migrate(st) {
     const last = st.last || (st.last = {});
     if (last[from] && (!last[to] || last[from] > last[to])) last[to] = last[from];
   }
+  for (const [id, { insel, stationen }] of Object.entries(UEBERARBEITET)) neuBeginnen(st, id, insel, stationen);
+}
+
+/**
+ * Überarbeitete Stationen zurücksetzen, einmal je Überarbeitung: Sterne weg, und es gibt dort wieder Münzen zu verdienen.
+ * Gesammelte Münzen, gekaufte Teile und schon erreichte Ehren-Schätze behält das Kind.
+ */
+function neuBeginnen(st, id, insel, stationen) {
+  const erledigt = st.ueberarbeitet || (st.ueberarbeitet = {});
+  if (erledigt[id]) return;
+  erledigt[id] = true;
+  const stars = st.stars || {};
+  if (!stationen.some(s => stars[s] > 0)) return;
+  const erreicht = st.erreicht || (st.erreicht = {});
+  for (const item of SHIPYARD.flatMap(c => c.items)) if (item.needs && (st.schatzAngesagt || {})[item.id]) erreicht[item.needs] = true;
+  if (Object.values(stars).reduce((a, b) => a + b, 0) >= 100) erreicht.sterne100 = true;
+  if (stars['geo-ballonfahrt'] > 0) erreicht.ballonfahrt = true;
+  for (const s of stationen) for (const group of ['stars', 'earned', 'errors', 'score']) if (st[group]) delete st[group][s];
+  // Die Gebiete gehen eines nach dem anderen wieder auf, und Koko sagt sie wieder an.
+  for (const k of Object.keys(st.gebiet || {})) if (k.startsWith(insel + ':')) delete st.gebiet[k];
+  st.neu = { ...(st.neu || {}), [insel]: true };
+}
+
+/** Wurde diese Insel gerade überarbeitet? Koko sagt es beim nächsten Besuch, einmal. */
+export function takeNeu(insel) {
+  if (!hasFlag('neu', insel)) return false;
+  delete state.neu[insel];
+  save();
+  return true;
 }
 
 /** Für die kleine Statuszeile auf dem Startbildschirm und zur Fehlersuche. */

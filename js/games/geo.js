@@ -1,9 +1,9 @@
 // Balloninsel, Gebiet Strand – von oben schauen:
-//   vonoben – Wie sieht das Ding von oben aus? (und umgekehrt)
-//   zimmer  – Kokos Zimmer und sein Plan: Möbel finden, kleine Dinge finden, Möbel in den Plan legen
-//   insel   – Welche Karte zeigt die Insel? (und umgekehrt: Welches Bild passt zur Karte?)
-//   zeichen – Kartenzeichen: Bild → Zeichen, Zeichen → Bild, „Tippe auf alle …“
-// Gebiet Dschungel (Wege, Schulweg, Lebensräume) steht in geo-wege.js, Gebiet Berge in geo-berge.js,
+//   vonoben – Wie sieht das Ding von oben aus?; tisch: ein gedeckter Tisch von oben, zuletzt mit zwei Reihen
+//   zimmer  – Kokos Zimmer und sein Plan: kleine Dinge finden, Möbel hineinlegen; -um: Der Plan liegt verkehrt herum
+//   insel   – Welche Karte zeigt die Insel?; insel-boot: Was sieht Koko vom Boot aus – von vorne, hinten oder von der Seite?
+//   (Kartenzeichen stehen in geo-zeichen.js.)
+// Gebiet Dschungel (Wege, Lebensräume) steht in geo-wege.js, der Schulweg in geo-schulweg.js, Gebiet Berge in geo-berge.js,
 // geo-wo.js und geo-europa.js.
 // Regeln (docs/konzept-geografieinsel.md, Abschnitt 6): Wo ein Tipp genügt, zählt der erste; bei Aufgaben mit
 // mehreren Tipps ist einer frei. Falsch Getipptes wird blass und gesperrt, beim zweiten Fehltipp kommt eine Hilfe,
@@ -12,13 +12,15 @@ import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
 import { shuffle, pick, wait, shake } from '../engine/util.js';
 import { one, choices, question, breathe, markOk, draggable, hoerBtn } from './geo-ui.js';
+import { ZEICHEN_INTRO, zeichenLabel, makeZeichen, mountZeichen } from './geo-zeichen.js';
 import { WEGE_INTRO, wegeLabel, makeWege, mountWege } from './geo-wege.js';
+import { makeSchulweg, mountSchulweg, schulwegLabel } from './geo-schulweg.js';
 import { BERGE_INTRO, bergeLabel, makeBerge, mountBerge, schweizFrage, makeFlug } from './geo-berge.js';
 import { WO_INTRO, woLabel, makeWo, mountWo } from './geo-wo.js';
 import { EUROPA_INTRO, europaLabel, makeEuropa, mountEuropa, mountWahl } from './geo-europa.js';
 import {
-  DINGE, UEBERRASCHUNG, obenSvg, seiteSvg, kippHtml, lookDownSvg, SLOTS, MOEBEL, KLEIN, roomSvg, planSvg,
-  INSELDINGE, panoramaSvg, islandMapSvg, ZEICHEN_ARTEN, echtSvg, zeichenSvg, tileSvg,
+  DINGE, UEBERRASCHUNG, obenSvg, kippHtml, lookDownSvg, SLOTS, MOEBEL, KLEIN, roomSvg, planSvg,
+  INSELDINGE, panoramaSvg, islandMapSvg, vomBoot, tischSvg, tischObenSvg,
 } from '../art/karten.js';
 
 const NAME = {
@@ -29,11 +31,13 @@ const NAME = {
 };
 
 const INTRO = {
-  vonoben: 'geo_vonoben_intro', 'vonoben-um': 'geo_vonoben_umgekehrt',
-  zimmer: 'geo_zimmer_intro', 'zimmer-klein': 'geo_zimmer_klein_intro', 'zimmer-legen': 'geo_zimmer_legen_intro',
-  insel: 'geo_insel_intro', 'insel-um': 'geo_insel_umgekehrt',
-  zeichen: 'geo_zeichen_intro', 'zeichen-um': 'geo_zeichen_umgekehrt', 'zeichen-alle': 'geo_zeichen_alle_intro',
+  vonoben: 'geo_vonoben_intro', tisch: 'geo_tisch_intro',
+  'zimmer-klein': 'geo_zimmer_intro', 'zimmer-legen': 'geo_zimmer_legen_intro',
+  'zimmer-klein-um': 'geo_zimmer_um_intro', 'zimmer-legen-um': 'geo_zimmer_legen_um_intro',
+  insel: 'geo_insel_intro', 'insel-boot': 'geo_insel_boot_intro',
+  ...ZEICHEN_INTRO,
   ...WEGE_INTRO,
+  schulweg: 'geo_schulweg_intro',
   ...BERGE_INTRO,
   ...WO_INTRO,
   ...EUROPA_INTRO,
@@ -49,27 +53,39 @@ function makeVonoben() {
   const take = list => { const k = shuffle(list.filter(x => !used.has(x)))[0]; used.add(k); return k; };
   const group = (k, same) => shuffle(all.filter(x => x !== k && (!!DINGE[x].round === !!DINGE[k].round) === same));
   const task = (kind, k, others) => ({ kind, k, options: shuffle([k, ...others]) });
-  // 1–3: deutlich verschiedene Dinge (eines überrascht von oben). Immer zwei runde und zwei eckige Antworten,
-  // sonst wäre die richtige der Ausreisser. · 4–6: lauter ähnliche Formen · 7–8: umgekehrt
-  const mixed = (k, not = []) => [...group(k, true).filter(x => !not.includes(x)).slice(0, 1), ...group(k, false).filter(x => !not.includes(x)).slice(0, 2)];
-  const plain = all.filter(k => !UEBERRASCHUNG.includes(k) && k !== DEMO);
-  const easy = [take(plain), take(plain), take(UEBERRASCHUNG)].map((k, i) => task('vonoben', k, mixed(k, i ? [] : [DEMO])));
-  // Zum Einstieg zeigt Koko mit einem Eimer, was „von oben“ heisst.
-  Object.assign(easy[0], { demo: DEMO, intro: 'geo_vonoben_demo' });
-  const similar = [take(all.filter(k => DINGE[k].round)), take(all.filter(k => DINGE[k].round)), take(all.filter(k => !DINGE[k].round))]
-    .map(k => task('vonoben', k, group(k, true).slice(0, 3)));
-  const back = [take(all), take(all)].map(k => task('vonoben-um', k, group(k, true).slice(0, 3)));
-  return [...easy, ...similar, ...back];
+  // 1: zum Einstieg zeigt Koko mit einem Eimer, was „von oben“ heisst · 2–3: lauter ähnliche Formen ·
+  // 4–5: ein gedeckter Tisch, vier Dinge in der richtigen Reihenfolge · 6–8: zwei Reihen, hinten und vorne
+  const erste = take(UEBERRASCHUNG);
+  const start = { ...task('vonoben', erste, [...group(erste, true).filter(x => x !== DEMO).slice(0, 1), ...group(erste, false).filter(x => x !== DEMO).slice(0, 2)]), demo: DEMO, intro: 'geo_vonoben_demo' };
+  const similar = [take(all.filter(k => DINGE[k].round)), take(all.filter(k => !DINGE[k].round))].map(k => task('vonoben', k, group(k, true).slice(0, 3)));
+  return [start, ...similar, makeTisch(), makeTisch(), makeReihen(), makeReihen(), makeReihen()];
+}
+
+/** Vier Dinge auf einem Tisch. Falsch sind: zwei Nachbarn vertauscht, alles gespiegelt, ein Ding ausgetauscht. */
+const TISCHDINGE = ['tasse', 'topf', 'eimer', 'hut', 'ball', 'schirm'];
+const tausche = (list, i, j) => { const l = [...list]; [l[i], l[j]] = [l[j], l[i]]; return l; };
+function makeTisch() {
+  const ks = shuffle(TISCHDINGE), vier = ks.slice(0, 4), xs = [0, 1 / 3, 2 / 3, 1];
+  const reihe = list => list.map((k, i) => ({ k, x: xs[i] }));
+  const i = Math.floor(Math.random() * 3), anders = [...vier]; anders[Math.floor(Math.random() * 4)] = ks[4];
+  return { kind: 'tisch', things: reihe(vier), options: shuffle([['ok', vier], ['platz', tausche(vier, i, i + 1)], ['verkehrt', [...vier].reverse()], ['anders', anders]].map(([id, l]) => ({ id, things: reihe(l) }))) };
+}
+/** Fünf Dinge in zwei Reihen: hinten drei, vorne zwei. Falsch sind: gespiegelt, zwei vertauscht, eines hinten statt vorne. */
+function makeReihen() {
+  const orte = [[0, 0], [0.5, 0], [1, 0], [0.22, 1], [0.78, 1]], fuenf = shuffle(TISCHDINGE).slice(0, 5);
+  const stell = list => list.map((k, i) => ({ k, x: orte[i][0], y: orte[i][1] }));
+  const [a, b, c, d, e] = fuenf, seite = Math.random() < 0.5;
+  // „reihen“: ein Ding von vorne und das schräg dahinter haben die Plätze getauscht
+  return { kind: 'tisch', zwei: true, things: stell(fuenf), options: shuffle([['ok', fuenf], ['verkehrt', [c, b, a, e, d]], ['platz', seite ? [b, a, c, d, e] : [a, c, b, d, e]], ['reihen', seite ? [a, b, e, d, c] : [d, b, c, a, e]]].map(([id, l]) => ({ id, things: stell(l) }))) };
 }
 
 function mountVonoben(root, t, api) {
-  const um = t.kind === 'vonoben-um';
   root.innerHTML = `<div class="geo-vonoben${t.demo ? ' vorher' : ''}">
-    <div class="panel geo-object">${lookDownSvg()}<div class="geo-side">${kippHtml(t.demo || t.k, um)}</div>${hoerBtn()}</div>
-    <div class="geo-opts">${t.options.map(o => `<button class="choice panel choice-pic geo-opt" data-k="${o}">${um ? seiteSvg(o) : obenSvg(o)}</button>`).join('')}</div>
+    <div class="panel geo-object">${lookDownSvg()}<div class="geo-side">${kippHtml(t.demo || t.k)}</div>${hoerBtn()}</div>
+    <div class="geo-opts">${t.options.map(o => `<button class="choice panel choice-pic geo-opt" data-k="${o}">${obenSvg(o)}</button>`).join('')}</div>
   </div>`;
   const side = root.querySelector('.geo-side');
-  /** Das Ding kippt (oder kippt zurück): von der Seite in die Draufsicht. */
+  /** Das Ding kippt: von der Seite in die Draufsicht. */
   const tip = up => side.querySelector('.geo-kipp').classList.toggle('oben', up);
 
   // Vorführung vor der ersten Aufgabe; die Antworten erscheinen erst danach.
@@ -83,14 +99,14 @@ function mountVonoben(root, t, api) {
     side.innerHTML = kippHtml(t.k);
     root.querySelector('.geo-vonoben').classList.remove('vorher');
   };
-  const q = question(root, api, P(um ? 'geo_vonoben_umgekehrt' : 'geo_vonoben_intro'), t.demo ? { ready: demo() } : { spoken: !t.intro });
+  const q = question(root, api, P('geo_vonoben_intro'), t.demo ? { ready: demo() } : { spoken: !t.intro });
   choices(root.querySelector('.geo-opts'), api, q, {
     right: t.k,
     name: k => P('geo_ding_' + k),
     // Hilfe: Das Ding kippt vor den Augen des Kindes in die andere Ansicht.
-    hint: { say: P('geo_tipp_' + t.k), show: () => { root.querySelector('.geo-object').classList.add('geo-glow'); tip(!um); } },
+    hint: { say: P('geo_tipp_' + t.k), show: () => { root.querySelector('.geo-object').classList.add('geo-glow'); tip(true); } },
     correctSay: P('geo_ding_' + t.k),
-    onRight: () => { tip(!um); },
+    onRight: () => { tip(true); },
   });
 }
 
@@ -112,36 +128,28 @@ function makeRoom(nItems, nSmall) {
 const freeView = room => shuffle(room.items.filter(it => it.slot % 2 === 1 || !room.items.some(m => m.slot === it.slot + 1)));
 
 function makeZimmer() {
-  const out = [];
-  const asked = new Set();
-  for (let i = 0; i < 3; i++) {
-    const room = makeRoom(4, 0);
-    const list = freeView(room).map(it => it.k), k = list.find(x => !asked.has(x)) || list[0];
-    asked.add(k);
-    out.push({ kind: 'zimmer', room, k });
-  }
-  const askedSmall = new Set();
-  for (let i = 0; i < 3; i++) {
-    const room = makeRoom(4, 4);
-    const k = shuffle(room.small.map(it => it.k)).find(x => !askedSmall.has(x));
-    askedSmall.add(k);
-    out.push({ kind: 'zimmer-klein', room, k });
-  }
-  for (let i = 0; i < 2; i++) {
-    const room = makeRoom(5, 0);
-    const it = freeView(room)[0];
-    out.push({ kind: 'zimmer-legen', room, k: it.k, slot: it.slot, holes: shuffle([it.slot, ...room.free]) });
-  }
-  return out;
+  const gefragt = new Set();
+  const klein = kind => {
+    const room = makeRoom(4, 4), k = shuffle(room.small.map(it => it.k)).find(x => !gefragt.has(x)) || room.small[0].k;
+    gefragt.add(k);
+    return { kind, room, k };
+  };
+  const legen = kind => {
+    const room = makeRoom(5, 0), it = freeView(room)[0];
+    return { kind, room, k: it.k, slot: it.slot, holes: shuffle([it.slot, ...room.free]) };
+  };
+  // 1–3: der Plan liegt richtig · 4–8: Er liegt verkehrt herum, Tür und Fenster helfen
+  return [klein('zimmer-klein'), klein('zimmer-klein'), legen('zimmer-legen'),
+    klein('zimmer-klein-um'), klein('zimmer-klein-um'), legen('zimmer-legen-um'), legen('zimmer-legen-um'), legen('zimmer-legen-um')];
 }
 
 function mountZimmer(root, t, api) {
-  const legen = t.kind === 'zimmer-legen', klein = t.kind === 'zimmer-klein';
+  const legen = t.kind.startsWith('zimmer-legen'), klein = !legen, gedreht = t.kind.endsWith('-um');
   root.innerHTML = `<div class="geo-zimmer">
     <div class="panel geo-room">${roomSvg(t.room)}</div>
-    <div class="panel geo-plan">${planSvg(t.room, legen ? { hide: t.k, empty: t.holes } : {})}${legen ? `<div class="geo-piece panel">${obenSvg(t.k)}</div>` : ''}${hoerBtn()}</div>
+    <div class="panel geo-plan">${planSvg(t.room, { gedreht, ...(legen ? { hide: t.k, empty: t.holes } : {}) })}${legen ? `<div class="geo-piece panel">${obenSvg(t.k)}</div>` : ''}${hoerBtn()}</div>
   </div>`;
-  const q = question(root, api, P((legen ? 'geo_zimmer_leg_' : klein ? 'geo_zimmer_wo_' : 'geo_zimmer_tippe_') + t.k));
+  const q = question(root, api, P((legen ? 'geo_zimmer_leg_' : 'geo_zimmer_wo_') + t.k));
   // Im Zimmerbild antippen: Koko sagt, was das ist (zählt nicht).
   root.querySelector('.geo-room').addEventListener('click', e => {
     const th = e.target.closest('.geo-thing');
@@ -149,7 +157,8 @@ function mountZimmer(root, t, api) {
     sfx('pop');
     if (q.open) api.koko.say(P('geo_ding_' + th.dataset.k)); else shake(th);
   });
-  const glow = () => { const th = root.querySelector(`.geo-room .geo-thing[data-k="${t.k}"]`); if (th) th.classList.add('geo-glow'); };
+  // Hilfe: Das Gesuchte leuchtet im Zimmer; liegt der Plan verkehrt, dazu Tür und Fenster in beiden Bildern.
+  const glow = () => root.querySelectorAll(`.geo-room .geo-thing[data-k="${t.k}"]${gedreht ? ', .geo-anker' : ''}`).forEach(e => e.classList.add('geo-glow'));
   const box = root.querySelector('.geo-plan svg');
   const piece = root.querySelector('.geo-piece');
   choices(box, api, q, {
@@ -164,12 +173,12 @@ function mountZimmer(root, t, api) {
       return other;
     },
     name: k => (legen ? P('geo_zimmer_falscher_platz') : P('geo_da_' + k)),
-    hint: { say: P('geo_zimmer_schau'), show: glow },
+    hint: { say: P(gedreht ? 'geo_zimmer_schau_um' : 'geo_zimmer_schau'), show: glow },
     correctSay: one(P('praise')),
     onRight: () => {
       if (!legen) return null;
       piece.remove();
-      box.innerHTML = planSvg(t.room).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+      box.innerHTML = planSvg(t.room, { gedreht }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
       const placed = box.querySelector(`[data-k="${t.k}"]`);
       markOk(placed);
       return placed;
@@ -216,24 +225,31 @@ function makeInsel() {
     const things = makeIsland(n);
     return { kind: 'insel', things, options: shuffle(['ok', 'fehlt', 'zuviel', 'platz'].map(id => ({ id, things: id === 'ok' ? things : variant(things, id) }))) };
   };
-  const back = () => {
-    const things = makeIsland(4);
-    return { kind: 'insel-um', things, options: shuffle(['ok', 'platz', 'verkehrt', 'fehlt'].map(id => ({ id, things: id === 'ok' ? things : variant(things, id) }))) };
+  // Vom Boot aus: Jedes Ding hat links–rechts und vorne–hinten einen eigenen Platz, so sieht die Insel von jeder Seite anders aus.
+  const boot = von => {
+    const xs = shuffle([0.1, 0.37, 0.63, 0.9]), ys = shuffle([0, 0.33, 0.67, 1]);
+    const things = shuffle(INSELDINGE).slice(0, 4).map((k, i) => ({ k, x: xs[i], y: ys[i] }));
+    const sicht = d => vomBoot(things, d), reihe = l => [...l].sort((a, b) => a.x - b.x).map(t => t.k).join();
+    const gegen = { s: 'n', n: 's', w: 'o', o: 'w' }[von], quer = 'sn'.includes(von) ? 'w' : 's';
+    const options = [['ok', sicht(von)], ['gegen', sicht(gegen)], ['quer', sicht(quer)], ['platz', variant(sicht(von), 'platz')]].map(([id, l]) => ({ id, things: l }));
+    return new Set(options.map(o => reihe(o.things))).size === 4 ? { kind: 'insel-boot', von, things, options: shuffle(options) } : boot(von);
   };
-  return [forward(3), forward(3), forward(3), forward(5), forward(5), forward(5), back(), back()];
+  // 1–2: Karte zum Bild, mit vielen Dingen · 3–8: vom Boot aus, zuerst von vorne, dann von hinten und von den Seiten
+  return [forward(4), forward(5), boot('s'), boot('n'), ...shuffle(['w', 'o']).map(boot), boot('n'), boot(pick(['w', 'o']))];
 }
 
 function mountInsel(root, t, api) {
-  const um = t.kind === 'insel-um';
-  root.innerHTML = `<div class="geo-insel${um ? ' um' : ''}">
-    <div class="panel geo-pano">${um ? islandMapSvg(t.things) : panoramaSvg(t.things)}${hoerBtn()}</div>
-    <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${um ? panoramaSvg(o.things) : islandMapSvg(o.things)}</button>`).join('')}</div>
+  if (t.kind === 'insel-boot') return mountBoot(root, t, api);
+  const tisch = t.kind === 'tisch';
+  root.innerHTML = `<div class="geo-insel${tisch ? ' um tisch' : ''}">
+    <div class="panel geo-pano">${tisch ? tischSvg(t.things) : panoramaSvg(t.things)}${hoerBtn()}</div>
+    <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${tisch ? tischObenSvg(o.things) : islandMapSvg(o.things)}</button>`).join('')}</div>
   </div>`;
-  const q = question(root, api, P(um ? 'geo_insel_umgekehrt' : 'geo_insel_intro'), { spoken: true });
+  const q = question(root, api, P(tisch ? 'geo_tisch_intro' : 'geo_insel_intro'), { spoken: !t.intro });
   choices(root.querySelector('.geo-maps'), api, q, {
     right: 'ok',
     keyAttr: 'opt',   // die Dinge in den Karten haben selbst data-k
-    name: id => P('geo_insel_' + id),
+    name: id => P(id === 'anders' || id === 'reihen' ? 'geo_tisch_' + id : 'geo_insel_' + id),
     hint: {
       say: P('geo_insel_genau'),
       // Die Dinge oben wackeln eins nach dem anderen: So vergleicht das Kind Stück für Stück.
@@ -243,77 +259,28 @@ function mountInsel(root, t, api) {
   });
 }
 
-/* ---------- 4 · Kartenzeichen ---------- */
-
-const ALLE = {
-  bruecke: ['strasse', 'fluss', 'bahn', 'see', 'wald'],
-  haus: ['kirche', 'wald', 'see', 'strasse', 'berg'],
-  wald: ['see', 'berg', 'haus', 'fluss', 'kirche'],
-};
-
-function makeZeichen() {
-  const pool = k => shuffle(ZEICHEN_ARTEN.filter(x => x !== k)).slice(0, 3);
-  const a = shuffle(['wald', 'see', 'haus', 'berg']).slice(0, 3).map(k => ({ kind: 'zeichen', k, options: shuffle([k, ...pool(k)]) }));
-  const b = shuffle(['fluss', 'bruecke', 'strasse', 'bahn', 'kirche']).slice(0, 3).map(k => ({ kind: 'zeichen-um', k, options: shuffle([k, ...pool(k)]) }));
-  const c = shuffle(Object.keys(ALLE)).slice(0, 2).map(k => {
-    const others = Array.from({ length: 9 }, (_, i) => ALLE[k][i % ALLE[k].length]);
-    return { kind: 'zeichen-alle', k, tiles: shuffle([k, k, k, ...others]) };
-  });
-  return [...a, ...b, ...c];
-}
-
-function mountZeichen(root, t, api) {
-  if (t.kind === 'zeichen-alle') return mountAlle(root, t, api);
-  const um = t.kind === 'zeichen-um';
-  root.innerHTML = `<div class="geo-vonoben geo-zeichen">
-    <div class="panel geo-object"><div class="geo-side">${um ? zeichenSvg(t.k) : echtSvg(t.k)}</div>${hoerBtn()}</div>
-    <div class="geo-opts">${t.options.map(o => `<button class="choice panel choice-pic geo-opt" data-k="${o}">${um ? echtSvg(o) : zeichenSvg(o)}</button>`).join('')}</div>
+/** Koko sitzt im Boot vor der Insel: Welches Bild sieht er von dort? */
+function mountBoot(root, t, api) {
+  root.innerHTML = `<div class="geo-insel um">
+    <div class="panel geo-pano">${islandMapSvg(t.things, '', t.von)}${hoerBtn()}</div>
+    <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${panoramaSvg(o.things)}</button>`).join('')}</div>
   </div>`;
-  const q = question(root, api, P(um ? 'geo_zeichen_umgekehrt' : 'geo_zeichen_frage_' + t.k), { spoken: um });
-  choices(root.querySelector('.geo-opts'), api, q, {
-    right: t.k,
-    name: k => P((um ? 'geo_ist_' : 'geo_zeichen_') + k),
-    hint: { say: P('geo_zeichen_tipp_' + t.k), show: () => root.querySelector('.geo-object').classList.add('geo-glow') },
-    correctSay: P((um ? 'geo_ist_' : 'geo_zeichen_') + t.k),
-  });
-}
-
-/** Tippe auf alle Brücken (Häuser, Wälder): ein Fehltipp ist frei, falsch Getipptes wird blass. Keine Sackgasse. */
-function mountAlle(root, t, api) {
-  root.innerHTML = `<div class="geo-alle">
-    <div class="panel geo-alle-ziel">${zeichenSvg(t.k)}${hoerBtn()}</div>
-    <div class="panel geo-alle-map">${t.tiles.map((k, i) => `<button class="geo-tile" data-i="${i}">${tileSvg(k)}</button>`).join('')}</div>
-  </div>`;
-  const q = question(root, api, P('geo_alle_' + t.k));
-  let left = 3, mistakes = 0, busy = false;
-  root.querySelector('.geo-alle-map').addEventListener('click', async e => {
-    const btn = e.target.closest('.geo-tile');
-    if (!btn || q.over || busy || btn.disabled) return;
-    const k = t.tiles[Number(btn.dataset.i)];
-    if (k !== t.k) {
-      if (!q.open) { sfx('tap'); shake(btn); return; }
-      btn.disabled = true;
-      mistakes++;
-      btn.classList.add('no');
-      busy = true;
-      await breathe(api.wrong({ target: btn, say: mistakes === 2 ? P('geo_zeichen_tipp_' + t.k) : P('geo_zeichen_' + k) }));
-      busy = false;
-      return;
-    }
-    btn.disabled = true;
-    btn.classList.add('ok');
-    if (--left > 0) { sfx('pop'); return; }
-    q.over = true;
-    await api.correct({ target: btn });
-    api.done(mistakes <= 1);
+  const q = question(root, api, P('geo_insel_boot_intro'), { spoken: true });
+  // Hilfe: Was steht vom Boot aus ganz links? Dieses Ding leuchtet auf der Karte und in allen Bildern.
+  const links = vomBoot(t.things, t.von).sort((a, b) => a.x - b.x)[0].k;
+  choices(root.querySelector('.geo-maps'), api, q, {
+    right: 'ok', keyAttr: 'opt',
+    name: id => P('geo_boot_' + id),
+    hint: { say: P('geo_boot_links'), show: () => root.querySelectorAll(`.geo-thing[data-k="${links}"]`).forEach(e => e.classList.add('geo-glow')) },
+    correctSay: one(P('praise')),
   });
 }
 
 /* ---------- 12 · Ballonfahrt: je eine schwierigere Aufgabe aus sieben Stationen, zum Schluss ein Flug ---------- */
 
 function makeBallonfahrt() {
-  const tasks = [makeVonoben()[4], makeInsel()[4], makeWege('weg')[4], makeWege('schulweg')[6],
-    makeWege('tiere')[4], makeWo()[3], schweizFrage('matterhorn'), makeFlug()];
+  const tasks = [makeVonoben()[5], makeInsel()[4], makeWege('weg')[5], makeSchulweg()[4],
+    makeWege('tiere')[4], makeWo()[5], schweizFrage('matterhorn'), makeFlug()];
   tasks[0] = { ...tasks[0], intro: 'geo_ballonfahrt_intro' };
   return tasks;
 }
@@ -324,20 +291,20 @@ export const geo = {
   intro: (opts, t) => P(t.intro || INTRO[t.kind]),
   /** Die Aufgabe in Klartext für die Fehlerübersicht der Eltern. */
   label(t) {
+    if (t.kind === 'schulweg') return schulwegLabel(t);
     if (WEGE_INTRO[t.kind]) return wegeLabel(t);
     if (BERGE_INTRO[t.kind]) return bergeLabel(t);
     if (WO_INTRO[t.kind]) return woLabel(t);
     if (EUROPA_INTRO[t.kind]) return europaLabel(t);
     if (t.kind === 'vonoben') return `${NAME[t.k]} von oben erkennen`;
-    if (t.kind === 'vonoben-um') return `Von oben gesehen: ${NAME[t.k]}`;
-    if (t.kind === 'zimmer') return `Im Plan: ${NAME[t.k]} finden`;
-    if (t.kind === 'zimmer-klein') return `Im Plan: wo ist ${t.k === 'katze' ? 'die' : 'der'} ${NAME[t.k]}?`;
-    if (t.kind === 'zimmer-legen') return `${NAME[t.k]} in den Plan legen`;
+    if (t.kind === 'tisch') return `Gedeckter Tisch von oben${t.zwei ? ' (zwei Reihen)' : ''}`;
+    if (t.kind.startsWith('zimmer')) {
+      const um = t.kind.endsWith('-um') ? ' (Plan verkehrt herum)' : '';
+      return t.kind.startsWith('zimmer-klein') ? `Im Plan: wo ist ${t.k === 'katze' ? 'die' : 'der'} ${NAME[t.k]}?${um}` : `${NAME[t.k]} in den Plan legen${um}`;
+    }
     if (t.kind === 'insel') return `Karte zur Insel (${t.things.length} Dinge)`;
-    if (t.kind === 'insel-um') return 'Inselbild zur Karte';
-    if (t.kind === 'zeichen') return `Kartenzeichen für ${NAME[t.k]}`;
-    if (t.kind === 'zeichen-um') return `Kartenzeichen ${NAME[t.k]} lesen`;
-    return `Alle Zeichen für ${NAME[t.k]} finden`;
+    if (t.kind === 'insel-boot') return `Insel vom Boot aus: ${{ s: 'von vorne', n: 'von hinten', w: 'von links', o: 'von rechts' }[t.von]}`;
+    return zeichenLabel(t);
   },
   makeTasks({ kind }) {
     if (kind === 'vonoben') return makeVonoben();
@@ -347,19 +314,21 @@ export const geo = {
     if (BERGE_INTRO[kind]) return makeBerge(kind);
     if (kind === 'wo') return makeWo();
     if (kind === 'europa') return makeEuropa();
+    if (kind === 'schulweg') return makeSchulweg();
     if (kind === 'mix') return makeBallonfahrt();
     return makeWege(kind);
   },
   /** Nach den Aufgaben, ohne Wertung: In Europa darf das Kind selbst weiterreisen. */
   after: ({ kind }, tasks) => (kind === 'europa' ? (root, api) => mountWahl(root, tasks[tasks.length - 1].heft, api) : null),
   mount(root, t, api) {
+    if (t.kind === 'schulweg') return mountSchulweg(root, t, api);
     if (WEGE_INTRO[t.kind]) return mountWege(root, t, api);
     if (BERGE_INTRO[t.kind]) return mountBerge(root, t, api);
     if (WO_INTRO[t.kind]) return mountWo(root, t, api);
     if (EUROPA_INTRO[t.kind]) return mountEuropa(root, t, api);
     if (t.kind.startsWith('vonoben')) return mountVonoben(root, t, api);
     if (t.kind.startsWith('zimmer')) return mountZimmer(root, t, api);
-    if (t.kind.startsWith('insel')) return mountInsel(root, t, api);
+    if (t.kind.startsWith('insel') || t.kind === 'tisch') return mountInsel(root, t, api);
     return mountZeichen(root, t, api);
   },
 };

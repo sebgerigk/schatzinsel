@@ -5,7 +5,7 @@ import { INK } from '../engine/util.js';
 import { picture } from './pictures.js';
 import { palm, fir } from './world.js';
 import { obenSvg, gipfelOben } from './karten.js';
-import { onEdge } from '../content/geowege.js';
+import { onEdge, blockPlatz, QUARTIER } from '../content/geowege.js';
 
 const G1 = '#45b565', G2 = '#2c8f4b', WOOD = '#b0703f', WOOD2 = '#8a5530', GOLD = '#ffcb3d';
 const RED = '#ea4630', LAKE = '#5cc3e6', ROCK = '#aab3bf';
@@ -50,7 +50,18 @@ const ORTE = {
   baeckerei: () => `<rect x="10" y="38" width="80" height="54" fill="#fde9bd"/><path d="M6 40 H94 L86 26 H14Z" fill="#f08a2c"/>
     <path d="M14 30 H86" stroke="#fff" stroke-width="3" stroke-dasharray="8 8"/><rect x="18" y="54" width="34" height="24" fill="#9fdcf0"/><rect x="60" y="54" width="20" height="38" fill="${WOOD}"/>
     <path d="M24 70 Q35 56 46 70 Q35 64 24 70Z" fill="#d99a52" stroke-width="2.5"/>`,
+  // Post: gelb wie der Briefkasten, mit einem Brief
+  post: () => `<rect x="10" y="36" width="80" height="56" fill="${GOLD}"/><path d="M6 38 H94 L86 22 H14Z" fill="#4a4a55"/>
+    <rect x="18" y="50" width="40" height="28" fill="#fff"/><path d="M18 50 L38 68 L58 50" stroke-width="3"/><rect x="66" y="56" width="17" height="36" fill="${WOOD}"/>`,
+  // Abbiegen, aus der Sicht dessen, der geht
+  links: () => pfeil('M66 88 V52 Q66 36 50 36 H34', 'M38 16 L12 36 L38 56Z'),
+  rechts: () => pfeil('M34 88 V52 Q34 36 50 36 H66', 'M62 16 L88 36 L62 56Z'),
+  gerade: () => pfeil('M50 88 V38', 'M28 42 L50 12 L72 42Z'),
 };
+/** Pfeil mit Umriss: Linie und Spitze. */
+function pfeil(linie, spitze) {
+  return `<path d="${linie}" stroke-width="22" stroke-linecap="butt"/><path d="${spitze}" fill="#2f86d8" stroke-width="7"/><path d="${linie}" stroke="#2f86d8" stroke-width="14" stroke-linecap="butt"/>`;
+}
 export const ortSvg = k => wrap(ORTE[k]());
 
 /* ---------- Wegkarten ---------- */
@@ -73,13 +84,16 @@ function bridgeAt(e, t) {
  * Die Orientierungspunkte stehen neben dem Weg; class geo-lm + data-k, damit die Hilfe sie leuchten lassen kann.
  */
 export function wegMapSvg(map) {
-  const roads = map.edges.map(e => `<path d="${edgeD(e)}" fill="none" stroke="${INK}" stroke-width="34"/>`).join('')
-    + map.edges.map(e => `<path d="${edgeD(e)}" fill="none" stroke="#f3d79a" stroke-width="25"/>`).join('');
+  // Das Plätzchen mit dem Orientierungspunkt hängt an genau einem Weg.
+  const plaetze = map.edges.filter(e => e.lm);
+  const an = (w, rr, f) => plaetze.map(e => `<path d="M${e.an.x.toFixed(1)} ${e.an.y.toFixed(1)} L${e.lx.toFixed(1)} ${e.ly.toFixed(1)}" fill="none" stroke="${f}" stroke-width="${w}"/><circle cx="${e.lx.toFixed(1)}" cy="${e.ly.toFixed(1)}" r="${rr}" fill="${f}" stroke="none"/>`).join('');
+  const roads = map.edges.map(e => `<path d="${edgeD(e)}" fill="none" stroke="${INK}" stroke-width="34"/>`).join('') + an(29, 40, INK)
+    + map.edges.map(e => `<path d="${edgeD(e)}" fill="none" stroke="#f3d79a" stroke-width="25"/>`).join('') + an(20, 35.5, '#f3d79a');
   const river = map.river ? `<path d="${riverD(map.river)}" fill="none" stroke="${INK}" stroke-width="62"/><path d="${riverD(map.river)}" fill="none" stroke="${LAKE}" stroke-width="52"/>` : '';
   const bridges = map.edges.filter(e => e.bridge).map(e => bridgeAt(e, e.bridge)).join('');
-  const lms = map.edges.filter(e => e.lm).map(e => `<g class="geo-lm" data-k="${e.lm}" data-e="${e.id}">${place(ortSvg(e.lm), e.lx - 34, e.ly - 34, 68)}</g>`).join('');
+  const lms = plaetze.map(e => `<g class="geo-lm" data-k="${e.lm}" data-e="${e.id}">${place(ortSvg(e.lm), e.lx - 34, e.ly - 34, 68)}</g>`).join('');
   const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}" data-node="${pl.node}">${place(ortSvg(pl.k), pl.x - 40, pl.y - 66, 80)}</g>`).join('');
-  // Büsche und Blumen, bewusst keine Bäume: „Geh an der Tanne vorbei“ muss eindeutig sein.
+  // Büsche und Blumen, bewusst keine Bäume: „Nimm den Weg mit der Tanne“ muss eindeutig sein.
   const deco = (map.deco || []).map(([x, y, s, k]) => (k ? flowers(x, y) : bush(x, y, s * 1.5))).join('');
   return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(`
     <rect x="2" y="2" width="796" height="516" rx="26" fill="#a6d98b"/>
@@ -91,35 +105,32 @@ export function wegMapSvg(map) {
 /* ---------- Quartierplan für den Schulweg ---------- */
 
 const STREET = '#b9bec6';
-function zebra(e) {
-  // Gelbe Streifen (wie in der Schweiz) quer über die Strasse an der Mitte der Kante
-  const p = onEdge(e, 0.5), deg = Math.atan2(p.dy, p.dx) * 180 / Math.PI;
-  return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)})" stroke="none">
-    ${[-25, -11, 3, 17].map(k => `<rect x="${k}" y="-26" width="10" height="52" fill="#ffc400"/>`).join('')}</g>`;
+const dach = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d98a6a" stroke-width="3"/><path d="M${x} ${y + h / 2} H${x + w}" stroke-width="2.5"/>`;
+/** Was in einem Block steht: ein Gebäude mit Bild oder Dächer und Bäume von oben. */
+function block(k, b) {
+  const { x, y, haus: [hx, hy] } = blockPlatz(b);
+  if (k === 'haeuser') return dach(x + 26, y + 26, 62, 40) + dach(x + 108, y + 22, 46, 32) + dach(x + 34, y + 78, 44, 30);
+  if (k === 'park') return [[36, 38, 17], [72, 30, 14], [54, 68, 19], [28, 92, 13], [92, 62, 13], [112, 30, 12]].map(([dx, dy, rr], i) => crown(x + dx, y + dy, rr, i % 2 ? G1 : G2)).join('');
+  return `<g class="geo-lm geo-ziel" data-k="${k}">${place(ortSvg(k), hx - 40, hy - 42, 80)}</g>`;
 }
+/** Gelbe Streifen quer über die Strasse. quer: Man geht von links nach rechts darüber. */
+const zebra = e => `<g transform="translate(${e.x} ${e.y})${e.quer ? '' : ' rotate(90)'}" stroke="none">${[-26, -12, 2, 16].map(k => `<rect x="${k}" y="-28" width="10" height="56" fill="#ffc400"/>`).join('')}</g>`;
+const baustelle = e => `<g transform="translate(${e.x} ${e.y})"><rect x="-36" y="-14" width="72" height="22" rx="3" fill="#fff"/>${[-34, -10, 14].map(k => `<path d="M${k} 8 L${k + 10} -14 H${k + 22} L${k + 12} 8Z" fill="#e8312a" stroke="none"/>`).join('')}
+  <rect x="-36" y="-14" width="72" height="22" rx="3" fill="none"/><path d="M-26 8 V24 M26 8 V24" stroke-width="5"/><circle cx="-26" cy="-21" r="6" fill="${GOLD}"/><circle cx="26" cy="-21" r="6" fill="${GOLD}"/></g>`;
 
-/** Quartier von oben: zwei Strassen, Häuserblocks, Trottoirs (die Wege), Fussgängerstreifen. */
-export function quartierSvg(map) {
-  const walks = map.edges.filter(e => !e.cross).map(e => `<path d="${edgeD(e)}" fill="none" stroke="#e8e2d4" stroke-width="22"/>`).join('')
-    // vom Trottoir bis vor die Bäckerei und den Spielplatz
-    + map.places.map(pl => `<path d="M${map.nodes[pl.node].join(' ')} L${pl.x} ${pl.y - 6}" fill="none" stroke="#e8e2d4" stroke-width="22"/>`).join('');
-  const crossings = map.edges.filter(e => e.cross);
-  const zebras = crossings.filter(e => e.zebra).map(zebra).join('');
-  const roofs = [[40, 30, 120, 70], [640, 444, 124, 52], [520, 40, 60, 50], [36, 370, 62, 60], [180, 314, 70, 44]]
-    .map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d98a6a"/><path d="M${x} ${y + h / 2} H${x + w}" stroke-width="3"/>`).join('');
-  const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}" data-node="${pl.node}">${place(ortSvg(pl.k), pl.x - 42, pl.y - 70, 84)}</g>`).join('');
-  // Das Auto steht auf seinem Parkplatz, nicht auf der Strasse.
+/** Quartier von oben: neun Häuserblöcke mit Trottoir, Strassen, Fussgängerstreifen, vielleicht eine Baustelle. */
+export function quartierSvg(q) {
+  const { w, h, strasse, rand } = QUARTIER;
+  const vx = [1, 2].map(i => rand + i * w + (i - .5) * strasse), hy = [1, 2].map(i => rand + i * h + (i - .5) * strasse);
+  const auto = (x, y, farbe, hoch) => `<g transform="translate(${x} ${y})${hoch ? ' rotate(90)' : ''}">${place(obenSvg('auto').replace(/fill="#b9c6d3"/g, `fill="${farbe}"`), -27, -27, 54)}</g>`;
   return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(`
-    <rect x="2" y="2" width="796" height="516" rx="26" fill="#bfe3a6"/>
-    <g${map.flip ? ' transform="translate(800 0) scale(-1 1)"' : ''}>
-    <rect x="360" y="2" width="72" height="516" fill="${STREET}" stroke="none"/><rect x="2" y="240" width="796" height="62" fill="${STREET}" stroke="none"/>
-    <path d="M396 10 V230 M396 312 V510 M10 271 H350 M442 271 H790" stroke="#fff" stroke-width="4" stroke-dasharray="18 16"/>
-    <path d="M360 2 V240 M432 2 V240 M360 302 V518 M432 302 V518 M2 240 H360 M432 240 H798 M2 302 H360 M432 302 H798" stroke-width="3"/>
-    <rect x="184" y="26" width="92" height="58" rx="4" fill="#d5d8dd" stroke-width="3"/>${place(obenSvg('auto').replace(/fill="#b9c6d3"/g, 'fill="#ea4630"'), 198, 23, 64)}
-    ${roofs}</g>
-    ${walks}${zebras}
-    ${crossings.map(e => `<g class="geo-cross" data-k="${e.id}" data-m="${(e.a[0] + e.b[0]) / 2} ${(e.a[1] + e.b[1]) / 2}"><path d="${edgeD(e)}" fill="none" stroke="transparent" stroke-width="80"/></g>`).join('')}
-    ${places}
+    <rect x="2" y="2" width="796" height="516" rx="26" fill="${STREET}"/>
+    <path d="${vx.map(x => `M${x} 10 V510`).join(' ')} ${hy.map(y => `M10 ${y} H790`).join(' ')}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="16 16"/>
+    ${q.bloecke.map((k, b) => { const { x, y } = blockPlatz(b); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#ece6d8" stroke-width="3"/><rect x="${x + 11}" y="${y + 11}" width="${w - 22}" height="${h - 22}" rx="8" fill="#bfe3a6" stroke="none"/>
+      <path d="M${x + 14} ${y + 98} H${x + w - 14} M${x + 178} ${y + 14} V${y + h - 14}" stroke="#ece6d8" stroke-width="20" stroke-linecap="butt"/>${block(k, b)}`; }).join('')}
+    ${auto(vx[0], hy[0] - 118, '#ea4630', true)}${auto(vx[1], hy[1] + 58, '#2f86d8', true)}${auto(rand + 70, hy[1], '#ffcb3d')}
+    ${q.stellen.map(e => (e.art === 'streifen' ? zebra(e) : e.art === 'baustelle' ? baustelle(e) : '')).join('')}
+    ${q.stellen.map(e => `<g class="geo-cross" data-id="${e.id}"><rect x="${e.x - (e.quer ? 47 : 53)}" y="${e.y - (e.quer ? 53 : 47)}" width="${e.quer ? 94 : 106}" height="${e.quer ? 106 : 94}" rx="14" fill="transparent" stroke="none"/></g>`).join('')}
     <g class="geo-dyn"></g>`)}</svg>`;
 }
 

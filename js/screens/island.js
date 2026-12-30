@@ -2,7 +2,7 @@
 // Der Weg schlängelt sich in Reihen über den Boden; am Ende führt ein Wegweiser ins nächste Gebiet,
 // das sich öffnet, sobald die letzte Station davor geschafft ist.
 import { register, go } from '../engine/router.js';
-import { getState, settings, hasFlag, setFlag } from '../engine/storage.js';
+import { getState, settings, hasFlag, setFlag, takeNeu } from '../engine/storage.js';
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
 import { shake, pick } from '../engine/util.js';
@@ -124,6 +124,7 @@ register('island', (el, { island, area: wantArea }) => {
   const koko = createKoko();
   el.appendChild(koko.el);
   if (freshArea) koko.say(P('gebiet_' + area.id));
+  else if (takeNeu(island)) { welcomed.add(island); koko.say(P('insel_neu')); }
   else if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
   // Balloninsel: Beim ersten Besuch eines neuen Gebiets steigt der Ballon ein Stück höher.
   if (freshArea && island === 'geo') {

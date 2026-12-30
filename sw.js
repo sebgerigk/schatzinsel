@@ -1,7 +1,7 @@
 // Service Worker: macht die Schatzinsel offline nutzbar.
 // Strategie: alles aus dem Cache beantworten und im Hintergrund auffrischen –
 // so startet die App sofort und holt sich Updates beim nächsten Öffnen mit Netz.
-const CACHE = 'schatzinsel-v40';
+const CACHE = 'schatzinsel-v41';
 
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
@@ -10,7 +10,7 @@ const CORE = [
   'js/art/koko.js', 'js/art/shade.js', 'js/art/icons.js', 'js/art/world.js', 'js/art/pictures.js', 'js/art/sea.js', 'js/art/denkbilder.js', 'js/art/bildfolgen.js','js/art/schaetze.js', 'js/art/karten.js', 'js/art/wege.js', 'js/art/berge.js', 'js/art/taeler.js', 'js/art/europa.js', 'js/art/strand.js', 'js/content/schaetze.js',
   'js/content/stations.js', 'js/content/geowege.js', 'js/content/schweiz.js', 'js/content/taeler.js', 'js/content/europa.js', 'js/content/strokes.js', 'js/content/shipyard.js', 'js/content/stufen.js',
   'js/games/rechnen.js', 'js/games/lesen.js', 'js/games/lesetexte.js', 'js/games/schreiben.js', 'js/games/build.js',
-  'js/games/seekarte.js', 'js/games/seekarte-ui.js', 'js/games/programmieren.js', 'js/games/denken.js', 'js/games/zahlen.js', 'js/games/mengen.js', 'js/games/formen.js', 'js/games/geo.js', 'js/games/geo-ui.js', 'js/games/geo-wege.js', 'js/games/geo-berge.js', 'js/games/geo-wo.js', 'js/games/geo-europa.js',
+  'js/games/seekarte.js', 'js/games/seekarte-ui.js', 'js/games/programmieren.js', 'js/games/denken.js', 'js/games/zahlen.js', 'js/games/mengen.js', 'js/games/formen.js', 'js/games/geo.js', 'js/games/geo-ui.js', 'js/games/geo-wege.js', 'js/games/geo-schulweg.js', 'js/games/geo-zeichen.js', 'js/games/geo-berge.js', 'js/games/geo-wo.js', 'js/games/geo-europa.js',
   'js/screens/title.js', 'js/screens/map.js', 'js/screens/island.js', 'js/screens/round.js', 'js/screens/gallery.js', 'js/screens/werft.js', 'js/screens/eltern.js', 'js/screens/pause.js', 'js/screens/gate.js', 'js/screens/kartentisch.js',
   'content/words.json', 'content/sentences.json', 'content/phrases.json', 'content/stories.json', 'content/extras.json', 'content/seekarten.json', 'content/rechengeschichten.json', 'content/gruesse.json', 'content/lesetexte.json',
   'assets/audio/index.json', 'assets/audio/emphasis.json',

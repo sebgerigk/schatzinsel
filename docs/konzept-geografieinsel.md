@@ -782,3 +782,28 @@ Gebaut im Branch `claude/balloninsel-konzept`, Grundlage ist [panel-balloninsel.
 - Bild, Ansicht von oben und Zeichenkarte entstehen aus denselben Koordinaten und passen dadurch immer zusammen. Drei Täler, gespiegelt sechs; „Berg, See und Fluss“ benutzt sie auch. Berge von oben haben jetzt Grate und einen Gipfel mit Schnee, ein Weg führt über die Brücke, und die Tippflächen folgen der Zeichnung (Teil von V14).
 - In der Ballonfahrt ersetzt eine Aufgabe daraus diejenige aus „Berg, See und Fluss“.
 - Wer die Insel schon geschafft hatte, behält alle Stationen offen. Die Schatztruhe am Ende öffnet sich wieder, sobald die neue Station einen Stern hat.
+
+## 20. Balloninsel 2: deutlich schwieriger (30.12.2026)
+
+Rückmeldung nach dem Spielen: Die Insel ist viel zu einfach, der Schulweg trivial, „an der Palme vorbei“ nicht eindeutig, „Das ist ein Wald“ auch viel zu leicht. Zwölf Stationen haben neue Aufgaben. Einzelne Dinge benennen oder zuordnen kommt nicht mehr vor (Ausnahme: drei Einstiegsaufgaben bei „Von oben“).
+
+![Beispiele](mockups/balloninsel-2.jpg)
+
+| Station | Neu |
+|---|---|
+| Von oben | nach drei Einstiegsaufgaben ein gedeckter Tisch: erst vier Dinge in einer Reihe, dann fünf in zwei Reihen (hinten, vorne) |
+| Kokos Zimmer | ab Aufgabe 4 liegt der Plan verkehrt herum; Tür und Fenster helfen |
+| Die Insel von oben | Koko sitzt im Boot, vorne, hinten oder an der Seite: Welches Bild sieht er von dort? |
+| Kartenzeichen | selbst eine Karte zeichnen (ein Zeichen bleibt übrig); einen Weg aus drei oder vier Zeichen nach Gehör finden; Welches von vier Tälern zeigt die Karte? |
+| Dem Weg nach | „Nimm den Weg mit dem Brunnen.“ Jedes Ding steht auf einem Plätzchen, das an genau einem Weg hängt, und es gibt es nur einmal. Danach links, rechts, geradeaus aus Kokos Sicht mit zwei bis vier Kreuzungen; der gelbe Schnabel zeigt, wohin Koko schaut |
+| Wie ging der Weg? | drei Wege mit Bildern, drei mit Pfeilen |
+| Mein Schulweg | ein Planungsrätsel: neun Häuserblöcke, nur über Fussgängerstreifen, höchstens so viele Strassen wie nötig; Umwege, Bäckerei, Post, Baustelle. Neu beginnen ist frei, erst ein ganzer Umweg zählt als Fehler. Zufälliges Tippen führt in 1 bis 11 % der Fälle ans Ziel |
+| Wo wohnt das Tier? | Rätsel: Koko beschreibt ein Tier mit zwei Hinweisen, fünf stehen zur Wahl; danach sein Lebensraum |
+| Berg, See und Fluss | drei oder vier Dinge in einer Reihenfolge merken; „Was ist am weitesten weg vom Berg?“, gleiche Flussseite, wo der Fluss anfängt. Es kommen nur Fragen vor, bei denen die Abstände klar sind (nachgemessen) |
+| Wo ist Koko? | immer mit der verwechselbaren Stelle auf der anderen Seite; früher nur Kartenzeichen, drei statt zwei Aufgaben umgekehrt |
+| Die Schweiz von oben | bis zu sechs statt vier Kreise zur Wahl |
+| Ballonfahrt | nimmt die neuen Aufgaben auf |
+
+**Haus von oben:** Der First läuft jetzt überall von vorne nach hinten, passend zum Giebel im Seitenbild (auch auf der Inselkarte und im Dorf).
+
+**Schon gelöste Stationen** werden einmal zurückgesetzt (`UEBERARBEITET` in `js/content/stations.js`): Sterne weg, dafür gibt es dort wieder Münzen. Gesammelte Münzen, Gekauftes und erreichte Ehren-Schätze bleiben. „Reise durch Europa“ ist nicht betroffen.

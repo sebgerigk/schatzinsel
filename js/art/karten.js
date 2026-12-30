@@ -48,8 +48,9 @@ const OBEN = {
     <ellipse cx="29" cy="33" rx="4" ry="6.5" fill="${N1}"/><ellipse cx="29" cy="67" rx="4" ry="6.5" fill="${N1}"/>
     <ellipse cx="58" cy="50" rx="33" ry="22" fill="${N2}"/><ellipse cx="20" cy="50" rx="14" ry="11" fill="${N2}"/>
     <path d="M42 34 Q54 30 56 42 Q50 52 40 46Z M66 54 Q80 50 84 60 Q76 68 64 64Z" fill="${N3}" stroke="none"/><path d="M10 45 V47 M10 53 V55" stroke-width="3"/>`,
-  haus: () => `<rect x="12" y="18" width="76" height="64" fill="${N1}"/><path d="M12 50 H88" stroke-width="4"/>
-    <path d="M12 34 H88 M12 66 H88" stroke="${N3}" stroke-width="2.5"/><rect x="62" y="24" width="13" height="13" fill="${N3}"/>`,
+  // Im Seitenbild sieht man den Giebel: Der First läuft also von vorne nach hinten, der Kamin steht rechts davon.
+  haus: () => `<rect x="14" y="12" width="72" height="76" fill="${N1}"/><path d="M50 12 V88" stroke-width="4"/>
+    <path d="M32 12 V88 M68 12 V88" stroke="${N3}" stroke-width="2.5"/><rect x="62" y="24" width="13" height="13" fill="${N3}"/>`,
   // Nur als Planzeichen im Zimmer
   kiste: () => `<rect x="14" y="26" width="72" height="48" rx="4" fill="${N1}"/><path d="M30 26 V74 M70 26 V74" stroke="${N3}" stroke-width="6"/><rect x="45" y="64" width="10" height="10" rx="2" fill="${N3}"/>`,
   lampe: () => `<circle cx="50" cy="50" r="32" fill="${N2}"/><circle cx="50" cy="50" r="20" fill="none" stroke="${N3}" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="${N3}"/>`,
@@ -120,8 +121,8 @@ export function roomSvg(room) {
     <rect x="40" y="2" width="320" height="98" fill="#fde9bd"/>
     <path d="M2 2 H40 V100 L2 250Z" fill="#f6d9a0"/><path d="M398 2 H360 V100 L398 250Z" fill="#f6d9a0"/>
     <path d="M40 100 H360 L398 250 H2Z" fill="#e0b27a"/>${planks}
-    <rect x="106" y="20" width="60" height="50" rx="3" fill="#9fdcf0"/><path d="M136 20 V70 M106 45 H166" stroke-width="3"/>
-    <rect x="266" y="28" width="48" height="72" rx="3" fill="${WOOD}"/><circle cx="306" cy="66" r="3" fill="${GOLD}"/>
+    <g class="geo-anker"><rect x="106" y="20" width="60" height="50" rx="3" fill="#9fdcf0"/><path d="M136 20 V70 M106 45 H166" stroke-width="3"/></g>
+    <g class="geo-anker"><rect x="266" y="28" width="48" height="72" rx="3" fill="${WOOD}"/><circle cx="306" cy="66" r="3" fill="${GOLD}"/></g>
     ${things.map(t => {
       const w = (t.big ? 104 : 58) * t.s;
       return `<g class="geo-thing" data-k="${t.k}">${place(picture(t.k), t.sx - w / 2, t.sy - w * 0.86, w)}</g>`;
@@ -132,9 +133,10 @@ export function roomSvg(room) {
 /**
  * Der Plan von oben. Möbel als Planzeichen, kleine Dinge als gleiche Punkte.
  * opts.hide: Möbel, das (noch) fehlt · opts.empty: Plätze, die als gestrichelte Lücke erscheinen (zum Hineinlegen).
+ * opts.gedreht: Der Plan liegt verkehrt herum (halbe Drehung) – Tür und Fenster zeigen, wie er gehört.
  * Antippbar ist alles mit data-k (Möbel und Punkte) bzw. data-slot (Lücken).
  */
-export function planSvg(room, { hide = null, empty = [], dots = true } = {}) {
+export function planSvg(room, { hide = null, empty = [], dots = true, gedreht = false } = {}) {
   const items = room.items.filter(it => it.k !== hide).map(it => {
     const { px, py } = planPos(SLOTS[it.slot]);
     return `<g class="geo-spot" data-k="${it.k}"><circle cx="${px}" cy="${py}" r="40" fill="transparent" stroke="none"/>${place(obenSvg(it.k), px - 36, py - 36, 72)}</g>`;
@@ -147,10 +149,10 @@ export function planSvg(room, { hide = null, empty = [], dots = true } = {}) {
     const { px, py } = planPos(SLOTS[slot]);
     return `<g class="geo-spot geo-hole" data-slot="${slot}"><rect x="${px - 38}" y="${py - 38}" width="76" height="76" rx="10" fill="#fff" fill-opacity=".55" stroke="${N3}" stroke-width="3" stroke-dasharray="6 7"/></g>`;
   }).join('');
-  return `<svg class="geo-plan-svg" viewBox="0 0 400 260" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  return `<svg class="geo-plan-svg" viewBox="0 0 400 260" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"${gedreht ? ' transform="rotate(180 200 130)"' : ''}>
     <rect x="16" y="16" width="368" height="228" rx="4" fill="#fffaf0" stroke-width="8"/>
-    <path d="M98 16 H158" stroke="#9fdcf0" stroke-width="8"/><path d="M98 12 H158 M98 20 H158" stroke-width="2"/>
-    <path d="M280 16 H322" stroke="#fffaf0" stroke-width="10"/><path d="M280 16 V58 M280 58 A42 42 0 0 0 322 16" fill="none" stroke-width="2.5"/>
+    <g class="geo-anker"><path d="M98 16 H158" stroke="#9fdcf0" stroke-width="8"/><path d="M98 12 H158 M98 20 H158" stroke-width="2"/></g>
+    <g class="geo-anker"><path d="M280 16 H322" stroke="#fffaf0" stroke-width="10"/><path d="M280 16 V58 M280 58 A42 42 0 0 0 322 16" fill="none" stroke-width="2.5"/></g>
     ${holes}${items}${smalls}
   </g></svg>`;
 }
@@ -169,7 +171,7 @@ const seitenBild = k => k === 'turm' ? wrap(leuchtturm()) : picture(k);
 export const INSELDINGE = ['palme', 'haus', 'turm', 'stein', 'kiste', 'tanne'];
 const KARTE = {
   palme: () => `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="50" cy="26" rx="10" ry="24" transform="rotate(${a} 50 50)" fill="${G1}"/>`).join('')}<circle cx="50" cy="50" r="8" fill="${WOOD2}"/>`,
-  haus: () => `<rect x="16" y="22" width="68" height="56" fill="${RED}"/><path d="M16 50 H84" stroke-width="4"/><rect x="60" y="28" width="12" height="12" fill="${WOOD2}"/>`,
+  haus: () => `<rect x="20" y="18" width="60" height="64" fill="${RED}"/><path d="M50 18 V82" stroke-width="4"/><rect x="61" y="28" width="12" height="12" fill="${WOOD2}"/>`,
   turm: () => `<circle cx="50" cy="50" r="34" fill="#fff"/><circle cx="50" cy="50" r="24" fill="${RED}"/><circle cx="50" cy="50" r="11" fill="#ffe07a"/>`,
   stein: () => `<path d="M16 60 Q12 30 40 22 Q70 14 84 40 Q92 66 70 80 Q40 92 16 60Z" fill="${ROCK}"/><path d="M40 40 L50 52 L44 62" stroke="#7d8794" stroke-width="3"/>`,
   kiste: () => `<rect x="18" y="28" width="64" height="44" rx="4" fill="#b97a45"/><path d="M34 28 V72 M66 28 V72" stroke="${GOLD}" stroke-width="6"/>`,
@@ -193,8 +195,40 @@ export function panoramaSvg(things, cls = '') {
   </g></svg>`;
 }
 
-/** Dieselbe Insel von oben als Karte. */
-export function islandMapSvg(things, cls = '') {
+/** Was man vom Boot aus sieht: s = vom vorderen Ufer, n = von hinten, w = von links, o = von rechts. x wächst nach rechts, y nach vorne. */
+export const vomBoot = (things, von) => things.map(t => ({ ...t, ...{ s: { x: t.x, y: t.y }, n: { x: 1 - t.x, y: 1 - t.y }, o: { x: 1 - t.y, y: t.x }, w: { x: t.y, y: 1 - t.x } }[von] }));
+
+const BOOT_ORT = { s: [200, 242, 0], n: [200, 20, 180], w: [22, 130, 90], o: [378, 130, -90] };
+/** Kokos Boot am Ufer; gepunktete Linien zeigen, wohin Koko schaut. */
+const bootAufKarte = von => { const [x, y, d] = BOOT_ORT[von]; return `<g transform="translate(${x} ${y}) rotate(${d})"><path d="M-20 -22 L-64 -92 M0 -26 V-96 M20 -22 L64 -92" fill="none" stroke="#2f86d8" stroke-width="4.5" stroke-dasharray="2 10"/>
+  <path d="M-34 -8 Q0 -30 34 -8 Q0 16 -34 -8Z" fill="${WOOD}"/><circle cy="-8" r="11" fill="${RED}"/><path d="M-5 -17 L0 -27 L5 -17Z" fill="${GOLD}" stroke-width="2.5"/></g>`; };
+
+/**
+ * Ein Tisch von vorne mit Dingen darauf – und derselbe Tisch von oben (grau, wie bei „Von oben“).
+ * Haben die Dinge ein y (0 hinten, 1 vorne), stehen sie in zwei Reihen: Dann sieht man schräg auf die Tischplatte.
+ */
+export function tischSvg(things) {
+  const reihen = things.some(t => t.y !== undefined);
+  const platte = reihen ? `<path d="M52 150 V188 M348 150 V188" stroke-width="16"/><path d="M52 152 V186 M348 152 V186" stroke="${WOOD}" stroke-width="9"/><path d="M62 74 H338 L386 152 H14Z" fill="#c98f58"/><path d="M14 152 H386 V166 H14Z" fill="${WOOD}"/>`
+    : `<path d="M52 132 V186 M348 132 V186" stroke-width="16"/><path d="M52 134 V184 M348 134 V184" stroke="${WOOD}" stroke-width="9"/><rect x="16" y="118" width="368" height="20" rx="6" fill="${WOOD}"/>`;
+  const bild = t => {
+    if (!reihen) return place(seiteSvg(t.k), 58 + t.x * 284 - 37, 42, 78);
+    const w = t.y ? 76 : 58, mx = t.y ? 48 + t.x * 304 : 84 + t.x * 232;
+    return place(seiteSvg(t.k), mx - w / 2, (t.y ? 148 : 96) - w * 0.92, w);
+  };
+  return `<svg class="geo-pano-svg" viewBox="0 0 400 190" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect width="400" height="190" fill="#fdeccb" stroke="none"/>${platte}
+    ${[...things].sort((p, q) => (p.y || 0) - (q.y || 0)).map(t => `<g class="geo-thing" data-k="${t.k}">${bild(t)}</g>`).join('')}</g></svg>`;
+}
+export function tischObenSvg(things) {
+  const reihen = things.some(t => t.y !== undefined), w = reihen ? 68 : 84;
+  return `<svg class="geo-imap-svg" viewBox="0 0 400 190" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect width="400" height="190" fill="#f3ead6" stroke="none"/><rect x="14" y="${reihen ? 12 : 26}" width="372" height="${reihen ? 166 : 138}" rx="10" fill="#dcb98c"/>
+    ${things.map(t => `<g class="geo-thing" data-k="${t.k}">${place(obenSvg(t.k), 58 + t.x * 284 - w / 2, (reihen ? (t.y ? 136 : 54) : 95) - w / 2, w)}</g>`).join('')}</g></svg>`;
+}
+
+/** Dieselbe Insel von oben als Karte. boot: von welcher Seite Koko schaut (s, n, w, o). */
+export function islandMapSvg(things, cls = '', boot = null) {
   const size = things.length > 4 ? 62 : things.length > 3 ? 72 : 86;
   const items = things.map(t => {
     const mx = 60 + t.x * 280, my = 78 + t.y * 104;
@@ -204,7 +238,7 @@ export function islandMapSvg(things, cls = '') {
     <rect x="0" y="0" width="400" height="260" fill="${SEA}" stroke="none"/>
     <path d="M30 130 Q30 30 200 28 Q370 30 370 130 Q370 232 200 234 Q30 232 30 130Z" fill="${SAND}"/>
     <path d="M60 120 q8 -4 16 0 M300 170 q8 -4 16 0" stroke="#e9bf62" stroke-width="3" fill="none"/>
-    ${items}
+    ${items}${boot ? bootAufKarte(boot) : ''}
   </g></svg>`;
 }
 
@@ -229,33 +263,13 @@ export function gipfelOben(x, y, r) {
 
 const tree = (x, y, s = 1, fill = G2) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-8" width="6" height="10" fill="${WOOD2}"/><path d="M0 -44 L14 -20 H8 L18 -6 H-18 L-8 -20 H-14Z" fill="${fill}"/></g>`;
 
-// Bilder der echten Dinge (von der Seite)
-const ECHT = {
-  wald: () => `<path d="M2 86 Q50 76 98 86 V98 H2Z" fill="#a6d98b"/>${tree(24, 88, 1.1)}${tree(50, 84, 1.3, G1)}${tree(76, 88, 1.1)}${tree(38, 94, .9, G1)}${tree(64, 95, .9)}`,
-  see: () => `<path d="M2 50 Q26 34 50 46 Q74 30 98 46 V98 H2Z" fill="#a6d98b"/><ellipse cx="50" cy="72" rx="44" ry="18" fill="${SEA2}"/>
-    <path d="M30 70 q6 -4 12 0 M58 78 q6 -4 12 0" stroke="#fff" stroke-width="3"/><path d="M12 64 V52 M16 66 V50 M86 64 V54" stroke="${G2}" stroke-width="3"/>`,
-  fluss: () => `<rect x="2" y="30" width="96" height="68" fill="#a6d98b"/><path d="M44 30 Q30 50 46 64 Q60 78 30 98 H62 Q86 80 66 64 Q52 52 58 30Z" fill="${SEA2}"/>
-    ${tree(16, 56, .6)}${tree(84, 50, .6, G1)}`,
-  haus: () => innerOf(picture('haus')),
-  berg: () => `<path d="M2 92 L38 22 L56 52 L68 36 L98 92Z" fill="#8fa3c0"/><path d="M28 42 L38 22 L48 42 Q43 38 38 44 Q33 38 28 42Z" fill="#fff"/><path d="M2 92 H98" stroke-width="3"/>`,
-  bruecke: () => `<path d="M2 70 H98 V98 H2Z" fill="${SEA2}"/><path d="M4 50 H96 V60 H80 Q80 80 66 80 H34 Q20 80 20 60 H4Z" fill="#d9d2c4"/>
-    <path d="M4 50 H96" stroke-width="5"/><path d="M14 86 q6 -4 12 0 M70 90 q6 -4 12 0" stroke="#fff" stroke-width="3"/>`,
-  strasse: () => `<rect x="2" y="40" width="96" height="58" fill="#a6d98b"/><path d="M40 40 H60 L84 98 H16Z" fill="#9aa3ad"/><path d="M50 46 V54 M50 64 V74 M50 84 V96" stroke="#fff" stroke-width="4"/>`,
-  bahn: () => `<path d="M2 88 H98" stroke-width="5"/><path d="M8 82 V94 M24 82 V94 M40 82 V94 M56 82 V94 M72 82 V94 M88 82 V94" stroke="${WOOD2}" stroke-width="4"/>
-    <rect x="12" y="40" width="70" height="36" rx="6" fill="${RED}"/><rect x="20" y="46" width="16" height="14" rx="2" fill="#9fdcf0"/><rect x="42" y="46" width="16" height="14" rx="2" fill="#9fdcf0"/>
-    <path d="M30 40 V28 H70 V40" fill="none" stroke-width="3"/><path d="M50 28 L56 16 M50 28 L44 16" stroke-width="2.5"/>
-    <circle cx="28" cy="80" r="6" fill="#4a4a55"/><circle cx="66" cy="80" r="6" fill="#4a4a55"/>`,
-  kirche: () => `<rect x="18" y="52" width="46" height="40" fill="#fde9bd"/><path d="M12 54 L41 30 L70 54Z" fill="${WOOD}"/>
-    <rect x="66" y="34" width="20" height="58" fill="#fde9bd"/><path d="M62 36 L76 10 L90 36Z" fill="#2f86d8"/><path d="M76 10 V2 M72 5 H80" stroke-width="2.5"/>
-    <rect x="34" y="68" width="14" height="24" rx="7" fill="${WOOD2}"/><circle cx="76" cy="50" r="5" fill="${GOLD}"/>`,
-};
-// Kartenzeichen (flach, von oben; angelehnt an Schweizer Karten)
 const ZEICHEN = {
   wald: () => `<path d="M12 30 Q10 10 34 12 Q60 4 78 16 Q94 30 88 56 Q92 84 64 88 Q36 96 18 80 Q4 60 12 30Z" fill="#b8e0a0"/>
     ${[[30, 30], [54, 24], [72, 40], [36, 56], [60, 60], [44, 78], [72, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${G2}" stroke-width="2.5"/>`).join('')}`,
   see: () => `<path d="M14 46 Q12 18 44 16 Q80 14 86 44 Q92 78 56 84 Q18 88 14 46Z" fill="${SEA2}"/>`,
   fluss: () => `<path d="M10 92 Q30 70 46 56 Q62 42 54 26 Q48 14 62 4" fill="none" stroke-width="16"/><path d="M10 92 Q30 70 46 56 Q62 42 54 26 Q48 14 62 4" fill="none" stroke="${SEA2}" stroke-width="9"/>`,
   haus: () => `<rect x="34" y="34" width="32" height="32" fill="${RED}" stroke-width="4"/>`,
+  dorf: () => `${[[14, 20], [52, 12], [70, 46], [30, 54], [56, 72]].map(([x, y]) => `<rect x="${x}" y="${y}" width="22" height="22" fill="${RED}" stroke-width="3.5"/>`).join('')}`,
   berg: () => `<path d="M10 82 L50 16 L90 82Z" fill="#c9a27a"/><path d="M38 36 L50 16 L62 36 Q56 32 50 38 Q44 32 38 36Z" fill="#fff"/><path d="M50 16 L46 82 M50 16 L68 82" stroke="#9a7650" stroke-width="2.5"/>`,
   bruecke: () => `<path d="M42 0 V100 M58 0 V100" stroke="none"/><rect x="38" y="0" width="24" height="100" fill="${SEA2}" stroke="none"/>
     <rect x="0" y="40" width="100" height="20" fill="#fff"/><path d="M0 40 H100 M0 60 H100" stroke-width="3.5"/>
@@ -264,13 +278,18 @@ const ZEICHEN = {
   bahn: () => `<path d="M4 76 Q50 30 96 24" fill="none" stroke-width="6"/>${[[16, 66], [32, 52], [50, 41], [68, 32], [86, 27]].map(([x, y]) => `<path d="M${x - 4} ${y - 7} L${x + 4} ${y + 7}" stroke-width="3.5"/>`).join('')}`,
   kirche: () => `<rect x="36" y="44" width="28" height="28" fill="${INK}"/><path d="M50 16 V42 M40 26 H60" stroke-width="6"/>`,
 };
-export const ZEICHEN_ARTEN = Object.keys(ZEICHEN);
-export const echtSvg = k => wrap(ECHT[k]());
+/** Zeichen für die Wege. Das Dorf (mehrere Häuser) gibt es nur auf den Karten der Täler. */
+export const ZEICHEN_ARTEN = Object.keys(ZEICHEN).filter(k => k !== 'dorf');
 export const zeichenSvg = k => wrap(ZEICHEN[k]());
 
-/** Kleiner Kartenausschnitt aus Zeichen-Kacheln (4 × 3) für „Tippe auf alle …“. */
-export function tileSvg(k) {
-  return `<svg class="pic" viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="0" width="100" height="100" fill="#e3f2cf"/><g fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${ZEICHEN[k]()}</g></svg>`;
+/** Ein Weg von links nach rechts mit Kartenzeichen darauf: Koko am Anfang, ein Fähnchen am Ende. */
+export function zeichenWegSvg(folge) {
+  const w = 120 + folge.length * 116 + 60;
+  return `<svg class="geo-zw-svg" viewBox="0 0 ${w} 112" aria-hidden="true"><rect width="${w}" height="112" fill="#f4f1e4"/><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M56 56 H${w - 34}" stroke="#c9a56a" stroke-width="7" stroke-dasharray="2 14"/>
+    <circle cx="44" cy="56" r="25" fill="#fff"/><circle cx="44" cy="54" r="15" fill="${RED}"/><path d="M38 58 L44 68 L50 58Z" fill="${GOLD}" stroke-width="2.5"/><circle cx="38" cy="50" r="2.6" fill="${INK}" stroke="none"/><circle cx="50" cy="50" r="2.6" fill="${INK}" stroke="none"/>
+    ${folge.map((k, i) => `<g class="geo-zw" data-k="${k}"><rect x="${90 + i * 116}" y="8" width="96" height="96" rx="12" fill="#fffdf4"/>${place(zeichenSvg(k), 98 + i * 116, 16, 80)}</g>`).join('')}
+    <path d="M${w - 34} 92 V22" stroke-width="5"/><path d="M${w - 34} 22 L${w - 8} 33 L${w - 34} 45Z" fill="${GOLD}"/></g></svg>`;
 }
 
 export { palm };

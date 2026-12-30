@@ -107,7 +107,7 @@ export function talObenSvg(t, extra = '') {
   const see = line(shore(t.see)) + 'Z', fluss = line(curve(t.fluss)), weg = line(wegPunkte(t));
   const b = brueckenPlatz(t);
   const krone = ([x, y], i) => `<circle cx="${x + 5}" cy="${y + 5}" r="27" fill="#2a6b3a" stroke="none" opacity=".35"/><circle cx="${x}" cy="${y}" r="27" fill="${i % 3 === 1 ? G1 : G2}"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#1f6b38" stroke-width="2.5"/>`;
-  const dach = ([x, y], i) => { const [w, h] = i % 2 ? [42, 34] : [50, 34]; return `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" fill="#ea4630"/><path d="M${x - w / 2} ${y} H${x + w / 2}" stroke-width="3"/>`; };
+  const dach = ([x, y], i) => { const [w, h] = i % 2 ? [38, 38] : [38, 44]; return `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" fill="#ea4630"/><path d="M${x} ${y - h / 2} V${y + h / 2}" stroke-width="3"/>`; };   // First von vorne nach hinten, wie im Bild
   return rahmen(`<rect x="2" y="2" width="796" height="516" rx="26" fill="#a6d98b"/>
     ${ding('fluss', `${band(fluss, 74)}<path d="${fluss}" fill="none" stroke-width="24"/><path d="${fluss}" fill="none" stroke="${LAKE}" stroke-width="16"/>`, '', flussMitte(t))}
     ${ding('berg', t.berg.map(g => gipfelOben(...g)).join(''), flaeche(hull(t.berg, 12)), mitte(t.berg))}
@@ -117,6 +117,9 @@ export function talObenSvg(t, extra = '') {
     ${ding('wald', t.wald.map(krone).join(''), flaeche(hull(t.wald, 34)), mitte(t.wald))}
     ${ding('dorf', t.dorf.map(dach).join(''), flaeche(hull(t.dorf, 34)), mitte(t.dorf))}`, extra);
 }
+
+/** Die Mitte von Berg, Wald, See und Dorf. */
+export const talMitten = t => ({ berg: mitte(t.berg), wald: mitte(t.wald), see: [t.see[0], t.see[1]], dorf: mitte(t.dorf) });
 
 /** Nur mit Kartenzeichen (wie in Station „Kartenzeichen“). */
 export function talZeichenSvg(t, extra = '') {

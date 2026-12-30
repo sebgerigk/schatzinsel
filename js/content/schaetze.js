@@ -60,5 +60,7 @@ export const ACHIEVEMENTS = {
 export function achievement(key, state) {
   const a = ACHIEVEMENTS[key];
   const p = a.progress(state);
+  // Einmal erreicht, bleibt erreicht – auch wenn eine Insel neue Aufgaben bekommen hat und dort Sterne wegfielen.
+  if ((state.erreicht || {})[key]) p.have = p.want;
   return { ...a, have: Math.min(p.have, p.want), want: p.want, done: p.have >= p.want };
 }

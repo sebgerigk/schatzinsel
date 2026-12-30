@@ -74,3 +74,26 @@ export function tal(nr, flip = false) {
     orte: d.orte.map(o => ({ ...o, x: fx(o.x) })),
   };
 }
+
+/** Wald und Dorf tauschen ihren Platz (für „Welches Tal zeigt die Karte?“). */
+export function vertauscht(land) {
+  const mitte = l => l.reduce((m, p) => [m[0] + p[0] / l.length, m[1] + p[1] / l.length], [0, 0]);
+  const [w, d] = [mitte(land.wald), mitte(land.dorf)], schieb = (l, a, b) => l.map(([x, y]) => [x - a[0] + b[0], Math.max(66, Math.min(486, y - a[1] + b[1]))]);
+  return { ...land, wald: schieb(land.wald, w, d), dorf: schieb(land.dorf, d, w) };
+}
+
+/**
+ * Fragen zu den Tälern, bei denen die Karte eine klare Antwort gibt (nachgemessen: Mitte zu Mitte und Rand zu Rand).
+ * [Frage, richtige Antwort, die genannten Antworten]
+ */
+export const TAL_FRAGEN = [
+  { nah: [['nah_wald', 'dorf'], ['nah_see', 'dorf']], weit: [['weit_berg', 'dorf'], ['weit_dorf', 'berg']], fluss: [['seite_wald', 'dorf'], ['quelle', 'berg', 'geo_fluss_berg_see']] },
+  { nah: [['nah_wald', 'berg'], ['nah_dorf', 'see']], weit: [['weit_berg', 'dorf'], ['weit_see', 'wald']], fluss: [['seite_wald', 'berg'], ['seite_dorf', 'see'], ['quelle', 'see', 'geo_fluss_aus_see']] },
+  { nah: [['nah_wald', 'berg'], ['nah_dorf', 'see']], weit: [['weit_berg', 'dorf'], ['weit_see', 'wald']], fluss: [['seite_dorf', 'see'], ['quelle', 'berg', 'geo_fluss_berg']] },
+];
+/** Welche Dinge Koko in der Frage nennt – nur Tipps darauf zählen. */
+export const GENANNT = {
+  nah_wald: ['berg', 'see', 'dorf'], nah_see: ['berg', 'wald', 'dorf'], nah_dorf: ['berg', 'wald', 'see'],
+  weit_berg: ['wald', 'see', 'dorf'], weit_see: ['berg', 'wald', 'dorf'], weit_dorf: ['berg', 'wald', 'see'],
+  seite_wald: ['berg', 'dorf'], seite_dorf: ['wald', 'see'], quelle: ['berg', 'see', 'wald', 'dorf'],
+};
