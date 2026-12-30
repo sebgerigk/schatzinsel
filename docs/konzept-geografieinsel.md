@@ -4,6 +4,8 @@ Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschn
 
 ---
 
+> **Leitlinie für die ganze App (30.12.2026):** Der Lernweg darf in den Stoff der 2. Klasse führen. Wo dieses Konzept etwas nur deshalb als freiwillig einstuft, weil es über die 1. Klasse hinausgeht, gilt das nicht mehr. Schwieriges steht weiterhin am Ende und versperrt niemandem den Weg.
+
 ## Kurz gesagt (für Eltern)
 
 Auf der fünften Insel steigt Ihr Kind mit Koko in einen **Heissluftballon** und schaut sich die Welt **von oben** an. Genau darum geht es beim Kartenlesen: Was ich unten sehe (ein Eimer, ein Zimmer, eine Insel, eine Landschaft), sieht von oben anders aus, und eine Karte ist ein Bild von oben. Darauf baut alles auf:

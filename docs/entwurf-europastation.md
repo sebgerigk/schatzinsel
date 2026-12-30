@@ -12,7 +12,9 @@ Der Ballon steigt noch höher: Die Schweiz wird klein, Europa erscheint. Das Kin
 
 **Es wird kein Wissen abgefragt.** Länder und Flaggen gehören nicht zum Lehrplan der 1. Klasse. Form, Lage und „berührt sich“ stehen auf der Karte, das Kind muss nur hinschauen. Darin unterscheidet sich die Station von der älteren Idee „Rund um die Welt“ (Flaggen und Kontinente), die beim ersten Panel nur 1,3 von 5 Punkten bekam.
 
-**Empfehlung:** freiwillige Station im Gebiet Hafen, nach der Ballonfahrt. Darin sind sich alle drei Rollen des Panels einig: Der Stoff geht über die 1. Klasse hinaus und soll niemandem den Abschluss der Insel versperren.
+**Leitlinie (30.12.2026):** Der Lernweg darf generell in den Stoff der 2. Klasse führen.
+
+**Empfehlung, dieser Leitlinie angepasst:** eine normale, für alle sichtbare Station im Gebiet Hafen, **nach der Ballonfahrt**, ohne Schalter im Elternbereich. Das Panel hatte sie einhellig als freiwilliges Extra empfohlen, aus zwei Gründen. Der erste (geht über die 1. Klasse hinaus) fällt mit der Leitlinie weitgehend weg. Der zweite bleibt: Die Station soll niemandem den Abschluss der Insel versperren. Darum liegt sie hinter der Ballonfahrt, und die Schatztruhe öffnet sich auch ohne sie. Ländernamen und Flaggen gehören nach Einschätzung der Lehrerin (nicht am Lehrplan geprüft) sogar erst in den 2. Zyklus, also ab der 3. Klasse. Sie bleiben deshalb Beigabe und werden nie abgefragt.
 
 ---
 
@@ -87,7 +89,7 @@ Nebenbei gefunden und **in der App behoben**: Ein zweiter Finger beim Ziehen lie
 1. **Grüsse aufnehmen und prüfen lassen.** 35 Grüsse in gut 30 Sprachen. Die Mac-Stimmen decken nach meinem Wissen nicht alle ab (vermutlich fehlen etwa Albanisch, Mazedonisch, Serbisch, Tigrinya, Singhalesisch und Rätoromanisch). Am schönsten wären echte Stimmen aus der Familie oder Klasse. Die Schreibweise und Wortwahl sollten Muttersprachige bestätigen.
 2. **79 Sätze von Koko** als Sprach-Clips (42 davon sind Ländernamen).
 3. **Freie Wahl in die Runde einbauen:** Im Prototyp fängt sie den Zurück-Pfeil selbst ab. In der App sollte die Runde (`round.js`) die Sterne gutschreiben, bevor die freie Wahl beginnt.
-4. **Gebiet Hafen:** eine neue Szene und ein Schalter im Elternbereich (wie Teil 2 der Programmierinsel). Einfacher wäre, die Station ohne neue Szene ans Ende der Berge zu stellen; dann dürfte sie aber die Schatztruhe nicht sperren.
+4. **Gebiet Hafen:** eine neue Szene. Einfacher wäre, die Station ohne neue Szene ans Ende der Berge zu stellen. In beiden Fällen darf sie die Schatztruhe nicht sperren.
 5. **Auf dem iPad ausprobieren:** Läuft der Aufstieg flüssig, trifft der Finger kleine Länder, und versteht ein Kind „daneben“ und „berühren“?
 
 Die Karte stammt aus Natural Earth (gemeinfrei), vereinfacht auf rund 22 kB. Die App lädt dafür nichts nach.
