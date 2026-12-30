@@ -23,7 +23,7 @@ const OBEN = {
   tasse: () => `<path d="M80 40 Q98 40 98 50 Q98 60 80 60" stroke-width="5"/>
     <circle cx="48" cy="50" r="34" fill="${N1}"/><circle cx="48" cy="50" r="26" fill="${N2}"/>`,
   topf: () => `<rect x="4" y="44" width="16" height="12" rx="4" fill="${N3}"/><rect x="80" y="44" width="16" height="12" rx="4" fill="${N3}"/>
-    <circle cx="50" cy="50" r="34" fill="${N1}"/><circle cx="50" cy="50" r="27" fill="${N2}"/>`,
+    <circle cx="50" cy="50" r="34" fill="${N1}"/><circle cx="50" cy="50" r="27" fill="${N2}" stroke-width="2.5"/><circle cx="50" cy="50" r="7" fill="${N3}"/>`,
   ball: () => `<circle cx="50" cy="50" r="36" fill="${N1}"/><path d="M14 50 Q50 32 86 50 M50 14 Q34 50 50 86" stroke="${N3}" stroke-width="5"/>`,
   hut: () => `<circle cx="50" cy="50" r="43" fill="${N1}"/><circle cx="50" cy="50" r="25" fill="${N3}"/><circle cx="50" cy="50" r="19" fill="${N2}"/>`,
   schirm: () => {
@@ -38,13 +38,16 @@ const OBEN = {
   // quer wie das Seitenbild: Kissen links
   bett: () => `<rect x="4" y="24" width="92" height="52" rx="5" fill="${N2}"/><rect x="9" y="31" width="18" height="38" rx="7" fill="#fff"/>
     <rect x="34" y="24" width="62" height="52" rx="5" fill="${N1}"/><path d="M42 24 V76" stroke="${N3}" stroke-width="3"/>`,
-  auto: () => `<rect x="26" y="6" width="48" height="88" rx="16" fill="${N1}"/>
-    <path d="M32 30 Q50 22 68 30 L64 40 H36Z M34 70 H66 L68 80 Q50 86 32 80Z" fill="${N2}"/><rect x="36" y="42" width="28" height="26" rx="3" fill="${N3}"/>`,
-  schiff: () => `<path d="M50 4 Q80 30 76 70 Q74 94 50 96 Q26 94 24 70 Q20 30 50 4Z" fill="${N1}"/>
-    <path d="M40 30 V88 M60 30 V88" stroke="${N3}" stroke-width="2.5"/><path d="M26 50 H74" stroke-width="6"/><circle cx="50" cy="50" r="7" fill="${N3}"/>`,
-  kuh: () => `<ellipse cx="36" cy="16" rx="6" ry="4" fill="${N1}"/><ellipse cx="64" cy="16" rx="6" ry="4" fill="${N1}"/>
-    <path d="M50 86 Q58 94 54 99" stroke-width="3"/><ellipse cx="50" cy="56" rx="22" ry="32" fill="${N2}"/><ellipse cx="50" cy="18" rx="11" ry="10" fill="${N2}"/>
-    <path d="M38 40 Q46 36 50 46 Q44 54 36 50Z M56 62 Q66 58 68 70 Q60 76 54 70Z" fill="${N3}" stroke="none"/>`,
+  // Auto, Schiff und Kuh liegen gleich wie im Seitenbild (Auto und Schiff fahren nach rechts, die Kuh schaut nach links):
+  // So kippt das Seitenbild ohne Drehung in die Draufsicht.
+  auto: () => `<g transform="rotate(90 50 50)"><rect x="26" y="6" width="48" height="88" rx="16" fill="${N1}"/>
+    <path d="M32 30 Q50 22 68 30 L64 40 H36Z M34 70 H66 L68 80 Q50 86 32 80Z" fill="${N2}"/><rect x="36" y="42" width="28" height="26" rx="3" fill="${N3}"/></g>`,
+  schiff: () => `<g transform="rotate(90 50 50)"><path d="M50 4 Q80 30 76 70 Q74 94 50 96 Q26 94 24 70 Q20 30 50 4Z" fill="${N1}"/>
+    <path d="M40 30 V88 M60 30 V88" stroke="${N3}" stroke-width="2.5"/><path d="M26 50 H74" stroke-width="6"/><circle cx="50" cy="50" r="7" fill="${N3}"/></g>`,
+  kuh: () => `<path d="M88 50 Q96 46 98 38" stroke-width="3"/><path d="M22 38 Q24 28 15 25 M22 62 Q24 72 15 75" stroke-width="4"/>
+    <ellipse cx="29" cy="33" rx="4" ry="6.5" fill="${N1}"/><ellipse cx="29" cy="67" rx="4" ry="6.5" fill="${N1}"/>
+    <ellipse cx="58" cy="50" rx="33" ry="22" fill="${N2}"/><ellipse cx="20" cy="50" rx="14" ry="11" fill="${N2}"/>
+    <path d="M42 34 Q54 30 56 42 Q50 52 40 46Z M66 54 Q80 50 84 60 Q76 68 64 64Z" fill="${N3}" stroke="none"/><path d="M10 45 V47 M10 53 V55" stroke-width="3"/>`,
   haus: () => `<rect x="12" y="18" width="76" height="64" fill="${N1}"/><path d="M12 50 H88" stroke-width="4"/>
     <path d="M12 34 H88 M12 66 H88" stroke="${N3}" stroke-width="2.5"/><rect x="62" y="24" width="13" height="13" fill="${N3}"/>`,
   // Nur als Planzeichen im Zimmer
@@ -54,12 +57,28 @@ const OBEN = {
 };
 export const obenSvg = k => wrap(OBEN[k]());
 
-// Station 1: welche Dinge, mit welchem Seitenbild (pictures.js). round: von oben rund – ähnliche Dinge für schwerere Aufgaben.
+// Die Kuh ganz von der Seite (pictures.js zeigt nur ihren Kopf): Rücken und Flecken wie von oben, der Kopf links.
+const kuhSeite = () => `<path d="M88 44 Q97 54 94 70" stroke-width="3"/><path d="M92 68 q-1 8 3 9 q4 -3 1 -10Z" fill="#4a4a55" stroke-width="2"/>
+  <path d="M38 64 V91 M50 66 V91 M74 66 V91 M86 62 V91" stroke-width="8"/><path d="M38 66 V88 M50 66 V88 M74 66 V88 M86 62 V88" stroke="#fff" stroke-width="3.5"/>
+  <path d="M66 70 Q67 79 74 78 Q80 77 79 69Z" fill="#ffb3c6" stroke-width="2.5"/>
+  <path d="M30 46 Q32 34 46 35 H80 Q91 36 91 48 V60 Q90 71 78 71 H46 Q31 71 30 58Z" fill="#fff"/>
+  <path d="M42 35 H60 Q62 48 52 50 Q42 48 42 35Z M70 71 Q68 57 80 54 Q90 54 91 60 Q90 71 78 71Z" fill="#4a4a55" stroke="none"/>
+  <path d="M30 46 Q32 34 46 35 H80 Q91 36 91 48 V60 Q90 71 78 71 H46 Q31 71 30 58Z"/>
+  <path d="M18 24 Q12 18 14 11 M30 24 Q36 18 34 11" stroke-width="4"/><path d="M33 31 Q42 27 44 33 Q40 40 33 37Z" fill="#fff" stroke-width="2.5"/>
+  <path d="M14 27 Q25 18 35 28 Q39 44 30 54 Q18 59 11 50 Q9 37 14 27Z" fill="#fff"/><path d="M11 50 Q8 43 14 41 Q24 40 29 46 Q29 56 20 57 Q13 56 11 50Z" fill="#ffb3c6"/>
+  <circle cx="22" cy="34" r="3" fill="${INK}" stroke="none"/><circle cx="15" cy="49" r="1.8" fill="${INK}" stroke="none"/>`;
+export const seiteSvg = k => (k === 'kuh' ? wrap(kuhSeite()) : picture(k));
+
+/**
+ * Ein Ding als Würfel mit zwei Seiten: vorne das Seitenbild, obendrauf die Draufsicht. Mit der Klasse „oben“ kippt er
+ * nach vorne, und man sieht das Ding von oben (css/app.css, .geo-kipp).
+ */
+export const kippHtml = (k, oben = false) => `<div class="geo-kipp${oben ? ' oben' : ''}"><div class="geo-kipp-box"><div class="geo-kipp-seite">${seiteSvg(k)}</div><div class="geo-kipp-oben">${obenSvg(k)}</div></div></div>`;
+
+// Station 1: welche Dinge. round: von oben rund – ähnliche Dinge für schwerere Aufgaben.
 export const DINGE = {
-  eimer: { pic: 'eimer', round: true }, tasse: { pic: 'tasse', round: true }, topf: { pic: 'topf', round: true },
-  ball: { pic: 'ball', round: true }, hut: { pic: 'hut', round: true }, schirm: { pic: 'schirm', round: true },
-  baum: { pic: 'baum', round: true }, tisch: { pic: 'tisch' }, stuhl: { pic: 'stuhl' }, bett: { pic: 'bett' },
-  auto: { pic: 'auto' }, schiff: { pic: 'schiff' }, kuh: { pic: 'kuh' }, haus: { pic: 'haus' },
+  eimer: { round: true }, tasse: { round: true }, topf: { round: true }, ball: { round: true }, hut: { round: true },
+  schirm: { round: true }, baum: { round: true }, tisch: {}, stuhl: {}, bett: {}, auto: {}, schiff: {}, kuh: {}, haus: {},
 };
 // Dinge, die von oben überraschen – eines davon kommt schon in den leichten Aufgaben vor.
 export const UEBERRASCHUNG = ['kuh', 'schirm', 'baum', 'haus'];
@@ -187,6 +206,23 @@ export function islandMapSvg(things, cls = '') {
     <path d="M60 120 q8 -4 16 0 M300 170 q8 -4 16 0" stroke="#e9bf62" stroke-width="3" fill="none"/>
     ${items}
   </g></svg>`;
+}
+
+/**
+ * Ein Berg von oben: der Schnee mitten auf dem Gipfel, davon laufen Grate nach aussen; die eine Seite liegt im Schatten.
+ * (Für die Lebensraum-Karte und die Täler.)
+ */
+export function gipfelOben(x, y, r) {
+  // Grate: Winkel in Grad und Länge. Zwischen zwei Graten liegt ein Tal, dort reicht der Fels weniger weit hinaus.
+  const grate = [[-100, 1], [-38, 1.12], [22, 0.95], [88, 1.1], [150, 1], [205, 1.14]];
+  const at = (deg, d) => { const a = deg * Math.PI / 180; return [x + Math.cos(a) * d * r * 1.08, y + Math.sin(a) * d * r * 0.95].map(v => v.toFixed(1)).join(' '); };
+  const next = i => (i + 1 < grate.length ? grate[i + 1] : [grate[0][0] + 360, grate[0][1]]);
+  const mid = i => (grate[i][0] + next(i)[0]) / 2;
+  const shade = deg => { const c = Math.cos((deg + 135) * Math.PI / 180); return c > 0.45 ? '#c3cfe2' : c > -0.35 ? '#8fa3c0' : '#6379a0'; };
+  const facets = grate.map(([d, l], i) => `<path d="M${x} ${y} L${at(d, l)} L${at(mid(i), 0.8)}Z" fill="${shade((d + mid(i)) / 2)}"/><path d="M${x} ${y} L${at(mid(i), 0.8)} L${at(...next(i))}Z" fill="${shade((mid(i) + next(i)[0]) / 2)}"/>`).join('');
+  const ring = (a, b) => grate.map(([d, l], i) => `${at(d, l * a)} L${at(mid(i), b)}`).join(' L');
+  return `<g stroke="none">${facets}</g>${grate.map(([d, l]) => `<path d="M${x} ${y} L${at(d, l * 0.92)}" stroke="#4d6086" stroke-width="2.5"/>`).join('')}
+    <path d="M${ring(0.46, 0.24)}Z" fill="#fff" stroke="none"/><path d="M${ring(1, 0.8)}Z" fill="none"/>`;
 }
 
 /* ---------- Station 4: Kartenzeichen ---------- */

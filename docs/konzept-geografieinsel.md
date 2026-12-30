@@ -1,6 +1,6 @@
 # Konzept: Die Balloninsel (Arbeitstitel „Geografieinsel")
 
-Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), Etappe 4 (Extras) offen · Prüfung des gebauten Stands durch ein zweites Panel: [panel-balloninsel.md](panel-balloninsel.md)
+Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), nach einem zweiten Panel überarbeitet ([panel-balloninsel.md](panel-balloninsel.md), Abschnitt 19), Etappe 4 (Extras) offen
 
 ---
 
@@ -18,8 +18,8 @@ Nach jedem Gebiet **steigt der Ballon höher**: ein kurzes Flug-Zwischenspiel, u
 Wie überall:
 
 - **Ohne Lesen:** Bilder und Kokos Stimme; jede neue Aufgabenart erklärt Koko einmal mit einem kurzen Satz.
-- **11 Stationen** (plus 3 freiwillige), höchstens 7 pro Gebiet, die Gebiete öffnen sich nacheinander.
-- **Freundlich bei Fehlern:** Ein Fehltipp pro Aufgabe ist frei. Falsch Angetipptes wird grau und lässt sich nicht nochmals wählen. Hilfe kommt in Stufen, am Schluss zeigt Koko die Lösung. Es gibt keine Sackgasse.
+- **12 Stationen** (plus 3 freiwillige), höchstens 7 pro Gebiet, die Gebiete öffnen sich nacheinander.
+- **Freundlich bei Fehlern:** Wo ein Tipp genügt, zählt der erste (wie auf den anderen Inseln); bei Aufgaben mit mehreren Tipps ist ein Fehltipp frei. Falsch Angetipptes wird blass und lässt sich nicht nochmals wählen. Hilfe kommt in Stufen, am Schluss zeigt Koko die Lösung. Es gibt keine Sackgasse.
 - **Belohnung:** Sterne und Münzen wie gewohnt; neu in der Werft eine **Schweizer Flagge** fürs Schiff, eine **Kuhglocke** als Schiffsklang und als Ehren-Schatz ein **Heissluftballon**, der über der Schatzkarte schwebt.
 
 Ein Hinweis vorweg: Die Website des Lehrplans 21 (lehrplan21.ch und die kantonalen Fassungen) war aus der Arbeitsumgebung nicht erreichbar. Die Zuordnung in Abschnitt 1 stammt deshalb **aus meinem Wissen** über den Lehrplan und ist **nicht am Original geprüft**. Die Kompetenz-Codes sollte eine Lehrperson kurz gegenlesen.
@@ -191,6 +191,8 @@ Die Gebiete ersetzen nicht die Höhle und den Vulkan anderer Inseln, sondern kom
 ## 6. Gemeinsame Regeln für alle Stationen
 
 ### 6.1 Fair bei Fehlern
+
+> **Seit der Überarbeitung (Abschnitt 19) gilt:** Der freie Fehltipp bleibt nur bei Aufgaben mit mehreren Tipps. Bei Auswahlaufgaben, bei nur einer Kreuzung und bei nur einem Tier zählt der erste Tipp. Die Tabelle beschreibt den ersten Stand; die Hilfe in Stufen ist gleich geblieben.
 
 | | Was passiert |
 |---|---|
@@ -746,3 +748,35 @@ Gebaut im Branch `claude/balloninsel-konzept`: das Gebiet Berge mit den Statione
 - Wegbeschreibung: Koko redet nach einer Unterbrechung nicht mehr weiter, und Antippen von Koko wiederholt den Weg mit den richtigen Clips.
 - Wie ging der Weg?: Eine zu früh getippte Karte wird bis zum nächsten Platz grau. Vorher konnte ein Kind dieselbe falsche Karte endlos antippen.
 - 13"-iPad hoch: „Von oben“ und „Die Insel von oben“ ragen nicht mehr ins Deck. Kokos Satz zum Plan sagt nicht mehr „rechts“, weil der Plan im Hochformat darunter steht.
+
+---
+
+## 19. Überarbeitung nach dem zweiten Panel und neue Station „Wo ist Koko?“
+
+Gebaut im Branch `claude/balloninsel-konzept`, Grundlage ist [panel-balloninsel.md](panel-balloninsel.md) (Kürzel V1–V18, N1). Geprüft im Browser auf acht Formaten, **nicht auf dem iPad und nicht mit Kindern**.
+
+**Neue Dateien:** `js/content/taeler.js` (drei Täler als Daten), `js/art/taeler.js` (ein Tal als Bild, von oben und mit Kartenzeichen, Fähnchen, Koko), `js/games/geo-wo.js` (Station 10).
+
+**Reparieren**
+
+- **Eingabe (V1):** Kokos Frage kommt nicht mehr, wenn das Kind schon richtig getippt hat. Ein Fehltipp während der Anleitung zählt nicht. Nach einem Fehler gelten Tipps erst wieder, wenn Koko fertig ist, höchstens zwei Sekunden später. Eine neue Aufgabe nimmt in den ersten 0,45 Sekunden keine Tipps an (`round.js`, **gilt für alle Inseln**).
+- **Lautsprecher in jeder Station (V16)**; Antippen von Koko wiederholt immer die Frage. In „Wie ging der Weg?“ steht an dieser Stelle der Knopf zum nochmals Zuschauen.
+- **Schulweg (V2, V3):** Koko hält an jedem Fussgängerstreifen an, schaut nach beiden Seiten und sagt beim ersten Mal: „Halt! Warten. Schauen. Hören. Dann gehen.“ Die Frage heisst neu „Wo ist der Fussgängerstreifen?“. Bäckerei und Spielplatz stehen direkt am Weg, der Plan wird zufällig gespiegelt, keine zwei Aufgaben sind gleich, und das Auto steht auf einem Parkplatz.
+- **Dem Weg nach (V4, V5):** Nach einem Fehler öffnen sich die Bildkarten, und Koko sagt den Rest des Wegs nochmals; beim zweiten Fehler leuchtet die richtige Fussspur. Ein Tipp auf den Orientierungspunkt, das Ziel oder den Fussgängerstreifen zählt wie die Fussspur, wenn der Weg dorthin gerade abzweigt; sonst hüpft das Ding und lenkt den Blick auf die Fussspuren. Ab Aufgabe 4 nennt Koko das Ziel nicht mehr („Was findest du dort?“). Die Fussspuren sind blass, bis Koko den Weg einmal gesagt hat.
+- **Zustände (V8):** Richtig hat ein Häkchen und einen dicken grünen Rand, Hilfe einen pulsierenden orangen Rand, Falsches wird blass.
+
+**Ehrlich üben**
+
+- **Von oben (V12):** Koko kippt zum Einstieg einen Eimer in die Draufsicht. Als Hilfe und nach der richtigen Antwort kippt das gesuchte Ding. Die Kuh steht ganz da. In den Aufgaben 1–3 gibt es zwei runde und zwei eckige Antworten.
+- **Kokos Zimmer (V10):** Gesuchtes steht nie hinter einem Möbel; das fehlende Möbel lässt sich auch ziehen.
+- **Wie ging der Weg? (V6):** immer eine Bildkarte zu viel, und zwar von etwas, das deutlich abseits steht. Die Spur verschwindet nach dem Gehen und bleibt erst nach zwei Fehlern stehen.
+- **Die Schweiz (V9):** Zwei Rundflüge zeigen zuerst die Orte, dann fragt Koko in zufälliger Reihenfolge. Rundherum liegt beiges Land statt Blau.
+- **Der erste Tipp zählt (V7).** Nachgerechnet für ein Kind, das nur rät: Einen Stern gibt es in „Von oben“ noch in 12 % der Runden (vorher 64 %), in „Wo ist Koko?“ in 14 %, in „Wie ging der Weg?“ in 19 %, in „Mein Schulweg“ in 53 % und in „Dem Weg nach“ in 68 % (vorher rund 90 %). Bei den Wegen ist Raten also weiterhin recht erfolgreich, weil es an vielen Kreuzungen nur zwei Möglichkeiten gibt und ein Fehltipp frei ist.
+
+**Neue Station 10 · „Wo ist Koko?“ (N1)**
+
+- Links steht Koko im Tal, rechts stecken drei bis vier gleiche Fähnchen auf der Karte. Aufgaben 1–2: verschiedene Dinge · 3–4: dasselbe Ding, andere Seite · 5–6: nur Kartenzeichen · 7–8: von der Karte zum Bild.
+- Hilfe: Koko fragt nach dem, was daneben ist, oder nach der Seite („Der See stimmt. Aber auf welcher Seite vom See ist es?“) → zwei Nachbardinge leuchten in Bild und Karte → Koko fliegt hin.
+- Bild, Ansicht von oben und Zeichenkarte entstehen aus denselben Koordinaten und passen dadurch immer zusammen. Drei Täler, gespiegelt sechs; „Berg, See und Fluss“ benutzt sie auch. Berge von oben haben jetzt Grate und einen Gipfel mit Schnee, ein Weg führt über die Brücke, und die Tippflächen folgen der Zeichnung (Teil von V14).
+- In der Ballonfahrt ersetzt eine Aufgabe daraus diejenige aus „Berg, See und Fluss“.
+- Wer die Insel schon geschafft hatte, behält alle Stationen offen. Die Schatztruhe am Ende öffnet sich wieder, sobald die neue Station einen Stern hat.

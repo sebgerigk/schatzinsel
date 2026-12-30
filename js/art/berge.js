@@ -1,9 +1,8 @@
-// Balloninsel, Gebiet Berge: Szene (Alpweide), ein Tal in drei Ansichten (Bild, von oben, Kartenzeichen),
-// die Schweiz von oben und die Werft-Bilder (Ballon, Kuhglocke).
+// Balloninsel, Gebiet Berge: Szene (Alpweide), die Schweiz von oben und die Werft-Bilder (Ballon, Kuhglocke).
+// Die Täler stehen in taeler.js.
 import { INK } from '../engine/util.js';
 import { picture } from './pictures.js';
 import { palm, fir, mountain, balloon, swissFlag } from './world.js';
-import { zeichenSvg } from './karten.js';
 import { tierSvg } from './wege.js';
 import { UMRISS, SEEN, FLUESSE } from '../content/schweiz.js';
 
@@ -44,76 +43,6 @@ export function bergeSceneSvg() {
 /** Kleines Bild für den Wegweiser ins Gebiet Berge (signSvg in island.js). */
 export const SIGN_BERGE = `<path d="M44 52 L60 26 L76 52Z" fill="${ROCK}"/><path d="M55 34 L60 26 L65 34 Q60 32 55 34Z" fill="#fff"/>`;
 
-/* ---------- Ein Tal in drei Ansichten ---------- */
-
-// Tippflächen (unsichtbar) je Ansicht; die Brücke liegt zuoberst
-const TAL_DINGE = ['berg', 'wald', 'see', 'fluss', 'dorf', 'bruecke'];
-export { TAL_DINGE };
-
-const hitRect = (k, x, y, w, h) => `<rect class="geo-spot geo-tal" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="none"/>`;
-const hitPath = (k, d, w) => `<path class="geo-spot geo-tal" data-k="${k}" d="${d}" fill="none" stroke="transparent" stroke-width="${w}"/>`;
-const hitCircle = (k, x, y, r) => `<circle class="geo-spot geo-tal" data-k="${k}" cx="${x}" cy="${y}" r="${r}" fill="transparent" stroke="none"/>`;
-const mirror = (flip, inner) => (flip ? `<g transform="translate(800 0) scale(-1 1)">${inner}</g>` : inner);
-
-/** Das Tal als Bild (von vorne, wie vom Ballon aus gesehen). */
-export function talBildSvg({ flip = false } = {}) {
-  const river = 'M190 300 Q250 360 330 380 Q400 395 420 430';
-  const houses = [[600, 420, 66], [668, 402, 60], [730, 428, 66], [650, 466, 70]].map(([x, y, w]) => place(picture('haus'), x - w / 2, y - w, w)).join('');
-  const firs = [[560, 330, 0.75], [610, 300, 0.6, 1], [660, 335, 0.8], [710, 305, 0.65, 1], [760, 335, 0.75], [590, 355, 0.55, 1]].map(([x, y, s, k]) => fir(x, y, s, k ? G1 : G2)).join('');
-  return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(mirror(flip, `
-    <rect x="2" y="2" width="796" height="516" rx="26" fill="#dff4fb" stroke="none"/>
-    ${mountain(150, 300, 280, 250)}${mountain(290, 300, 200, 180, ROCK2)}
-    <path d="M2 296 Q300 270 520 290 Q700 300 798 286 V492 Q798 518 772 518 H28 Q2 518 2 492Z" fill="#a6d98b"/>
-    ${firs}
-    <path d="${river}" fill="none" stroke-width="30"/><path d="${river}" fill="none" stroke="${LAKE}" stroke-width="22"/>
-    <ellipse cx="440" cy="455" rx="170" ry="44" fill="${LAKE}"/><path d="M400 452 q10 -6 20 0 M480 462 q10 -6 20 0" fill="none" stroke="#fff" stroke-width="3"/>
-    <g transform="translate(318 377) rotate(18)"><rect x="-34" y="-14" width="68" height="28" rx="3" fill="${WOOD}"/><path d="M-36 -16 H36 M-36 16 H36" stroke-width="5"/></g>
-    ${houses}
-    ${hitRect('berg', 20, 40, 360, 250)}${hitRect('wald', 530, 190, 260, 160)}
-    <ellipse class="geo-spot geo-tal" data-k="see" cx="440" cy="455" rx="175" ry="50" fill="transparent" stroke="none"/>
-    ${hitRect('dorf', 560, 340, 220, 150)}${hitPath('fluss', river, 46)}${hitCircle('bruecke', 318, 377, 42)}`))}</svg>`;
-}
-
-/** Dasselbe Tal von oben. */
-export function talObenSvg({ flip = false } = {}) {
-  const river = 'M230 230 Q260 300 320 320 Q390 345 410 370';
-  const peak = (x, y, r) => `<path d="M${x - r} ${y + r * .2} Q${x - r * .8} ${y - r * .8} ${x} ${y - r} Q${x + r * .9} ${y - r * .7} ${x + r} ${y + r * .1} Q${x + r * .6} ${y + r} ${x - r * .1} ${y + r * .9} Q${x - r * .8} ${y + r * .8} ${x - r} ${y + r * .2}Z" fill="${ROCK}"/>
-    <path d="M${x - r * .5} ${y - r * .45} Q${x - r * .1} ${y - r * .75} ${x + r * .35} ${y - r * .55} Q${x + r * .1} ${y - r * .25} ${x - r * .5} ${y - r * .45}Z" fill="#fff"/>`;
-  const crowns = [[590, 90, 28], [650, 80, 24], [710, 100, 30], [760, 80, 22], [620, 150, 26], [690, 160, 28], [750, 150, 24], [600, 215, 22], [670, 220, 26], [740, 215, 22]]
-    .map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 2 ? G1 : G2}"/>`).join('');
-  const roofs = [[600, 350, 50, 36], [670, 340, 46, 40], [730, 370, 40, 36], [620, 420, 56, 40], [700, 430, 48, 36]]
-    .map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d98a6a"/><path d="M${x} ${y + h / 2} H${x + w}" stroke-width="3"/>`).join('');
-  return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(mirror(flip, `
-    <rect x="2" y="2" width="796" height="516" rx="26" fill="#a6d98b"/>
-    <path d="M30 20 H380 Q390 160 330 230 Q200 270 40 250Z" fill="#c8e6a0" stroke="none"/>
-    ${peak(110, 100, 60)}${peak(225, 80, 54)}${peak(310, 140, 42)}${peak(160, 190, 38)}
-    ${crowns}
-    <path d="${river}" fill="none" stroke-width="22"/><path d="${river}" fill="none" stroke="${LAKE}" stroke-width="14"/>
-    <path d="M330 400 Q330 360 410 360 Q520 360 540 410 Q550 470 450 478 Q340 480 330 400Z" fill="${LAKE}"/>
-    <g transform="translate(292 312) rotate(28)"><rect x="-26" y="-12" width="52" height="24" rx="3" fill="${WOOD}"/><path d="M-28 -14 H28 M-28 14 H28" stroke-width="4"/></g>
-    ${roofs}
-    ${hitRect('berg', 30, 20, 350, 230)}${hitRect('wald', 550, 50, 240, 200)}
-    <path class="geo-spot geo-tal" data-k="see" d="M330 400 Q330 360 410 360 Q520 360 540 410 Q550 470 450 478 Q340 480 330 400Z" fill="transparent" stroke="none"/>
-    ${hitRect('dorf', 580, 320, 200, 170)}${hitPath('fluss', river, 46)}${hitCircle('bruecke', 292, 312, 40)}`))}</svg>`;
-}
-
-/** Dasselbe Tal nur mit Kartenzeichen (wie Station 4). */
-export function talZeichenSvg({ flip = false } = {}) {
-  const river = 'M230 230 Q260 300 320 320 Q390 345 410 370';
-  const z = (k, x, y, w) => place(zeichenSvg(k), x - w / 2, y - w / 2, w);
-  return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(mirror(flip, `
-    <rect x="2" y="2" width="796" height="516" rx="26" fill="#f4f1e4"/>
-    ${z('berg', 120, 100, 110)}${z('berg', 250, 90, 100)}${z('berg', 170, 190, 80)}
-    ${z('wald', 670, 150, 210)}
-    <path d="${river}" fill="none" stroke="${LAKE}" stroke-width="9"/>
-    <path d="M330 400 Q330 360 410 360 Q520 360 540 410 Q550 470 450 478 Q340 480 330 400Z" fill="${LAKE}" stroke-width="3"/>
-    <g transform="translate(292 312) rotate(28)"><rect x="-26" y="-9" width="52" height="18" fill="#fff" stroke-width="3"/><path d="M-30 -14 Q-24 -9 -30 -4 M30 -14 Q24 -9 30 -4 M-30 14 Q-24 9 -30 4 M30 14 Q24 9 30 4" fill="none" stroke-width="3"/></g>
-    ${[[610, 360], [660, 350], [700, 380], [630, 420], [690, 430], [740, 410]].map(([x, y]) => `<rect x="${x}" y="${y}" width="24" height="24" fill="#ea4630" stroke-width="3"/>`).join('')}
-    ${hitRect('berg', 30, 20, 350, 230)}${hitRect('wald', 550, 50, 240, 200)}
-    <path class="geo-spot geo-tal" data-k="see" d="M330 400 Q330 360 410 360 Q520 360 540 410 Q550 470 450 478 Q340 480 330 400Z" fill="transparent" stroke="none"/>
-    ${hitRect('dorf', 580, 320, 200, 170)}${hitPath('fluss', river, 46)}${hitCircle('bruecke', 292, 312, 40)}`))}</svg>`;
-}
-
 /* ---------- Die Schweiz von oben ---------- */
 
 // Gipfel in den Alpen und Hügel im Jura (Kartenraster der Umrechnung)
@@ -137,13 +66,21 @@ export const BILDER_CH = {
   bundeshaus: () => `<rect x="10" y="50" width="80" height="42" fill="#e9dcc0"/><path d="M30 50 Q50 18 70 50Z" fill="#5fae7a"/><path d="M50 22 V12" stroke-width="3"/>
     ${[22, 38, 54, 70].map(x => `<rect x="${x}" y="60" width="8" height="20" fill="#9fdcf0"/>`).join('')}`,
   palme: () => palm(48, 96, 0.52),
+  // Der Genfersee sieht aus wie ein Gipfeli; auf dem Bodensee fährt ein Segelschiff.
+  gipfeli: () => `<path d="M8 74 Q4 42 30 26 Q50 16 70 26 Q96 42 92 74 Q88 84 78 76 Q76 58 62 52 Q50 48 38 52 Q24 58 22 76 Q12 84 8 74Z" fill="#e0a04c"/>
+    <path d="M26 30 Q34 40 34 53 M46 21 Q50 34 48 49 M68 25 Q64 38 64 53 M86 46 Q76 50 73 64 M14 46 Q24 50 27 64" stroke="#a8692a" stroke-width="3.5"/>`,
+  segel: () => `<path d="M2 74 q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V96 H2Z" fill="${LAKE}"/><path d="M24 66 H78 L68 80 H34Z" fill="${WOOD}"/>
+    <path d="M52 66 V10" stroke-width="4.5"/><path d="M56 14 Q80 36 80 58 H56Z" fill="#fff"/><path d="M47 22 Q32 40 28 58 H47Z" fill="#e8312a"/>`,
   haus: () => `<rect x="18" y="48" width="64" height="44" fill="#fde9bd"/><path d="M8 50 L50 14 L92 50Z" fill="#2f86d8"/>
     <rect x="42" y="64" width="16" height="28" rx="2" fill="${WOOD}"/><path d="M50 40 q-8 -8 0 -12 q8 4 0 12Z" fill="#ff6f91" stroke-width="2.5"/>`,
 };
 export const bildChSvg = k => wrap(BILDER_CH[k]());
 
+/** Ein kleines Bild auf der Karte, das auf seinem Ort steht. */
+export const chIcon = (k, x, y, w = 68) => `<g class="geo-ch-icon" data-k="${k}">${place(bildChSvg(k), x - w / 2, y - w / 2, w)}</g>`;
+
 /**
- * Die Schweiz. spots: [{ k, x, y }] Tippkreise · icons: [{ k, x, y }] kleine Bilder auf der Karte · balloon: [x, y].
+ * Die Schweiz; rundherum liegt beiges Land (kein Blau – sie ist keine Insel). spots: [{ k, x, y }] Tippkreise · icons: [{ k, x, y }] kleine Bilder auf der Karte · balloon: [x, y].
  */
 export function schweizSvg({ spots = [], icons = [], balloon: b = null } = {}) {
   const rivers = Object.values(FLUESSE).flat().map(d => `<path d="${d}" fill="none" stroke="${LAKE}" stroke-width="5"/>`).join('');
@@ -152,13 +89,13 @@ export function schweizSvg({ spots = [], icons = [], balloon: b = null } = {}) {
   const hills = JURA.map(([x, y]) => `<path d="M${x - 20} ${y + 8} Q${x} ${y - 18} ${x + 20} ${y + 8}Z" fill="#7fbf6a" stroke-width="2.5"/>`).join('');
   return `<svg class="geo-map geo-ch" viewBox="0 0 800 520" aria-hidden="true">
     <defs><clipPath id="chClip"><path d="${UMRISS}"/></clipPath></defs>${group(`
-    <rect x="2" y="2" width="796" height="516" rx="26" fill="#dff4fb" stroke="none"/>
+    <rect x="2" y="2" width="796" height="516" rx="26" fill="#efe2c4" stroke="none"/>
     <path d="${UMRISS}" fill="#c4e7a8"/>
     <g clip-path="url(#chClip)">${rivers}</g>
     ${hills}${peaks}${lakes}
     <path d="${UMRISS}" fill="none" stroke-width="5"/>
-    ${icons.map(i => `<g class="geo-ch-icon" data-k="${i.k}">${place(bildChSvg(i.k), i.x - 34, i.y - 60, 68)}</g>`).join('')}
-    ${spots.map(s => `<g class="geo-spot geo-ch-spot" data-k="${s.k}"><circle cx="${s.x}" cy="${s.y}" r="38" fill="#fff" fill-opacity=".22" stroke-width="4" stroke-dasharray="7 8"/></g>`).join('')}
+    ${icons.map(i => chIcon(i.k, i.x, i.y)).join('')}
+    ${spots.map(s => `<g class="geo-spot geo-ch-spot" data-k="${s.k}" data-m="${s.x + 28} ${s.y - 28}"><circle cx="${s.x}" cy="${s.y}" r="38"/></g>`).join('')}
     ${b ? `<g class="geo-ch-balloon" style="transform: translate(${b[0]}px, ${b[1]}px)"><g transform="translate(0 -70)">${balloon(0, 0, 0.42)}</g></g>` : ''}`)}</svg>`;
 }
 

@@ -158,54 +158,82 @@ export function makeWegKarte({ forks, lockvogel = false }) {
   return null;
 }
 
-/** Was Koko sagt und welche Bildkarten oben stehen: Orientierungspunkte, Brücken, das Ziel. */
-export function describe(map) {
+/**
+ * Was Koko sagt und welche Bildkarten oben stehen: Orientierungspunkte, Brücken, das Ziel.
+ * geheim: Das Ziel wird nicht genannt („Was findest du dort?“) – sonst genügt es, sich das letzte Wort zu merken.
+ */
+export function describe(map, { geheim = false } = {}) {
   const items = [];
   for (let i = 1; i < map.route.length; i++) {
     const e = edgeOf(map, map.route[i - 1], map.route[i]);
     if (e.bridge) items.push({ k: 'bruecke', say: 'geo_weg_bruecke', edge: e.id });
     else if (e.lm) items.push({ k: e.lm, say: 'geo_weg_vorbei_' + e.lm, edge: e.id });
   }
-  const dest = map.places.find(p => p.node === map.goal).k;
-  items.push({ k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
+  const dest = goalOf(map);
+  items.push(geheim ? { k: 'frage', say: 'geo_weg_was', node: map.goal } : { k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
   return items;
 }
 
-/* ---------- Quartier für den Schulweg (ein fester Plan, die Aufgaben wechseln) ---------- */
+/** Was am Ziel steht. */
+export const goalOf = map => map.places.find(p => p.node === map.goal).k;
+
+/**
+ * Die falsche Bildkarte für „Wie ging der Weg?“: etwas auf der Karte, das deutlich weiter weg vom Weg steht als die
+ * Orientierungspunkte daran – sonst wäre „Da sind wir nicht vorbeigekommen“ ungerecht. nah: das Nächste davon, sonst das Fernste.
+ */
+export function strayCard(map, nah) {
+  const way = map.route.slice(1).flatMap((n, i) => { const e = edgeOf(map, map.route[i], n); return Array.from({ length: 21 }, (_, k) => onEdge(e, k / 20)); });
+  const dist = (x, y) => Math.min(...way.map(p => Math.hypot(p.x - x, p.y - y)));
+  const used = new Set(describe(map).map(it => it.k));
+  const far = [...map.edges.filter(e => e.lm).map(e => ({ k: e.lm, d: dist(e.lx, e.ly) })), ...map.places.map(p => ({ k: p.k, d: dist(p.x, p.y - 26) }))]
+    .filter(c => !used.has(c.k) && c.d > 115).sort((a, b) => a.d - b.d);
+  return far.length ? (nah ? far[0] : far[far.length - 1]).k : null;
+}
+
+/* ---------- Quartier für den Schulweg (ein Plan, auch gespiegelt; die Aufgaben wechseln) ---------- */
 
 const QUARTIER = {
-  nodes: { H: [150, 440], a: [300, 440], b: [490, 440], c: [300, 350], d: [490, 350], e: [300, 200], f: [490, 200], P: [650, 440], S: [650, 160], Bk: [170, 200] },
+  nodes: { H: [150, 440], a: [300, 440], b: [490, 440], c: [300, 350], d: [490, 350], e: [300, 200], f: [490, 200], S: [650, 160] },
   // cross: Kante führt über eine Strasse (X1 … X5)
-  edges: [['H', 'a'], ['a', 'b', 'X1'], ['a', 'c'], ['b', 'd'], ['b', 'P'], ['c', 'd', 'X2'], ['c', 'e', 'X3'], ['d', 'f', 'X4'], ['e', 'f', 'X5'], ['e', 'Bk'], ['f', 'S']],
+  edges: [['H', 'a'], ['a', 'b', 'X1'], ['a', 'c'], ['b', 'd'], ['c', 'd', 'X2'], ['c', 'e', 'X3'], ['d', 'f', 'X4'], ['e', 'f', 'X5'], ['f', 'S']],
+  // Bäckerei und Spielplatz stehen an einer Ecke direkt am Weg: „vorbei“ und „bis zur“ stimmen beide.
+  places: [['haus', 'H', 150, 440], ['schule', 'S', 650, 160], ['spielplatz', 'b', 578, 474], ['baeckerei', 'e', 220, 204]],
 };
+/** Bis hierhin (0 = Trottoir) geht Koko am Strassenrand, bevor es über die Strasse geht. */
+export const STRASSENRAND = 0.2;
 
-export function makeQuartier({ zebras, route, extra = [] }) {
-  const nodes = QUARTIER.nodes;
+export function makeQuartier({ zebras, route }, flip = false) {
+  const fx = x => (flip ? 800 - x : x);
+  const nodes = Object.fromEntries(Object.entries(QUARTIER.nodes).map(([k, [x, y]]) => [k, [fx(x), y]]));
   const edges = QUARTIER.edges.map(([u, v, cross], i) => {
     const a = nodes[u], b = nodes[v];
     return { id: cross || 'w' + i, u, v, a, b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cross: !!cross, zebra: !!cross && zebras.includes(cross) };
   });
-  const places = [['H', 'haus'], ['S', 'schule'], ['P', 'spielplatz'], ['Bk', 'baeckerei']].map(([n, k]) => ({ k, node: n, x: nodes[n][0], y: nodes[n][1] }));
-  return { nodes, edges, places, start: 'H', route, goal: route[route.length - 1], extra };
+  const places = QUARTIER.places.map(([k, node, x, y]) => ({ k, node, x: fx(x), y }));
+  return { nodes, edges, places, start: 'H', route, goal: route[route.length - 1], flip };
 }
 
-/** Wegbeschreibung im Quartier: Fussgängerstreifen, die Bäckerei (wenn gewünscht), das Ziel. */
-export function describeQuartier(map, { baeckerei = false } = {}) {
+/** Wegbeschreibung im Quartier: Fussgängerstreifen oder das, woran der Weg vorbeiführt, dann das Ziel. */
+export function describeQuartier(map, vorbei = null) {
   const items = [];
   for (let i = 1; i < map.route.length; i++) {
     const e = edgeOf(map, map.route[i - 1], map.route[i]);
-    if (e.zebra && !baeckerei) items.push({ k: 'streifen', say: 'geo_weg_streifen', edge: e.id });
-    if (baeckerei && map.route[i] === 'e') items.push({ k: 'baeckerei', say: 'geo_weg_vorbei_baeckerei', node: 'e' });
+    if (vorbei) { if (map.places.some(p => p.k === vorbei && p.node === map.route[i])) items.push({ k: vorbei, say: 'geo_weg_vorbei_' + vorbei, node: map.route[i] }); }
+    else if (e.zebra) items.push({ k: 'streifen', say: 'geo_weg_streifen', edge: e.id });
   }
-  const dest = map.places.find(p => p.node === map.goal).k;
+  const dest = goalOf(map);
   items.push({ k: dest, say: 'geo_weg_bis_' + dest, node: map.goal });
   return items;
 }
 
+const UNTEN = ['H', 'a', 'b', 'd', 'f', 'S'], OBEN = ['H', 'a', 'c', 'e', 'f', 'S'], ALLE = ['X1', 'X3', 'X4', 'X5'];
 export const QUARTIER_WEGE = {
-  spielplatz: { route: ['H', 'a', 'b', 'P'], zebras: ['X1'] },
-  baeckerei: { route: ['H', 'a', 'c', 'e', 'Bk'], zebras: ['X3'] },
-  rechts: { route: ['H', 'a', 'b', 'd', 'f', 'S'], zebras: ['X1', 'X4'] },
-  links: { route: ['H', 'a', 'c', 'e', 'f', 'S'], zebras: ['X3', 'X5'] },
-  umweg: { route: ['H', 'a', 'c', 'e', 'f', 'S'], zebras: ['X1', 'X3', 'X4', 'X5'] },
+  spielplatz: { route: ['H', 'a', 'b'], zebras: ['X1'] },
+  baeckerei: { route: ['H', 'a', 'c', 'e'], zebras: ['X3'] },
+  // Zur Schule führt nur eine Reihe von Fussgängerstreifen …
+  unten: { route: UNTEN, zebras: ['X1', 'X4'] },
+  oben: { route: OBEN, zebras: ['X3', 'X5'] },
+  // … oder es gibt überall welche, und das Kind muss zuhören, woran der Weg vorbeiführt.
+  'am-spielplatz': { route: UNTEN, zebras: ALLE, vorbei: 'spielplatz' },
+  'an-der-baeckerei': { route: OBEN, zebras: ALLE, vorbei: 'baeckerei' },
 };

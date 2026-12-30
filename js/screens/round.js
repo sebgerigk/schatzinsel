@@ -87,11 +87,11 @@ register('round', (el, { island, idx }) => {
         if (target) burst(target);
         await Promise.all([withTimeout(koko.say(say || pick(P('praise'))), 5000), wait(900)]);
       },
-      /** Falsche Antwort: sanfter Hinweis, kein Punktabzug-Drama. silent: das Spiel spricht selbst. */
+      /** Falsche Antwort: sanfter Hinweis, kein Punktabzug-Drama. silent: das Spiel spricht selbst. Endet, wenn Koko fertig ist. */
       wrong({ target, say, silent = false } = {}) {
         sfx('wrong');
         shake(target);
-        if (!silent) koko.say(say || pick(P('retry')));
+        return silent ? Promise.resolve() : koko.say(say || pick(P('retry')));
       },
       done(ok, { best = false } = {}) {
         if (!alive) return;
@@ -112,8 +112,11 @@ register('round', (el, { island, idx }) => {
     if (i >= tasks.length) return finish();
     dots[i].classList.add('now');
     area.innerHTML = '';
-    const wrap = h('<div class="task"></div>');
+    // Kurz nicht antippbar: Ein zweiter Tipp nach dem Treffer gilt sonst schon der neuen Aufgabe.
+    const wrap = h('<div class="task fresh"></div>');
     area.appendChild(wrap);
+    setTimeout(() => wrap.classList.remove('fresh'), 450);
+    koko.asks(null);
     const intro = game.intro(station.opts, tasks[i]);
     // Die Anleitung wird nur gesprochen, wenn sich die Aufgabenart ändert.
     const kind = tasks[i].kind || station.game;
@@ -135,6 +138,7 @@ register('round', (el, { island, idx }) => {
     const coins = awardStation(station.id, stars, medal, ratio);
     const hasNext = idx + 1 < isl.stations.length;
     area.innerHTML = '';
+    koko.asks(null);
     if (stars === 0) return tryAgain();
     const panel = h(`<div class="result panel">
       <div class="result-chest${coins === 0 ? ' empty' : ''}">${chestSvg()}</div>

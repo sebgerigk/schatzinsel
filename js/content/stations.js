@@ -145,6 +145,7 @@ export const ISLANDS = {
       { id: 'geo-schulweg', title: 'Mein Schulweg', game: 'geo', opts: { kind: 'schulweg' } },
       { id: 'geo-tiere', title: 'Wo wohnt das Tier?', game: 'geo', opts: { kind: 'tiere' } },
       { id: 'geo-landschaft', title: 'Berg, See und Fluss', game: 'geo', opts: { kind: 'landschaft' } },
+      { id: 'geo-wo', title: 'Wo ist Koko?', game: 'geo', opts: { kind: 'wo' } },
       { id: 'geo-schweiz', title: 'Die Schweiz von oben', game: 'geo', opts: { kind: 'schweiz' } },
       { id: 'geo-ballonfahrt', title: 'Ballon\u00adfahrt', game: 'geo', opts: { kind: 'mix' } },
     ],

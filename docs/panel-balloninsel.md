@@ -1,6 +1,8 @@
 # Prüf-Panel Balloninsel: Befunde, Verbesserungen, neue Stationen
 
-Stand: 30.12.2026 · geprüft wurde der gebaute Stand (Etappen 1–3, 11 Stationen) · **Es wurde noch nichts davon umgesetzt.**
+Stand: 30.12.2026 · geprüft wurde der gebaute Stand (Etappen 1–3, 11 Stationen).
+
+**Umgesetzt sind inzwischen:** V1–V10, V12, V16, ein Teil von V14 und die neue Station N1 „Wo ist Koko?“. Was genau gebaut wurde, steht im [Konzept, Abschnitt 19](konzept-geografieinsel.md). Offen sind V11, V13, V15, V17, V18 und die übrigen neuen Stationen. Der Text unten beschreibt den Stand **vor** der Überarbeitung.
 
 Die drei Fachpersonen sind **Rollen einer KI, keine echten Menschen**. Niemand hat ein Kind beobachtet, und nichts wurde auf einem echten iPad geprüft. Aussagen über Kinder sind Vermutungen.
 
@@ -192,4 +194,4 @@ Noten 1–5, 5 = unbedingt bauen. Die letzten drei stehen schon im Konzept (Gebi
 4. **Später:** V13 und danach „Ich mache die Karte“, V11, V17, „Höher, höher!“.
 5. **Zurückstellen:** V15, V18 und die übrigen neuen Stationen.
 
-Die Pakete A und B ändern einige von Kokos Sätzen. Die fehlenden Sprach-Clips deshalb am besten erst danach erzeugen.
+Die Schritte 1 bis 3 sind gebaut. Dadurch sind neue Sätze dazugekommen; ihre Sprach-Clips müssen am Mac noch erzeugt werden.

@@ -4,11 +4,11 @@
 import { INK } from '../engine/util.js';
 import { picture } from './pictures.js';
 import { palm, fir } from './world.js';
-import { obenSvg } from './karten.js';
+import { obenSvg, gipfelOben } from './karten.js';
 import { onEdge } from '../content/geowege.js';
 
 const G1 = '#45b565', G2 = '#2c8f4b', WOOD = '#b0703f', WOOD2 = '#8a5530', GOLD = '#ffcb3d';
-const RED = '#ea4630', LAKE = '#5cc3e6', ROCK = '#aab3bf', ROCK2 = '#6f84a6';
+const RED = '#ea4630', LAKE = '#5cc3e6', ROCK = '#aab3bf';
 
 const wrap = inner => `<svg class="pic" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
 const place = (svg, x, y, w) => svg.replace(/<svg class="pic"/, `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"`);
@@ -34,6 +34,9 @@ const ORTE = {
   schatz: () => picture('kiste').replace(/^<svg[^>]*><g[^>]*>/, '').replace(/<\/g><\/svg>$/, ''),
   bruecke: () => `<path d="M0 46 Q30 56 50 52 T100 58 V100 H0Z" fill="${LAKE}"/><rect x="6" y="40" width="88" height="34" rx="4" fill="${WOOD}"/>
     <path d="M24 40 V74 M42 40 V74 M60 40 V74 M78 40 V74" stroke="${WOOD2}" stroke-width="3"/><path d="M2 38 H98 M2 76 H98" stroke-width="6"/>`,
+  // das Ziel, das Koko nicht verrät
+  frage: () => `<path d="M30 34 Q30 12 51 12 Q72 12 72 32 Q72 46 58 52 Q51 55 51 66" stroke="${INK}" stroke-width="20"/><path d="M30 34 Q30 12 51 12 Q72 12 72 32 Q72 46 58 52 Q51 55 51 66" stroke="${GOLD}" stroke-width="12"/>
+    <circle cx="51" cy="87" r="8" fill="${GOLD}"/>`,
   // Schulweg
   streifen: () => `<rect x="2" y="30" width="96" height="44" fill="#b9bec6"/><path d="M2 30 H98 M2 74 H98" stroke-width="3"/>
     ${[14, 32, 50, 68, 86].map(x => `<rect x="${x - 6}" y="34" width="12" height="36" fill="#ffc400" stroke="none"/>`).join('')}`,
@@ -74,8 +77,8 @@ export function wegMapSvg(map) {
     + map.edges.map(e => `<path d="${edgeD(e)}" fill="none" stroke="#f3d79a" stroke-width="25"/>`).join('');
   const river = map.river ? `<path d="${riverD(map.river)}" fill="none" stroke="${INK}" stroke-width="62"/><path d="${riverD(map.river)}" fill="none" stroke="${LAKE}" stroke-width="52"/>` : '';
   const bridges = map.edges.filter(e => e.bridge).map(e => bridgeAt(e, e.bridge)).join('');
-  const lms = map.edges.filter(e => e.lm).map(e => `<g class="geo-lm" data-k="${e.lm}">${place(ortSvg(e.lm), e.lx - 34, e.ly - 34, 68)}</g>`).join('');
-  const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}">${place(ortSvg(pl.k), pl.x - 40, pl.y - 66, 80)}</g>`).join('');
+  const lms = map.edges.filter(e => e.lm).map(e => `<g class="geo-lm" data-k="${e.lm}" data-e="${e.id}">${place(ortSvg(e.lm), e.lx - 34, e.ly - 34, 68)}</g>`).join('');
+  const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}" data-node="${pl.node}">${place(ortSvg(pl.k), pl.x - 40, pl.y - 66, 80)}</g>`).join('');
   // Büsche und Blumen, bewusst keine Bäume: „Geh an der Tanne vorbei“ muss eindeutig sein.
   const deco = (map.deco || []).map(([x, y, s, k]) => (k ? flowers(x, y) : bush(x, y, s * 1.5))).join('');
   return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(`
@@ -97,21 +100,25 @@ function zebra(e) {
 
 /** Quartier von oben: zwei Strassen, Häuserblocks, Trottoirs (die Wege), Fussgängerstreifen. */
 export function quartierSvg(map) {
-  const walks = map.edges.filter(e => !e.cross).map(e => `<path d="${edgeD(e)}" fill="none" stroke="#e8e2d4" stroke-width="22"/>`).join('');
+  const walks = map.edges.filter(e => !e.cross).map(e => `<path d="${edgeD(e)}" fill="none" stroke="#e8e2d4" stroke-width="22"/>`).join('')
+    // vom Trottoir bis vor die Bäckerei und den Spielplatz
+    + map.places.map(pl => `<path d="M${map.nodes[pl.node].join(' ')} L${pl.x} ${pl.y - 6}" fill="none" stroke="#e8e2d4" stroke-width="22"/>`).join('');
   const crossings = map.edges.filter(e => e.cross);
   const zebras = crossings.filter(e => e.zebra).map(zebra).join('');
-  const roofs = [[40, 30, 120, 70], [610, 450, 150, 50], [520, 40, 60, 50], [40, 370, 70, 60], [200, 330, 80, 50]]
+  const roofs = [[40, 30, 120, 70], [640, 444, 124, 52], [520, 40, 60, 50], [36, 370, 62, 60], [180, 314, 70, 44]]
     .map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d98a6a"/><path d="M${x} ${y + h / 2} H${x + w}" stroke-width="3"/>`).join('');
-  const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}">${place(ortSvg(pl.k), pl.x - 42, pl.y - 70, 84)}</g>`).join('');
+  const places = map.places.map(pl => `<g class="geo-lm geo-ziel" data-k="${pl.k}" data-node="${pl.node}">${place(ortSvg(pl.k), pl.x - 42, pl.y - 70, 84)}</g>`).join('');
+  // Das Auto steht auf seinem Parkplatz, nicht auf der Strasse.
   return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(`
     <rect x="2" y="2" width="796" height="516" rx="26" fill="#bfe3a6"/>
+    <g${map.flip ? ' transform="translate(800 0) scale(-1 1)"' : ''}>
     <rect x="360" y="2" width="72" height="516" fill="${STREET}" stroke="none"/><rect x="2" y="240" width="796" height="62" fill="${STREET}" stroke="none"/>
     <path d="M396 10 V230 M396 312 V510 M10 271 H350 M442 271 H790" stroke="#fff" stroke-width="4" stroke-dasharray="18 16"/>
     <path d="M360 2 V240 M432 2 V240 M360 302 V518 M432 302 V518 M2 240 H360 M432 240 H798 M2 302 H360 M432 302 H798" stroke-width="3"/>
-    ${roofs}
-    ${place(obenSvg('auto').replace(/fill="#b9c6d3"/g, 'fill="#ea4630"'), 366, 60, 60)}
+    <rect x="184" y="26" width="92" height="58" rx="4" fill="#d5d8dd" stroke-width="3"/>${place(obenSvg('auto').replace(/fill="#b9c6d3"/g, 'fill="#ea4630"'), 198, 23, 64)}
+    ${roofs}</g>
     ${walks}${zebras}
-    ${crossings.map(e => `<g class="geo-cross" data-k="${e.id}"><path d="${edgeD(e)}" fill="none" stroke="transparent" stroke-width="80"/></g>`).join('')}
+    ${crossings.map(e => `<g class="geo-cross" data-k="${e.id}" data-m="${(e.a[0] + e.b[0]) / 2} ${(e.a[1] + e.b[1]) / 2}"><path d="${edgeD(e)}" fill="none" stroke="transparent" stroke-width="80"/></g>`).join('')}
     ${places}
     <g class="geo-dyn"></g>`)}</svg>`;
 }
@@ -119,10 +126,6 @@ export function quartierSvg(map) {
 /* ---------- Lebensraum-Karten (von oben) ---------- */
 
 const crown = (x, y, r, fill = G2) => `<circle cx="${x + r * .18}" cy="${y + r * .18}" r="${r}" fill="#2a6b3a" stroke="none" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-const peak = (x, y, r) => `<path d="M${x - r} ${y + r * .2} Q${x - r * .8} ${y - r * .8} ${x} ${y - r} Q${x + r * .9} ${y - r * .7} ${x + r} ${y + r * .1} Q${x + r * .6} ${y + r} ${x - r * .1} ${y + r * .9} Q${x - r * .8} ${y + r * .8} ${x - r} ${y + r * .2}Z" fill="#8fa3c0"/>
-  <path d="M${x - r * .5} ${y - r * .45} Q${x - r * .1} ${y - r * .75} ${x + r * .35} ${y - r * .55} Q${x + r * .1} ${y - r * .25} ${x - r * .5} ${y - r * .45}Z" fill="#fff"/>
-  <path d="M${x - r * .8} ${y + r * .1} L${x} ${y - r * .15} L${x + r * .7} ${y + r * .3}" fill="none" stroke="${ROCK2}" stroke-width="4"/>`;
-
 // Tippflächen der Lebensräume (unsichtbar, über der Zeichnung)
 const ZONEN = {
   berg: 'M4 30 Q4 4 30 4 H470 Q480 120 420 190 Q340 260 200 250 Q80 250 4 290Z',
@@ -143,7 +146,7 @@ export function habitatSvg(zones) {
   return `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(`
     <rect x="2" y="2" width="796" height="516" rx="26" fill="#a6d98b"/>
     <path d="${ZONEN.berg}" fill="#c8e6a0" stroke="none"/>
-    ${peak(110, 90, 74)}${peak(250, 70, 62)}${peak(370, 96, 52)}${peak(190, 170, 40)}
+    ${gipfelOben(100, 96, 74)}${gipfelOben(254, 76, 62)}${gipfelOben(384, 100, 52)}${gipfelOben(190, 196, 42)}
     ${forest}
     <path d="${ZONEN.see}" fill="${LAKE}"/>
     <path d="M180 350 q12 -8 24 0 M260 400 q12 -8 24 0" fill="none" stroke="#fff" stroke-width="4"/>
@@ -151,7 +154,7 @@ export function habitatSvg(zones) {
     <path d="M486 304 H794" stroke="${WOOD}" stroke-width="3"/>${posts}
     ${flowers}
     <g class="geo-placed"></g>
-    ${zones.map(z => `<path class="geo-zone" data-zone="${z}" d="${ZONEN[z]}" fill="transparent" stroke="none"/>`).join('')}
+    ${zones.map(z => `<g class="geo-zone" data-zone="${z}"><path class="geo-rand" d="${ZONEN[z]}"/></g>`).join('')}
   `)}</svg>`;
 }
 /** Wo ein gesetztes Tier in seinem Lebensraum sitzt (mehrere Tiere nebeneinander). */

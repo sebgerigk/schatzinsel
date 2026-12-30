@@ -78,6 +78,7 @@ export function createKoko() {
   let lastSpoken = '';
   let talkId = 0;
   let again = null;   // eigene Wiederholung, z. B. eine Wegbeschreibung aus mehreren Clips
+  let question = null;   // die Frage der Aufgabe: Solange sie gesetzt ist, wiederholt Antippen immer sie
 
   function show(text, repeatWith = null) {
     again = repeatWith;
@@ -116,10 +117,13 @@ export function createKoko() {
     el.classList.add('cheer');
   }
 
-  // Antippen von Koko oder der Sprechblase wiederholt den letzten Satz.
-  const repeat = () => { sfx('tap'); if (again) again(); else if (last) sayAs(last, lastSpoken || last); };
+  /** Die Frage der Aufgabe festlegen (oder mit null vergessen): Nach einem Fehler soll das Kind sie nochmals hören können. */
+  function asks(fn) { question = fn; }
+
+  // Antippen von Koko oder der Sprechblase wiederholt die Frage der Aufgabe, sonst den letzten Satz.
+  const repeat = () => { sfx('tap'); if (question) question(); else if (again) again(); else if (last) sayAs(last, lastSpoken || last); };
   bird.addEventListener('click', repeat);
   bubble.addEventListener('click', repeat);
 
-  return { el, say, sayAs, talk, show, cheer };
+  return { el, say, sayAs, talk, show, cheer, asks };
 }
