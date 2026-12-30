@@ -17,7 +17,7 @@ Damit die Insel nicht zwölfmal dasselbe Spiel ist, gibt es drei Arten von Stati
 Weiter wie gewohnt:
 
 - **Ohne Lesen:** Alle Befehle sind Bilder; Koko erklärt jede neue Aufgabenart einmal mit ihrer Stimme.
-- **14 Stationen in zwei Teilen.** Teil 1 (Stationen 1–9) passt zur ersten Klasse. Teil 2 (10–14, Steuerrad) ist für später gedacht und lässt sich im Elternbereich ausblenden.
+- **14 Stationen in zwei Teilen.** Teil 1 (Stationen 1–9) passt zur ersten Klasse. Teil 2 (10–14, Steuerrad) ist weiterführend: Er erscheint von selbst, sobald Teil 1 geschafft ist (seit 30.12.2026), und lässt sich im Elternbereich jederzeit ein- oder ausblenden.
 - **Freundlich bei Fehlern:** Das Schiff bleibt einfach vor dem Felsen stehen, das schuldige Plättchen wackelt, Koko gibt einen Tipp. Nach zwei Versuchen zeigt Koko das richtige Plättchen, nach drei die Lösung.
 - **Belohnung:** 1–3 Sterne und Goldmünzen wie überall. Neu ist eine **Kompass-Medaille** für besonders kurze Pläne – ein Anreiz für Kinder, denen die Sterne zu leicht fallen.
 - **In Etappen gebaut:** zuerst ein kleines Stück (Planen und Lange Reise), dann schauen wir, wie es Ihrem Kind gefällt.

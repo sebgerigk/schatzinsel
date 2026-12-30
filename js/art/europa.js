@@ -1,8 +1,8 @@
-// Entwurf „Reise durch Europa“: Karte, Flaggen, Reisebilder und Stempel. Gleicher Stil wie js/art/*.js.
-import { INK } from '../../../js/engine/util.js';
-import { picture } from '../../../js/art/pictures.js';
-import { balloon } from '../../../js/art/world.js';
-import { LAENDER, SCHWEIZ_FEIN, LIECHTENSTEIN_FEIN } from './europa-daten.js';
+// Balloninsel, Station „Reise durch Europa“: Karte, Flaggen, Reisebilder und Stempel.
+import { INK } from '../engine/util.js';
+import { picture } from './pictures.js';
+import { balloon } from './world.js';
+import { LAENDER, SCHWEIZ_FEIN, LIECHTENSTEIN_FEIN } from '../content/europa.js';
 
 const G1 = '#45b565', G2 = '#2c8f4b', WOOD = '#b0703f', WOOD2 = '#8a5530', GOLD = '#ffcb3d', RED = '#e8312a', SEA = '#8fd6ee';
 const FARBEN = ['#f6e3a8', '#c9e6b0', '#f5cdb0', '#d9cdee', '#bfe0dc'];

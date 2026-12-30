@@ -1,7 +1,7 @@
 // Lerninhalte (Wörter, Sätze, Kokos Texte) – werden beim Start geladen.
 import { stufe } from '../content/stufen.js';
 
-export const content = { words: [], sentences: [], stories: [], phrases: {}, extras: {}, seekarten: {}, rechengeschichten: [] };
+export const content = { words: [], sentences: [], stories: [], phrases: {}, extras: {}, seekarten: {}, rechengeschichten: [], gruesse: {} };
 
 export async function loadContent() {
   const get = name => fetch(`content/${name}.json`).then(r => r.json());
@@ -10,6 +10,7 @@ export async function loadContent() {
   content.extras = await get('extras');
   content.seekarten = await get('seekarten');
   content.rechengeschichten = await get('rechengeschichten');
+  content.gruesse = await get('gruesse');
   // lv: Rechtschreib-Stufe 1–4 (siehe stufen.js) · amb: Bild allein ist mehrdeutig (Eis/Glace, Tonne/Fass),
   // solche Wörter kommen nicht in Aufgaben, bei denen das Kind das Bild ohne Wort benennen muss.
   words.forEach(w => { w.lv = w.lv || stufe(w.w); });

@@ -6,6 +6,7 @@ Aufruf (im Projektordner):  python3 tools/gen-audio.py ["Petra (Premium)"]
 Liest alle sprechbaren Texte aus content/*.json, erzeugt pro Text eine
 kleine AAC-Datei in assets/audio/ und schreibt assets/audio/index.json
 (Text -> Dateiname). Bereits vorhandene Clips werden nicht neu erzeugt.
+Die Begrüssungen aus content/gruesse.json bekommen je Sprache eine eigene Stimme (Index: „fr:Bonjour!“).
 """
 import audioop
 import hashlib
@@ -176,6 +177,56 @@ def collect():
     return unique
 
 
+# ---------- Begrüssungen in anderen Sprachen (Balloninsel, Reise durch Europa) ----------
+# Je Sprache die macOS-Stimmen, die in Frage kommen, die beste zuerst. Für einige Sprachen hat macOS keine eigene
+# Stimme; dann spricht eine aus einer Nachbarsprache (mit * markiert) oder zur Not Kokos Stimme.
+GREETING_VOICES = {
+    "fr": ["Audrey", "Aurélie", "Thomas"], "it": ["Federica", "Emma", "Alice"], "es": ["Mónica", "Marisol", "Jorge"],
+    "pt": ["Joana", "Catarina"], "en": ["Kate", "Serena", "Daniel"], "nl": ["Claire", "Ellen", "Xander"], "da": ["Sara", "Magnus"],
+    "sv": ["Klara", "Alva"], "pl": ["Ewa", "Zosia"], "cs": ["Iveta", "Zuzana"], "sk": ["Laura"], "hu": ["Tünde"], "ro": ["Ioana"],
+    "sl": ["Tina"], "hr": ["Lana"], "el": ["Melina"], "bg": ["Daria"], "tr": ["Yelda"], "uk": ["Lesya"], "ru": ["Katya", "Milena"], "ta": ["Vani"],
+    "bs": ["*Lana"], "sr": ["*Lana"], "mk": ["*Lana"], "sq": ["*Alice"], "rm": ["*Alice"], "be": ["*Milena"],
+}
+
+
+def installed_voices():
+    """{Name ohne Zusatz: voller Name} aller Stimmen auf diesem Mac; Premium vor Erweitert vor einfach."""
+    out = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
+    found = {}
+    for line in out.splitlines():
+        m = re.match(r"(.+?)\s+[a-z]{2,3}[_-]\S+\s+#", line)
+        if not m:
+            continue
+        full = m.group(1).strip()
+        base = re.sub(r"\s*\(.*\)$", "", full)
+        rank = 0 if "Premium" in full else 1 if re.search(r"Enhanced|Erweitert", full) else 2
+        if base not in found or rank < found[base][0]:
+            found[base] = (rank, full)
+    return {base: full for base, (_, full) in found.items()}
+
+
+def greetings():
+    """[(Schlüssel im Index, was die Stimme spricht, Stimme, Anmerkung)] aus content/gruesse.json."""
+    voices, out, seen = installed_voices(), [], set()
+    for entries in load("gruesse.json").values():
+        for shown, lang, *script in entries:
+            key = lang + ":" + shown
+            if key in seen:
+                continue
+            seen.add(key)
+            if lang == "de":
+                out.append((key, shown, VOICE, ""))
+                continue
+            name = next((n for n in GREETING_VOICES.get(lang, []) if n.lstrip("*") in voices), None)
+            if name is None:
+                out.append((key, shown, VOICE, "ohne eigene Stimme, Koko spricht"))
+                continue
+            # Eine Nachbarstimme liest die lateinische Umschrift; nur bei Belarussisch passt ihre Schrift.
+            own = not name.startswith("*") or lang == "be"
+            out.append((key, script[0] if script and own else shown, voices[name.lstrip("*")], "Nachbarstimme" if name.startswith("*") else ""))
+    return out
+
+
 def pcm_of(path):
     """16-Bit-Mono-Daten einer WAV-Datei (auch im erweiterten WAV-Format von say)."""
     raw = open(path, "rb").read()
@@ -208,11 +259,11 @@ def polish(data):
     return head + faded
 
 
-def render(text, target):
+def render(text, target, voice=None):
     with tempfile.TemporaryDirectory() as tmp:
         raw = os.path.join(tmp, "say.wav")
         clean = os.path.join(tmp, "clip.wav")
-        subprocess.run(["say", "-v", VOICE, f"--data-format=LEI16@{RATE}", "-o", raw, LEAD_IN + text], check=True)
+        subprocess.run(["say", "-v", voice or VOICE, f"--data-format=LEI16@{RATE}", "-o", raw, LEAD_IN + text], check=True)
         with wave.open(clean, "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
@@ -233,6 +284,16 @@ def main():
             render(text, target)
             made += 1
         index[text] = name
+    notes = {}
+    for key, text, voice, note in greetings():
+        name = hashlib.sha1((VERSION + "|" + voice + "|" + text).encode("utf-8")).hexdigest()[:12] + ".m4a"
+        target = os.path.join(OUT, name)
+        if not os.path.exists(target):
+            render(text, target, voice)
+            made += 1
+        index[key] = name
+        if note:
+            notes.setdefault(note, []).append(f"{key} ({voice})")
     # Clips entfernen, die nicht mehr gebraucht werden
     keep = set(index.values())
     for f in os.listdir(OUT):
@@ -243,6 +304,8 @@ def main():
     with open(os.path.join(OUT, "emphasis.json"), "w", encoding="utf-8") as f:
         json.dump(emphasis_table(), f, ensure_ascii=False, indent=1)
     print(f"{len(index)} Clips im Index, {made} neu erzeugt (Stimme: {VOICE})")
+    for note, keys in notes.items():
+        print(f"Begrüssungen, {note}: " + ", ".join(keys))
 
 
 if __name__ == "__main__":

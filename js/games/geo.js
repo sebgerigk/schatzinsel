@@ -3,7 +3,8 @@
 //   zimmer  – Kokos Zimmer und sein Plan: Möbel finden, kleine Dinge finden, Möbel in den Plan legen
 //   insel   – Welche Karte zeigt die Insel? (und umgekehrt: Welches Bild passt zur Karte?)
 //   zeichen – Kartenzeichen: Bild → Zeichen, Zeichen → Bild, „Tippe auf alle …“
-// Gebiet Dschungel (Wege, Schulweg, Lebensräume) steht in geo-wege.js, Gebiet Berge in geo-berge.js und geo-wo.js.
+// Gebiet Dschungel (Wege, Schulweg, Lebensräume) steht in geo-wege.js, Gebiet Berge in geo-berge.js,
+// geo-wo.js und geo-europa.js.
 // Regeln (docs/konzept-geografieinsel.md, Abschnitt 6): Wo ein Tipp genügt, zählt der erste; bei Aufgaben mit
 // mehreren Tipps ist einer frei. Falsch Getipptes wird blass und gesperrt, beim zweiten Fehltipp kommt eine Hilfe,
 // beim dritten zeigt Koko die Lösung. Tipps auf Stellen ohne Bedeutung zählen nie als Fehler.
@@ -14,6 +15,7 @@ import { one, choices, question, breathe, markOk, draggable, hoerBtn } from './g
 import { WEGE_INTRO, wegeLabel, makeWege, mountWege } from './geo-wege.js';
 import { BERGE_INTRO, bergeLabel, makeBerge, mountBerge, schweizFrage, makeFlug } from './geo-berge.js';
 import { WO_INTRO, woLabel, makeWo, mountWo } from './geo-wo.js';
+import { EUROPA_INTRO, europaLabel, makeEuropa, mountEuropa, mountWahl } from './geo-europa.js';
 import {
   DINGE, UEBERRASCHUNG, obenSvg, seiteSvg, kippHtml, lookDownSvg, SLOTS, MOEBEL, KLEIN, roomSvg, planSvg,
   INSELDINGE, panoramaSvg, islandMapSvg, ZEICHEN_ARTEN, echtSvg, zeichenSvg, tileSvg,
@@ -34,6 +36,7 @@ const INTRO = {
   ...WEGE_INTRO,
   ...BERGE_INTRO,
   ...WO_INTRO,
+  ...EUROPA_INTRO,
 };
 
 /* ---------- 1 · Von oben ---------- */
@@ -324,6 +327,7 @@ export const geo = {
     if (WEGE_INTRO[t.kind]) return wegeLabel(t);
     if (BERGE_INTRO[t.kind]) return bergeLabel(t);
     if (WO_INTRO[t.kind]) return woLabel(t);
+    if (EUROPA_INTRO[t.kind]) return europaLabel(t);
     if (t.kind === 'vonoben') return `${NAME[t.k]} von oben erkennen`;
     if (t.kind === 'vonoben-um') return `Von oben gesehen: ${NAME[t.k]}`;
     if (t.kind === 'zimmer') return `Im Plan: ${NAME[t.k]} finden`;
@@ -342,13 +346,17 @@ export const geo = {
     if (kind === 'zeichen') return makeZeichen();
     if (BERGE_INTRO[kind]) return makeBerge(kind);
     if (kind === 'wo') return makeWo();
+    if (kind === 'europa') return makeEuropa();
     if (kind === 'mix') return makeBallonfahrt();
     return makeWege(kind);
   },
+  /** Nach den Aufgaben, ohne Wertung: In Europa darf das Kind selbst weiterreisen. */
+  after: ({ kind }, tasks) => (kind === 'europa' ? (root, api) => mountWahl(root, tasks[tasks.length - 1].heft, api) : null),
   mount(root, t, api) {
     if (WEGE_INTRO[t.kind]) return mountWege(root, t, api);
     if (BERGE_INTRO[t.kind]) return mountBerge(root, t, api);
     if (WO_INTRO[t.kind]) return mountWo(root, t, api);
+    if (EUROPA_INTRO[t.kind]) return mountEuropa(root, t, api);
     if (t.kind.startsWith('vonoben')) return mountVonoben(root, t, api);
     if (t.kind.startsWith('zimmer')) return mountZimmer(root, t, api);
     if (t.kind.startsWith('insel')) return mountInsel(root, t, api);

@@ -113,8 +113,8 @@ function contentHtml() {
     <p class="msg" data-msg="wohnort"></p>
     <h3>Programmierinsel</h3>
     ${toggle('progPart2', 'Teil 2: Steuerrad', part2Visible(getState()), s.progPart2 === 'auto' || s.progPart2 === undefined
-    ? 'Ist zu Beginn ausgeblendet. Schalten Sie ihn ein, wenn Ihr Kind Teil 1 sicher kann (eher ab Ende der ersten Klasse).'
-    : 'Von Ihnen ' + (s.progPart2 ? 'eingeschaltet' : 'ausgeblendet') + '. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen – eher ab Ende der ersten Klasse.')}
+    ? 'Erscheint von selbst, sobald Ihr Kind Teil 1 geschafft hat. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen; Stoff bis in die zweite Klasse. Sie können ihn jederzeit ein- oder ausblenden.'
+    : 'Von Ihnen ' + (s.progPart2 ? 'eingeschaltet' : 'ausgeblendet') + '. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen; Stoff bis in die zweite Klasse.')}
     <h3>Schwierigkeit</h3>
     ${toggle('caps', 'Nur Grossbuchstaben', s.caps, 'Alle Texte in Grossbuchstaben; Aufgaben zur Gross- und Kleinschreibung entfallen.')}
     ${toggle('unlockAll', 'Alle Stationen freischalten', s.unlockAll, 'Ihr Kind kann jede Station sofort wählen, ohne die davor zu schaffen.')}

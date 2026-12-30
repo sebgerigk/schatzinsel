@@ -104,10 +104,10 @@ export function createKoko() {
   }
 
   /** Spricht, ohne die Sprechblase zu ändern – z. B. ein Wort, das das Kind gerade schreibt. */
-  async function talk(text) {
+  async function talk(text, lang, schrift) {
     const id = ++talkId;
     el.classList.add('talking');
-    await speak(text);
+    await speak(text, lang, schrift);
     if (id === talkId) el.classList.remove('talking');
   }
 

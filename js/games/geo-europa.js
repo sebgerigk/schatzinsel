@@ -1,18 +1,17 @@
-// Entwurf „Reise durch Europa“, 3. Fassung nach zwei Runden Prüf-Panel – die Station als Spielmodul (Schnittstelle wie js/games/geo-*.js):
+// Balloninsel, Gebiet Berge – „Reise durch Europa“ (Konzept und Prüfung: docs/entwurf-europastation.md):
 //   europa-hoch     – der Ballon steigt, die Schweiz wird klein; danach findet das Kind sie auf der Europakarte
 //   europa-puzzle   – ein Land ist weggeflogen: seine Form in die richtige Lücke legen
 //   europa-nachbarn – die vier grossen Länder antippen, die die Schweiz berühren
 //   europa-reise    – von Land zu Land zum Ziel; Umwege gelten, jedes Land grüsst und gibt einen Stempel
 //   Zum Schluss, ohne Wertung: Das Kind wählt selbst Länder aus, auch ausserhalb Europas (mountWahl).
 // Nichts davon verlangt Vorwissen: Form, Lage und „berührt sich“ stehen auf der Karte. Antippbar ist immer das ganze Land.
-import { P } from '../../../js/engine/content.js';
-import { sfx, stopSpeech } from '../../../js/engine/audio.js';
-import { shuffle, pick, wait, shake, withTimeout } from '../../../js/engine/util.js';
-import { ICON } from '../../../js/art/icons.js';
-import { choices, question, breathe, markOk, draggable, hoerBtn } from '../../../js/games/geo-ui.js';
-import { LAENDER } from './europa-daten.js';
-import { ORT, BALLON_BEI, SPIEL, europaSvg, teilSvg, umriss, stempelSvg, flaggeSvg, weltSvg, lupeSvg } from './europa-art.js';
-import { GRUSS, LANDNAME } from './saetze.js';
+import { P, content } from '../engine/content.js';
+import { sfx, preload, stopSpeech } from '../engine/audio.js';
+import { shuffle, pick, wait, shake, withTimeout } from '../engine/util.js';
+import { ICON } from '../art/icons.js';
+import { choices, question, breathe, markOk, draggable, hoerBtn } from './geo-ui.js';
+import { LAENDER, LANDNAME } from '../content/europa.js';
+import { ORT, BALLON_BEI, SPIEL, europaSvg, teilSvg, umriss, stempelSvg, flaggeSvg, weltSvg, lupeSvg } from '../art/europa.js';
 
 export const EUROPA_INTRO = { 'europa-hoch': 'eu_hoch_intro', 'europa-puzzle': 'eu_puzzle_intro', 'europa-nachbarn': 'eu_nachbarn_intro', 'europa-reise': 'eu_reise_intro' };
 /** Der Ballon steht nie so weit oben, dass er aus der Karte ragt. */
@@ -27,7 +26,8 @@ export function fluege(a, b) {
   return Infinity;
 }
 
-// Zuerst 18 Flaggen; welche, liesse sich im Elternbereich ergänzen
+// Flaggen für die freie Wahl: häufige Herkunfts- und Reiseländer (Einschätzung, leicht zu ändern: Flagge in art/europa.js,
+// Name in content/europa.js, Gruss in content/gruesse.json). Für alle anderen gibt es die Weltkugel.
 export const WAHL = ['ITA', 'DEU', 'FRA', 'PRT', 'ESP', 'AUT', 'KOS', 'SRB', 'MKD', 'HRV', 'BIH', 'ALB', 'TUR', 'UKR', 'POL', 'ERI', 'LKA', 'BRA'];
 
 export function makeEuropa() {
@@ -40,7 +40,7 @@ export function makeEuropa() {
     { kind: 'europa-puzzle', k: 'ITA', luecken: ['ITA', 'ESP', 'POL', 'GBR'] },
     { kind: 'europa-puzzle', k: 'AUT', luecken: ['AUT', 'PRT', 'GBR', 'ROU'] },
     { kind: 'europa-nachbarn' },
-    ...kurz.map(ziel => ({ kind: 'europa-reise', ziel, heft })), { kind: 'europa-reise', ziel: pick(['PRT', 'ROU', 'HRV']), heft, danachWahl: true },
+    ...kurz.map(ziel => ({ kind: 'europa-reise', ziel, heft })), { kind: 'europa-reise', ziel: pick(['PRT', 'ROU', 'HRV']), heft },
   ];
 }
 export const europaLabel = t => ({ 'europa-hoch': 'Die Schweiz in Europa finden', 'europa-puzzle': `${LANDNAME[t.k]} in die Karte legen`, 'europa-nachbarn': 'Nachbarländer der Schweiz', 'europa-reise': `Reise nach ${LANDNAME[t.ziel]}` }[t.kind]);
@@ -210,7 +210,7 @@ function stempeln(root, heft, k) {
 }
 
 function mountReise(root, t, api) {
-  if (t.nurWahl) return api.ready.then(() => mountWahl(root, t, api, true));   // Einstieg für Bilder und Tests
+  preload(SPIEL.flatMap(k => [P('eu_land_' + k), ...content.gruesse[k].map(([text, lang]) => lang + ':' + text)]));
   const n = fluege('CHE', t.ziel);
   root.innerHTML = `<div class="eu-box eu-reise eu-frei"><div class="panel geo-mapbox">${europaSvg({ rot: true, ziel: t.ziel, ballonAuf: 'CHE' })}${hoerBtn()}</div>${heftHtml(t.heft)}</div>`;
   const svg = root.querySelector('.eu-karte'), ball = svg.querySelector('.eu-ballon');
@@ -261,8 +261,7 @@ function mountReise(root, t, api) {
       if (!api.alive()) return;
       await api.correct({ target: feld || ball, say: P('eu_reise_da') });
       // Ein Umweg und ein zu weiter Tipp sind frei.
-      const gut = flug <= n + 1 && daneben <= 1;
-      return t.danachWahl ? mountWahl(root, t, api, gut) : api.done(gut);
+      return api.done(flug <= n + 1 && daneben <= 1);
     }
     busy = false;
     const verirrt = flug > n;
@@ -272,50 +271,49 @@ function mountReise(root, t, api) {
   });
 }
 
+/** Jedes Land grüsst in seiner Sprache; mit mehreren Landessprachen mehrmals, jede mit eigener Stimme (content/gruesse.json). */
+async function gruss(k, api) {
+  const list = content.gruesse[k];
+  api.koko.show(list.map(g => g[0]).join(' '));
+  for (const [text, lang, schrift] of list) {
+    if (!api.alive()) return;
+    await withTimeout(api.koko.talk(text, lang, schrift), 2600);
+  }
+}
+
 /* ---------- Danach, ohne Wertung · Wähl selbst ---------- */
 
 /**
  * So viele Reisen, wie das Kind mag. Nur die Flaggen starten einen Flug; ein Tipp auf die Karte nennt das Land.
- * Die sieben Aufgaben sind hier schon gelöst: Auch der Zurück-Pfeil führt darum zu den Sternen, nicht aus der Runde.
+ * Sterne und Münzen sind hier schon gutgeschrieben (finish() in round.js). heft: die Stempel der drei Reisen.
  */
-function mountWahl(root, t, api, gut) {
-  if (!api.alive()) return;
+export function mountWahl(root, heft, api) {
   root.innerHTML = `<div class="eu-box eu-wahl"><div class="panel geo-mapbox">${europaSvg({ rot: true, ballonAuf: 'CHE' })}${hoerBtn()}</div>
-    <div class="eu-flaggen">${WAHL.map(k => `<button class="eu-flagge${t.heft.includes(k) ? ' war' : ''}" data-wahl="${k}" aria-label="${LANDNAME[k]}">${flaggeSvg(k)}</button>`).join('')}
+    <div class="eu-flaggen">${WAHL.map(k => `<button class="eu-flagge${heft.includes(k) ? ' war' : ''}" data-wahl="${k}" aria-label="${LANDNAME[k]}">${flaggeSvg(k)}</button>`).join('')}
       <button class="eu-flagge eu-welt" data-wahl="WELT" aria-label="Irgendwohin">${weltSvg()}</button><button class="eu-flagge eu-fertig" aria-label="Fertig">${ICON.check}</button></div></div>`;
   const svg = root.querySelector('.eu-karte'), ball = svg.querySelector('.eu-ballon'), mapbox = root.querySelector('.geo-mapbox'), fertig = root.querySelector('.eu-fertig');
   let busy = false, reisen = 0, geladen = false;
   const q = question(root, api, null, { ready: wait(350), say: async () => { await api.koko.say(P('eu_wahl_intro')); geladen = true; } });
-  const ende = () => { document.removeEventListener('click', zurueck, true); api.done(gut); };
-  function zurueck(e) {
-    if (!root.isConnected || !api.alive()) return document.removeEventListener('click', zurueck, true);
-    if (!e.target.closest('.round-top .back')) return undefined;
-    e.stopImmediatePropagation();
-    sfx('tap');
-    stopSpeech();
-    if (!q.over) { q.over = true; ende(); }
-    return undefined;
-  }
-  document.addEventListener('click', zurueck, true);
   const flieg = k => { sfx('whoosh'); ball.classList.add('lang'); ball.style.transform = ballonBei(k); };
   svg.addEventListener('click', e => {
     const l = e.target.closest('[data-land]');
     // Erst nach der Einladung: Wer von der letzten Reise her weitertippt, soll sie nicht verpassen.
     if (l && LANDNAME[l.dataset.land] && geladen && !busy && !q.over) api.koko.say(P('eu_land_' + l.dataset.land));
   });
+  async function heim() {
+    q.over = true;
+    root.querySelectorAll('.eu-gross').forEach(g => g.remove());
+    stopSpeech();
+    flieg('CHE');
+    await wait(1000);
+    if (!api.alive()) return;
+    await api.correct({ target: ball, say: P('eu_wahl_da') });
+    api.done();
+  }
   root.querySelector('.eu-flaggen').addEventListener('click', async e => {
     const btn = e.target.closest('.eu-flagge');
     if (!btn || busy || q.over) return;
-    if (btn === fertig) {
-      q.over = true;
-      root.querySelectorAll('.eu-gross').forEach(g => g.remove());
-      stopSpeech();
-      flieg('CHE');
-      await wait(1000);
-      if (!api.alive()) return;
-      await api.correct({ target: ball, say: P('eu_wahl_da') });
-      return ende();
-    }
+    if (btn === fertig) return heim();
     const k = btn.dataset.wahl, welt = k === 'WELT', fern = !(k in LAENDER);
     busy = true;
     q.open = true;
@@ -325,7 +323,7 @@ function mountWahl(root, t, api, gut) {
     stopSpeech();
     flieg(k);
     await Promise.all([wait(1700), fern && !welt && withTimeout(api.koko.say(P('eu_weit')), 5000)]);
-    if (!api.alive() || q.over) return;
+    if (!api.alive()) return;
     if (!fern) { landEl(svg, k).classList.add('hell'); svg.querySelector('.eu-hell').innerHTML = umriss(k, 'besucht'); }
     // Alle Länder stellen sich gleich vor: gross mit ihrer Flagge.
     mapbox.insertAdjacentHTML('beforeend', `<div class="eu-gross panel${ORT[k][0] > 400 ? ' links' : ''}">${welt ? weltSvg() : flaggeSvg(k)}</div>`);
@@ -338,28 +336,9 @@ function mountWahl(root, t, api, gut) {
       await gruss(k, api);
       if (api.alive()) await withTimeout(api.koko.say(P('eu_land_' + k)), 4000);
     }
-    if (!api.alive() || q.over) return;
+    if (!api.alive()) return;
     busy = false;
     fertig.classList.add('ruft');   // erst nach der ersten Reise zu sehen
     if (++reisen === 1) api.koko.say(P('eu_noch_eine'));
   });
-}
-
-/** Nur im Entwurf: die Sprachausgabe des Geräts, je Sprache mit eigener Stimme. In der App sind es fertige Clips. */
-async function gruss(k, api) {
-  const list = GRUSS[k];
-  api.koko.show(list.map(g => g[0]).join(' '));
-  if (!('speechSynthesis' in window)) return wait(900);
-  for (const [text, lang] of list) {
-    if (!api.alive()) return undefined;
-    await Promise.race([wait(2600), new Promise(done => {
-      const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(lang));
-      u.lang = v ? v.lang : lang;
-      if (v) u.voice = v;
-      u.rate = 0.9;
-      u.onend = u.onerror = done;
-      speechSynthesis.speak(u);
-    })]);
-  }
-  return undefined;
 }

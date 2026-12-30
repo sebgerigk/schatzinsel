@@ -137,6 +137,16 @@ register('round', (el, { island, idx }) => {
     const medal = medalGame && allBest && stars > 0;
     const coins = awardStation(station.id, stars, medal, ratio);
     const hasNext = idx + 1 < isl.stations.length;
+    // Manche Stationen haben danach noch etwas Freies ohne Wertung. Sterne und Münzen sind dann schon sicher,
+    // auch wenn das Kind dort zurück zur Insel geht.
+    const extra = game.after && game.after(station.opts, tasks);
+    if (extra) {
+      area.innerHTML = '';
+      const wrap = h('<div class="task"></div>');
+      area.appendChild(wrap);
+      await new Promise(done => extra(wrap, { ...makeApi(Promise.resolve()), done }));
+      if (!alive) return;
+    }
     area.innerHTML = '';
     koko.asks(null);
     if (stars === 0) return tryAgain();

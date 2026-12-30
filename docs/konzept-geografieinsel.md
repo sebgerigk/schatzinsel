@@ -1,6 +1,6 @@
 # Konzept: Die Balloninsel (Arbeitstitel „Geografieinsel")
 
-Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), nach einem zweiten Panel überarbeitet ([panel-balloninsel.md](panel-balloninsel.md), Abschnitt 19), Etappe 4 (Extras) offen; Entwurf für eine Europastation: [entwurf-europastation.md](entwurf-europastation.md)
+Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), nach einem zweiten Panel überarbeitet ([panel-balloninsel.md](panel-balloninsel.md), Abschnitt 19), Station 13 „Reise durch Europa“ eingebaut ([entwurf-europastation.md](entwurf-europastation.md)), Etappe 4 (Extras) offen
 
 ---
 
@@ -20,7 +20,7 @@ Nach jedem Gebiet **steigt der Ballon höher**: ein kurzes Flug-Zwischenspiel, u
 Wie überall:
 
 - **Ohne Lesen:** Bilder und Kokos Stimme; jede neue Aufgabenart erklärt Koko einmal mit einem kurzen Satz.
-- **12 Stationen** (plus 3 freiwillige), höchstens 7 pro Gebiet, die Gebiete öffnen sich nacheinander.
+- **13 Stationen** (plus 3 freiwillige, noch nicht gebaut), höchstens 7 pro Gebiet, die Gebiete öffnen sich nacheinander.
 - **Freundlich bei Fehlern:** Wo ein Tipp genügt, zählt der erste (wie auf den anderen Inseln); bei Aufgaben mit mehreren Tipps ist ein Fehltipp frei. Falsch Angetipptes wird blass und lässt sich nicht nochmals wählen. Hilfe kommt in Stufen, am Schluss zeigt Koko die Lösung. Es gibt keine Sackgasse.
 - **Belohnung:** Sterne und Münzen wie gewohnt; neu in der Werft eine **Schweizer Flagge** fürs Schiff, eine **Kuhglocke** als Schiffsklang und als Ehren-Schatz ein **Heissluftballon**, der über der Schatzkarte schwebt.
 

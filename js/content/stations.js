@@ -148,6 +148,8 @@ export const ISLANDS = {
       { id: 'geo-wo', title: 'Wo ist Koko?', game: 'geo', opts: { kind: 'wo' } },
       { id: 'geo-schweiz', title: 'Die Schweiz von oben', game: 'geo', opts: { kind: 'schweiz' } },
       { id: 'geo-ballonfahrt', title: 'Ballon\u00adfahrt', game: 'geo', opts: { kind: 'mix' } },
+      // Weiterführend, bis in den Stoff der 2. Klasse
+      { id: 'geo-europa', title: 'Reise durch Europa', game: 'geo', opts: { kind: 'europa' } },
     ],
   },
 };
@@ -193,11 +195,12 @@ export function visibleStations(isl, state) {
 
 /**
  * Teil 2 der Programmierinsel (Steuerrad): von den Eltern ein- oder ausgeschaltet. Ohne Entscheidung der
- * Eltern ist er aus (eher ab Ende der 1. Klasse) – ausser das Kind hat dort schon gespielt.
+ * Eltern erscheint er, sobald das Kind Teil 1 geschafft hat (oder dort schon gespielt hat).
  */
 export function part2Visible(state) {
   const s = state.settings || {};
   if (s.progPart2 === true || s.progPart2 === false) return s.progPart2;
-  const started = ISLANDS.programmieren.stations.some(st => st.part === 2 && (state.stars || {})[st.id] > 0);
-  return !!s.unlockAll || started;
+  const got = st => (state.stars || {})[st.id] > 0;
+  const list = ISLANDS.programmieren.stations;
+  return !!s.unlockAll || list.filter(st => st.part !== 2).every(got) || list.some(st => st.part === 2 && got(st));
 }

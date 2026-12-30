@@ -1,8 +1,8 @@
 # Entwurf: „Reise durch Europa“
 
-Stand: 30.12.2026 · **Entwurf mit spielbarem Prototyp, noch nicht in der App** · dritte Fassung nach zwei Prüfrunden und Schlussabnahme durch das Panel
+Stand: 30.12.2026 · **Eingebaut als Station 13 der Balloninsel** (Gebiet Berge, nach der Ballonfahrt) · zuvor zwei Prüfrunden und eine Schlussabnahme durch das Panel
 
-Prototyp: `docs/mockups/europa/` (über den Entwicklungs-Server: `http://localhost:8137/docs/mockups/europa/index.html`; `?aufgabe=5` beginnt bei Aufgabe 5, `?aufgabe=8` bei der freien Wahl). Er benutzt die echte Runde, Koko und das Aussehen der App.
+Dateien: `js/games/geo-europa.js` (Spiel), `js/art/europa.js` (Karte, Flaggen, Bilder), `js/content/europa.js` (Länder), `content/gruesse.json` (Begrüssungen), Sätze `eu_…` in `content/phrases.json`.
 
 ---
 
@@ -14,7 +14,7 @@ Der Ballon steigt noch höher: Die Schweiz wird klein, Europa erscheint. Das Kin
 
 **Leitlinie (30.12.2026):** Der Lernweg darf generell in den Stoff der 2. Klasse führen.
 
-**Empfehlung, dieser Leitlinie angepasst:** eine normale, für alle sichtbare Station im Gebiet Hafen, **nach der Ballonfahrt**, ohne Schalter im Elternbereich. Das Panel hatte sie einhellig als freiwilliges Extra empfohlen, aus zwei Gründen. Der erste (geht über die 1. Klasse hinaus) fällt mit der Leitlinie weitgehend weg. Der zweite bleibt: Die Station soll niemandem den Abschluss der Insel versperren. Darum liegt sie hinter der Ballonfahrt, und die Schatztruhe öffnet sich auch ohne sie. Ländernamen und Flaggen gehören nach Einschätzung der Lehrerin (nicht am Lehrplan geprüft) sogar erst in den 2. Zyklus, also ab der 3. Klasse. Sie bleiben deshalb Beigabe und werden nie abgefragt.
+**Entscheid:** eine **normale, weiterführende Station** ohne Sonderregeln. Sie öffnet sich nach der Ballonfahrt und zählt wie jede andere für Sterne, Schatztruhe und den Schatz „Inselmeister“. Das Panel hatte sie als freiwilliges Extra empfohlen, weil der Stoff über die 1. Klasse hinausgeht und niemandem den Abschluss versperren soll. Mit der Leitlinie ist das kein Hindernis mehr. Ländernamen und Flaggen bleiben Beigabe und werden nie abgefragt.
 
 ---
 
@@ -84,12 +84,11 @@ Nebenbei gefunden und **in der App behoben**: Ein zweiter Finger beim Ziehen lie
 
 ---
 
-## Was zum Einbau noch fehlt
+## Einbau und was noch offen ist
 
-1. **Grüsse aufnehmen und prüfen lassen.** 35 Grüsse in gut 30 Sprachen. Die Mac-Stimmen decken nach meinem Wissen nicht alle ab (vermutlich fehlen etwa Albanisch, Mazedonisch, Serbisch, Tigrinya, Singhalesisch und Rätoromanisch). Am schönsten wären echte Stimmen aus der Familie oder Klasse. Die Schreibweise und Wortwahl sollten Muttersprachige bestätigen.
-2. **79 Sätze von Koko** als Sprach-Clips (42 davon sind Ländernamen).
-3. **Freie Wahl in die Runde einbauen:** Im Prototyp fängt sie den Zurück-Pfeil selbst ab. In der App sollte die Runde (`round.js`) die Sterne gutschreiben, bevor die freie Wahl beginnt.
-4. **Gebiet Hafen:** eine neue Szene. Einfacher wäre, die Station ohne neue Szene ans Ende der Berge zu stellen. In beiden Fällen darf sie die Schatztruhe nicht sperren.
-5. **Auf dem iPad ausprobieren:** Läuft der Aufstieg flüssig, trifft der Finger kleine Länder, und versteht ein Kind „daneben“ und „berühren“?
+- **Freie Wahl:** Die Runde schreibt Sterne und Münzen gut, bevor sie beginnt (`after` im Spielmodul, `finish()` in `js/screens/round.js`). „Zurück“ kostet also nichts.
+- **Sprach-Clips:** 79 Sätze und 35 Begrüssungen, erzeugt mit `python3 tools/gen-audio.py`. Das Skript nimmt für jede Begrüssung eine Mac-Stimme der jeweiligen Sprache. Für einige Sprachen kennt macOS nach meinem Wissen keine Stimme; dann spricht eine aus einer Nachbarsprache oder Koko, und das Skript zählt diese Fälle am Schluss auf. Fehlt eine Stimme, lässt sie sich am Mac unter Bedienungshilfen → Gesprochene Inhalte nachladen.
+- **Begrüssungen von Muttersprachigen prüfen lassen** (Wortwahl, Schreibweise, Aussprache). Noch nicht geschehen.
+- **Auf dem iPad ausprobieren:** Läuft der Aufstieg flüssig, trifft der Finger kleine Länder, und versteht ein Kind „daneben“ und „berühren“?
 
 Die Karte stammt aus Natural Earth (gemeinfrei), vereinfacht auf rund 22 kB. Die App lädt dafür nichts nach.

@@ -115,13 +115,13 @@ function playBuffer(buf) {
   });
 }
 
-function tts(text) {
+function tts(text, lang = 'de') {
   return new Promise(res => {
     if (!('speechSynthesis' in window)) return res();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE';
+    u.lang = lang === 'de' ? 'de-DE' : lang;
     u.rate = 0.9;
-    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('de'));
+    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
     if (voice) u.voice = voice;
     u.onend = u.onerror = () => res();
     resolveCurrent = res;
@@ -130,12 +130,16 @@ function tts(text) {
   });
 }
 
-/** Spricht einen Text. Das Promise endet, wenn fertig gesprochen oder unterbrochen wurde. */
-export async function speak(text) {
+/**
+ * Spricht einen Text. Das Promise endet, wenn fertig gesprochen oder unterbrochen wurde.
+ * lang: Begrüssung in einer anderen Sprache (Clip „fr:Bonjour!“) · schrift: derselbe Gruss in seiner eigenen Schrift,
+ * falls das Gerät ihn selbst sprechen muss.
+ */
+export async function speak(text, lang = null, schrift = null) {
   stopSpeech();
   const token = speakToken;
   if (!text) return;
-  const file = index[text];
+  const file = index[lang ? lang + ':' + text : text];
   if (file && ctx) {
     try {
       const buf = await loadBuffer(file);
@@ -145,7 +149,7 @@ export async function speak(text) {
     } catch { /* Clip fehlt oder nicht dekodierbar -> Sprachausgabe */ }
     if (token !== speakToken) return;
   }
-  await tts(text);
+  await tts(schrift || text, lang || 'de');
 }
 
 /**
