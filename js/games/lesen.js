@@ -48,7 +48,7 @@ function distractors(target, count, { similar = false, filter = null } = {}) {
   return out;
 }
 
-const wordByName = name => content.words.find(w => w.w === name);
+export const wordByName = name => content.words.find(w => w.w === name);
 /** Bild ohne Wort eindeutig? (Eis sieht aus wie eine Glace, die Tonne wie ein Fass) */
 const clearPic = w => !w.amb;
 const sylCount = w => w.syl.split('-').length;
@@ -229,8 +229,9 @@ function mountChoice(root, t, api) {
 /**
  * Gemeinsame Logik: richtige Karte finden, falsche werden blass und sind gesperrt.
  * onWrong: eigener Hinweis nach einem Fehler (sonst sagt Koko „Versuch es nochmal").
+ * ok(tries): zählt die Aufgabe als geschafft? Sonst zählt der erste Tipp.
  */
-function onPick(root, rightWord, api, onRight, onAny, onWrong) {
+export function onPick(root, rightWord, api, onRight, onAny, onWrong, ok = tries => tries === 0) {
   let tries = 0;
   let locked = false;
   root.querySelector('.choices').addEventListener('click', async e => {
@@ -241,7 +242,7 @@ function onPick(root, rightWord, api, onRight, onAny, onWrong) {
       locked = true;
       btn.classList.add('ok');
       await onRight(btn);
-      api.done(tries === 0);
+      api.done(ok(tries));
     } else {
       tries++;
       btn.disabled = true;
@@ -376,7 +377,7 @@ function mountKlatschen(root, t, api) {
   });
 }
 
-const labeledChoice = o => `<button class="choice panel choice-pic labeled" data-w="${o.w}">${picture(o.pic)}<span class="cap">${sylHtml(o)}</span></button>`;
+export const labeledChoice = o => `<button class="choice panel choice-pic labeled" data-w="${o.w}">${picture(o.pic)}<span class="cap">${sylHtml(o)}</span></button>`;
 
 function mountReim(root, t, api) {
   root.innerHTML = `<div class="read reim">

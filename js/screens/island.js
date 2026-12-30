@@ -124,6 +124,7 @@ register('island', (el, { island, area: wantArea }) => {
   const koko = createKoko();
   el.appendChild(koko.el);
   if (freshArea) koko.say(P('gebiet_' + area.id));
+  else if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
   // Balloninsel: Beim ersten Besuch eines neuen Gebiets steigt der Ballon ein Stück höher.
   if (freshArea && island === 'geo') {
     const rise = document.createElement('div');
@@ -133,7 +134,6 @@ register('island', (el, { island, area: wantArea }) => {
     sfx('whoosh');
     setTimeout(() => rise.remove(), 3400);
   }
-  else if (!welcomed.has(island)) { welcomed.add(island); koko.say(P(isl.welcome)); } else koko.show(P('island_again'));
 
   // Alles auf die Fläche verteilen – neu, sobald sich die Grösse ändert (iPad drehen).
   const scroller = el.querySelector('.stations');

@@ -7,6 +7,7 @@ import { h, pick, wait, withTimeout, shake, burst, confetti } from '../engine/ut
 import { ISLANDS, visibleStations, areaOfStation } from '../content/stations.js';
 import { rechnen } from '../games/rechnen.js';
 import { lesen } from '../games/lesen.js';
+import { lesetexte } from '../games/lesetexte.js';
 import { schreiben } from '../games/schreiben.js';
 import { programmieren } from '../games/programmieren.js';
 import { denken } from '../games/denken.js';
@@ -19,7 +20,7 @@ import { createKoko } from '../art/koko.js';
 import { skySvg, chestSvg, horizonSvg } from '../art/world.js';
 import { ICON, coinSvg, starSvg } from '../art/icons.js';
 
-const GAMES = { rechnen, lesen, schreiben, programmieren, denken, zahlen, mengen, formen, geo };
+const GAMES = { rechnen, lesen, lesetexte, schreiben, programmieren, denken, zahlen, mengen, formen, geo };
 
 /** Alle Texte in den Aufgaben (Wörter, Sätze, Geschichten). preload() nimmt nur die mit Clip. */
 function textsIn(value, out = [], depth = 0) {

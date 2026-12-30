@@ -152,6 +152,17 @@ def collect():
     for story in load("rechengeschichten.json"):
         texts.extend(story["lines"])
         texts.append(story["q"])
+    # Lesetexte: dieselben Sätze, wie sie js/games/lesetexte.js zusammensetzt (fertig, ohne, teil)
+    lt = load("lesetexte.json")
+    texts.extend(s[0] for s in lt["blitz"])
+    texts.extend((s["vor"] + " " if "vor" in s else "") + s["t"].replace(s["x"], s["o"][0], 1) for s in lt["falsch"])
+    for s in lt["er"]:
+        texts.extend(line.replace("*", "") for line in s["l"])
+        texts.append(s["q"])
+        texts.append(s.get("da", s["o"][0]))
+    for s in lt["tu"]:
+        texts.append(re.sub(r"[\[\]{}]", "", s["t"]))
+        texts.extend((a or b).rstrip(",") for a, b in re.findall(r"\[(.+?)\]|\{(.+?)\}", s["t"]))
     # Werft: Koko nennt Teil und Preis („Laterne: 6 Münzen.“) – gleiche Sätze wie in werft.js
     with open(os.path.join(ROOT, "js", "content", "shipyard.js"), encoding="utf-8") as f:
         for name, price in re.findall(r"name: '([^']+)', price: (\d+)", f.read()):
