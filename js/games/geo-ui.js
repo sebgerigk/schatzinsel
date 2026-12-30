@@ -91,7 +91,7 @@ export function choices(box, api, q, { right, keyAttr = 'k', name, hint, correct
 }
 
 /**
- * Etwas aus einer Ablage auf die Karte ziehen (Tiere, Möbel). Antippen ruft tap(el), Loslassen drop(el, Ziel unter dem Finger, Ereignis).
+ * Etwas aus einer Ablage auf die Karte ziehen (Tiere, Möbel). Antippen ruft tap(el, Ereignis), Loslassen drop(el, Ziel unter dem Finger, Ereignis).
  * ghost(el): das Bild, das am Finger hängt · can(el): darf es jetzt bewegt werden? · stop(el): Ziehen zu Ende oder abgebrochen.
  * Es zählt nur der erste Finger: Eine aufliegende Hand soll nichts durcheinanderbringen.
  */
@@ -107,7 +107,10 @@ export function draggable(tray, selector, { ghost, can = () => true, lift = () =
     document.removeEventListener('lostpointercapture', lost);
   };
   tray.addEventListener('pointerdown', e => {
-    if (drag) return;
+    if (drag) {
+      if (!e.isPrimary) return;
+      end();   // ein neuer erster Finger: Das alte Loslassen ist verloren gegangen
+    }
     const el = e.target.closest(selector);
     if (!el || !can(el)) return;
     drag = { id: e.pointerId, el, x: e.clientX, y: e.clientY, ghost: null };
@@ -129,7 +132,7 @@ export function draggable(tray, selector, { ghost, can = () => true, lift = () =
     if (!mine(e)) return;
     const { el, ghost: g } = drag;
     end();
-    if (!g) return tap(el);
+    if (!g) return tap(el, e);
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (under) drop(el, under, e);
   });

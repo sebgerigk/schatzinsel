@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Entwurf: Reise durch Europa</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="docs/mockups/europa/europa.css">
+</head>
+<body>
+<div id="app"></div>
+<script>
+  // Der Entwurf läuft auf derselben Adresse wie die App: Er darf den echten Spielstand nie verändern.
+  Storage.prototype.setItem = function () {};
+  Storage.prototype.removeItem = function () {};
+  (function (open) { IDBFactory.prototype.open = function (name, v) { return open.call(this, 'entwurf-' + name, v); }; })(IDBFactory.prototype.open);
+</script>
+<script type="module" src="docs/mockups/europa/prototyp.js"></script>
+</body>
+</html>

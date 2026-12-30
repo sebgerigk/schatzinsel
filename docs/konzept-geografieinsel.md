@@ -1,6 +1,6 @@
 # Konzept: Die Balloninsel (Arbeitstitel „Geografieinsel")
 
-Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), nach einem zweiten Panel überarbeitet ([panel-balloninsel.md](panel-balloninsel.md), Abschnitt 19), Etappe 4 (Extras) offen
+Stand: 29.12.2026 · Status: Konzept (2. Fassung, nach Prüf-Panel, siehe Abschnitt 15); Etappen 1–3 gebaut (Abschnitte 16–18), nach einem zweiten Panel überarbeitet ([panel-balloninsel.md](panel-balloninsel.md), Abschnitt 19), Etappe 4 (Extras) offen; Entwurf für eine Europastation: [entwurf-europastation.md](entwurf-europastation.md)
 
 ---
 
