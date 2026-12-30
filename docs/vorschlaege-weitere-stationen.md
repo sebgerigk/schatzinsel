@@ -1,6 +1,6 @@
 # Vorschläge: weitere Stationen für die anderen Inseln
 
-Stand: 30.12.2026 · **nur Vorschläge, nichts davon ist gebaut** · nicht vom Panel geprüft, die Einschätzungen sind meine · Aussagen zum Stoff der 2. Klasse aus meinem Wissen, nicht am Lehrplan 21 nachgelesen
+Stand: 30.12.2026 · Vorschläge; gebaut sind davon die **Lesestationen** Blitzwörter, Was passt nicht?, Lies und tu es und Wer ist er? · Die Vorschläge mit ★ hat das Panel geprüft, siehe [Panel Leseinsel](panel-leseinsel.md) · Aussagen zum Stoff der 2. Klasse aus meinem Wissen, nicht am Lehrplan 21 nachgelesen
 
 **Leitlinie:** Der Lernweg darf bis in den Stoff der 2. Klasse führen. Neue Stationen kommen ans Ende einer Insel. So bleibt der Weg für Erstklässler gleich lang bis zu den heutigen Zielen, und niemand muss durch schweren Stoff, um Leichtes zu erreichen.
 
@@ -17,17 +17,16 @@ Stand: 30.12.2026 · **nur Vorschläge, nichts davon ist gebaut** · nicht vom P
 | **Rechnen** | Zehner und Einer, Rechnen mit Zehnern, Einmaleins mit 2, 5 und 10 | bis 100 über den Zehner, weitere Reihen, Teilen, Messen | **Hunderterfeld** |
 | **Programmieren** | Steuerrad, Schleifen, eine Wenn-dann-Regel | eigene Befehle, Codes, „bis …“-Schleifen | **Kokos Spruch** |
 
-**In dieser Reihenfolge würde ich bauen:**
+**In dieser Reihenfolge würde ich bauen (das Panel auch):**
 1. **Hunderterfeld** und **Über den Zehner bis 100** (Rechnen): Hier ist die Lücke zur 2. Klasse am klarsten, und die Mechanik ist zum Teil da.
-2. **Lies und tu es** (Lesen): das erste Mal, dass Lesen etwas bewirkt. Es prüft Verständnis, ohne dass jemand abfragt.
-3. **Der ganze Satz** (Schreiben): der natürliche Schritt nach dem Diktat.
-4. **Kokos Spruch** (Programmieren): erst, wenn ein Kind das Steuerrad geschafft hat.
+2. **Der ganze Satz** (Schreiben): der natürliche Schritt nach dem Diktat.
+3. **Kokos Spruch** (Programmieren): erst, wenn ein Kind das Steuerrad geschafft hat.
 
 ---
 
 ## Leseinsel
 
-### ★ Lies und tu es
+### ★ Lies und tu es (gebaut)
 - **Lernziel:** einen Satz genau lesen und danach handeln.
 - **So geht es:** Oben steht ein Satz, unten eine Strandszene mit beweglichen Dingen. „Stell die rote Flasche neben den Krebs.“ Das Kind zieht die Flasche dorthin. Koko liest den Satz erst **nach** der Lösung vor, sonst wäre es kein Lesen.
 - **Steigerung:** ein Ding, ein Ort → zwei ähnliche Dinge („die **kleine** Muschel“) → zwei Aufträge hintereinander → ein Satz mit „nicht“ („Nimm die Flasche, die nicht grün ist.“).
@@ -38,10 +37,10 @@ Stand: 30.12.2026 · **nur Vorschläge, nichts davon ist gebaut** · nicht vom P
 
 | Station | Lernziel | So geht es | Aufwand |
 |---|---|---|---|
-| **Wer ist „er“?** | Sätze verbinden | „Mia hat einen Hund. Er bellt laut.“ Tippe auf den, der bellt. Später: „Warum ist Mia nass?“ (steht nicht direkt im Text) | S |
-| **Ein Wort ist falsch** | genau lesen | „Der Fisch **fliegt** im Wasser.“ Das falsche Wort antippen, dann das richtige einsetzen. Geht weiter als „Stimmt das?“, wo nur ja oder nein gefragt ist | S |
+| **Wer ist „er“?** (gebaut) | Sätze verbinden | „Mia hat einen Hund. Er bellt laut.“ Tippe auf den, der bellt. Später: „Warum ist Mia nass?“ (steht nicht direkt im Text) | S |
+| **Ein Wort ist falsch** (gebaut als „Was passt nicht?“) | genau lesen | „Der Fisch **fliegt** im Wasser.“ Das falsche Wort antippen, dann das richtige einsetzen. Geht weiter als „Stimmt das?“, wo nur ja oder nein gefragt ist | S |
 | **Fortsetzung folgt** | längere Texte durchhalten | Eine Schiffsgeschichte in vier Kapiteln, nach jedem eine Frage. Am Ende wählt das Kind den Schluss | M |
-| **Blitzwörter** | häufige kleine Wörter sofort erkennen (und, nicht, war, hat) | Das Wort blitzt kurz auf und verschwindet; das Kind tippt es unter vier ähnlichen an | S |
+| **Blitzwörter** (gebaut) | häufige kleine Wörter sofort erkennen (und, nicht, war, hat) | Das Wort blitzt kurz auf und verschwindet; das Kind tippt es unter vier ähnlichen an | S |
 
 ---
 
@@ -121,4 +120,4 @@ Mit dem Steuerrad hat die Höhle fünf Stationen, also noch zwei Plätze.
 
 ## Vor dem Bauen
 
-Ein Panel wie bei der Europastation lohnt sich. Dort hat es wichtige Schwächen gefunden, die ich selbst nicht gesehen hatte. Am besten prüft es zuerst die vier Stationen mit Stern.
+Ein Panel wie bei der Europastation lohnt sich. Dort hat es wichtige Schwächen gefunden, die ich selbst nicht gesehen hatte. Die vier Stationen mit Stern sind inzwischen geprüft.

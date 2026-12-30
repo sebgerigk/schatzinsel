@@ -272,6 +272,13 @@ export function markSeen(key) {
   save();
 }
 
+/** Nicht gekonnt: Diese Aufgabe kommt in der nächsten Runde zuerst wieder. */
+export function markAgain(key) {
+  state.seen = state.seen || {};
+  state.seen[key] = -1;
+  save();
+}
+
 /** Mischt eine Liste und stellt das am seltensten Geübte nach vorn. */
 export function leastSeenFirst(items, keyOf) {
   return items

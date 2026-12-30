@@ -417,25 +417,27 @@ function mountPost(root, t, api) {
   </div>`;
   // Zuerst liest das Kind selbst; Koko liest nur die Frage vor. Vorlesen der Geschichte ist die Hilfe
   // nach einer falschen Antwort (dann zählt die Aufgabe ohnehin nicht mehr als erster Versuch).
-  let reading = 0;
+  let reading = 0, over = false;
   const listen = root.querySelector('.listen');
   const read = async (lines) => {
     const id = ++reading;
     for (const line of lines) {
-      if (id !== reading || !api.alive()) return;
+      if (over || id !== reading || !api.alive()) return;
       await speak(line);
     }
   };
-  api.ready.then(() => { if (api.alive()) read([story.q]); });
+  api.ready.then(() => { if (!reading) read([story.q]); });   // nicht mehr, wenn das Kind schon getippt hat
   listen.addEventListener('click', () => read([...story.lines, story.q]));
   onPick(root, story.answer, api, async btn => {
+    over = true;
     markSeen('g:' + story.id);
     await api.correct({ target: btn, say: story.answer });
   }, () => { reading++; }, async () => {
     listen.hidden = false;
     listen.classList.add('pulse-btn');
+    const id = reading;
     await api.koko.say(P('post_vorlesen'));
-    if (api.alive()) read([...story.lines, story.q]);
+    if (id === reading) read([...story.lines, story.q]);
   });
 }
 

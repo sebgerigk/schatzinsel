@@ -48,6 +48,19 @@ export const PLAETZE = [
   { id: 'eimer', x: 128, y: 388 }, { id: 'tuch', x: 545, y: 492 },
 ];
 
+// Was das Kind sieht, zählt: Wer den Ball auf die Truhe zieht, meint „auf die Kiste“. [Nummer in PLAETZE, links, oben, rechts, unten]
+const FLAECHEN = [[0, 40, 110, 300, 294], [2, 455, 160, 635, 434], [6, 56, 340, 200, 528], [7, 396, 440, 694, 552],
+  [3, 300, 320, 455, 440], [4, 635, 320, 775, 440], [5, 775, 262, 1000, 530], [1, 0, 118, 40, 262], [1, 300, 118, 1000, 262]];
+/**
+ * Nummern der Plätze an einem Punkt, der deutlichste zuerst (leer: daneben). Es können zwei sein:
+ * Knapp über der Kiste ist es „auf die Kiste“ und „ins Wasser“ – dann gilt der, der zum Satz passt.
+ */
+export function plaetzeBei(x, y) {
+  const drin = FLAECHEN.filter(([, a, b, c, d]) => x >= a && x <= c && y >= b && y <= d).map(f => f[0]);
+  const nah = PLAETZE.map((q, i) => ({ i, d: Math.hypot(q.x - x, q.y - y) })).filter(q => q.d <= 68).sort((a, b) => a.d - b.d).map(q => q.i);
+  return [...new Set([...drin, ...nah])];
+}
+
 /** Der Strand (1000×560). Dinge kommen in die Gruppen .tu-dinge: so liegen sie wirklich im Boot, im Eimer, im Wasser. */
 export function strandSvg() {
   const hier = id => `<g class="tu-dinge" data-ort="${id}"></g>`;
@@ -80,6 +93,6 @@ export function strandSvg() {
     ${group(`<path d="M60 420 Q128 448 196 420 L176 514 Q128 530 80 514Z" fill="#2f86d8"/><path d="M84 446 L92 492" stroke="#fff" stroke-width="7" opacity=".5"/>`)}
     ${group(`<path d="M430 476 H660 L692 542 H398Z" fill="#fff7e2"/><path d="M462 476 L438 542 M508 476 L496 542 M582 476 L594 542 M628 476 L652 542" stroke="#f0553f" stroke-width="13" stroke-linecap="butt"/>`)}
     ${hier('tuch')}
-    ${PLAETZE.map(p => `<g class="tu-ort" data-ort="${p.id}" transform="translate(${p.x} ${p.y})"><circle class="tu-griff" r="68"/><circle class="tu-ring" r="50"/></g>`).join('')}
+    ${PLAETZE.map(p => `<g class="tu-ort" data-ort="${p.id}" transform="translate(${p.x} ${p.y})"><circle class="tu-griff" r="68"/><circle class="tu-ring dunkel" r="50"/><circle class="tu-ring" r="50"/></g>`).join('')}
   </svg>`;
 }

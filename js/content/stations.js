@@ -28,9 +28,9 @@ export const ISLANDS = {
       { id: 'lesen-satz', title: 'Stimmt das?', game: 'lesen', opts: { kind: 'satz' } },
       { id: 'lesen-satzbau', title: 'Sätze bauen', game: 'lesen', opts: { kind: 'satzbau' } },
       { id: 'lesen-falsch', title: 'Was passt nicht?', game: 'lesetexte', opts: { kind: 'falsch' } },
+      { id: 'lesen-tu', title: 'Lies und tu es', game: 'lesetexte', opts: { kind: 'tu' } },
       { id: 'lesen-post', title: 'Flaschenpost', game: 'lesen', opts: { kind: 'post' } },
       { id: 'lesen-er', title: 'Wer ist er?', game: 'lesetexte', opts: { kind: 'er' } },
-      { id: 'lesen-tu', title: 'Lies und tu es', game: 'lesetexte', opts: { kind: 'tu' } },
     ],
   },
   schreiben: {

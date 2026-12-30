@@ -156,10 +156,12 @@ def collect():
     lt = load("lesetexte.json")
     texts.extend(s[0] for s in lt["blitz"])
     texts.extend((s["vor"] + " " if "vor" in s else "") + s["t"].replace(s["x"], s["o"][0], 1) for s in lt["falsch"])
+    texts.extend(s["t"] for s in lt["falsch"])   # der verkehrte Satz als letzte Hilfe
+    texts.extend(lt["dinge"].values())
     for s in lt["er"]:
         texts.extend(line.replace("*", "") for line in s["l"])
         texts.append(s["q"])
-        texts.append(s.get("da", s["o"][0]))
+        texts.append(s["da"])
     for s in lt["tu"]:
         texts.append(re.sub(r"[\[\]{}]", "", s["t"]))
         texts.extend((a or b).rstrip(",") for a, b in re.findall(r"\[(.+?)\]|\{(.+?)\}", s["t"]))
