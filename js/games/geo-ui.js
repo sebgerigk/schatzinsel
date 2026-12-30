@@ -91,20 +91,31 @@ export function choices(box, api, q, { right, keyAttr = 'k', name, hint, correct
 }
 
 /**
- * Etwas aus einer Ablage auf die Karte ziehen (Tiere, Möbel). Antippen ruft tap(el), Loslassen drop(el, Ziel unter dem Finger).
- * ghost(el): das Bild, das am Finger hängt · can(el): darf es jetzt bewegt werden?
+ * Etwas aus einer Ablage auf die Karte ziehen (Tiere, Möbel). Antippen ruft tap(el), Loslassen drop(el, Ziel unter dem Finger, Ereignis).
+ * ghost(el): das Bild, das am Finger hängt · can(el): darf es jetzt bewegt werden? · stop(el): Ziehen zu Ende oder abgebrochen.
+ * Es zählt nur der erste Finger: Eine aufliegende Hand soll nichts durcheinanderbringen.
  */
-export function draggable(tray, selector, { ghost, can = () => true, lift = () => {}, tap = () => {}, drop }) {
+export function draggable(tray, selector, { ghost, can = () => true, lift = () => {}, tap = () => {}, drop, stop = () => {} }) {
   let drag = null;
-  const end = () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; };
+  const mine = e => drag && e.pointerId === drag.id;
+  // Verschwindet die Ablage mitten im Ziehen (Zurück-Knopf mit einem zweiten Finger), meldet der Browser das Ende nur am Dokument.
+  const lost = e => { if (mine(e) && !tray.isConnected) end(); };
+  const end = () => {
+    if (!drag) return;
+    if (drag.ghost) { drag.ghost.remove(); stop(drag.el); }
+    drag = null;
+    document.removeEventListener('lostpointercapture', lost);
+  };
   tray.addEventListener('pointerdown', e => {
+    if (drag) return;
     const el = e.target.closest(selector);
     if (!el || !can(el)) return;
-    drag = { el, x: e.clientX, y: e.clientY, ghost: null };
+    drag = { id: e.pointerId, el, x: e.clientX, y: e.clientY, ghost: null };
+    document.addEventListener('lostpointercapture', lost);
     try { tray.setPointerCapture(e.pointerId); } catch { /* künstliche Ereignisse */ }
   });
   tray.addEventListener('pointermove', e => {
-    if (!drag) return;
+    if (!mine(e)) return;
     if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 18) {
       lift(drag.el);
       drag.ghost = document.createElement('div');
@@ -115,12 +126,12 @@ export function draggable(tray, selector, { ghost, can = () => true, lift = () =
     if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; }
   });
   tray.addEventListener('pointerup', e => {
-    if (!drag) return;
+    if (!mine(e)) return;
     const { el, ghost: g } = drag;
     end();
     if (!g) return tap(el);
     const under = document.elementFromPoint(e.clientX, e.clientY);
-    if (under) drop(el, under);
+    if (under) drop(el, under, e);
   });
-  tray.addEventListener('pointercancel', end);
+  tray.addEventListener('pointercancel', e => { if (mine(e)) end(); });
 }
