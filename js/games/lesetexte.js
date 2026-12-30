@@ -11,7 +11,7 @@ import { content, P } from '../engine/content.js';
 import { sfx, speak } from '../engine/audio.js';
 import { markSeen, markAgain, leastSeenFirst } from '../engine/storage.js';
 import { ICON } from '../art/icons.js';
-import { dingSvg, strandSvg, PLAETZE, plaetzeBei } from '../art/strand.js';
+import { dingSvg, strandSvg, PLAETZE, plaetzeBei, absenken } from '../art/strand.js';
 import { onPick, labeledChoice, wordByName } from './lesen.js';
 import { draggable, breathe, one } from './geo-ui.js';
 
@@ -66,7 +66,8 @@ function mountBlitz(root, t, api) {
   const box = root.firstElementChild, karte = root.querySelector('.blitz-karte');
   let tries = 0, over = false, gefragt = false;
   if (hoer) {
-    api.ready.then(() => { box.classList.remove('zu'); if (api.alive() && !over) speak(t.wort); });
+    // Zwischen dem Lob für das letzte Wort und dem neuen ein kurzer Satz – sonst klingen beide wie die Aufgabe.
+    api.ready.then(async () => { if (t.nr) await api.koko.say(P('blitz_jetzt')); box.classList.remove('zu'); if (api.alive() && !over) speak(t.wort); });
     const nochmal = () => (over ? undefined : api.koko.talk(t.wort));
     root.querySelector('.listen').addEventListener('click', nochmal);
     api.koko.asks(nochmal);
@@ -280,7 +281,7 @@ function mountTu(root, t, api) {
     const p = PLAETZE[nr], g = svg.querySelector(`.tu-dinge[data-ort="${p.id}"]`);
     // Ein zweites Ding am selben Platz rückt daneben.
     const n = g.querySelectorAll(`[data-nr="${nr}"]`).length, dx = n ? (n % 2 ? 62 : -62) : 0;
-    g.insertAdjacentHTML('beforeend', `<g data-nr="${nr}" transform="translate(${p.x + dx} ${p.y})"><g class="tu-liegt"><svg x="-52" y="-52" width="104" height="104" viewBox="0 0 100 100" overflow="visible">${dingSvg(ding).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g></g>`);
+    g.insertAdjacentHTML('beforeend', `<g data-nr="${nr}" transform="translate(${p.x + dx} ${p.y + absenken(ding, p.id)})"><g class="tu-liegt"><svg x="-52" y="-52" width="104" height="104" viewBox="0 0 100 100" overflow="visible">${dingSvg(ding).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g></g>`);
     ablage.querySelector(`[data-ding="${ding}"]`).classList.add('used');
     return g.lastElementChild;
   };

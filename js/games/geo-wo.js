@@ -1,6 +1,7 @@
 // Balloninsel, Gebiet Berge – „Wo ist Koko?“: Eine Stelle über das, was daneben ist, vom Bild auf die Karte übertragen.
 //   wo    – Koko steht im Bild, das Kind tippt auf das richtige Fähnchen auf der Karte
-//   wo-um – umgekehrt: Das Fähnchen steckt auf der Karte, das Kind sucht die Stelle im Bild
+//   wo-gedreht – dasselbe, aber die Karte liegt verkehrt herum: Man muss sie im Kopf drehen
+//   wo-um – umgekehrt: Das Fähnchen steckt auf der (verkehrten) Karte, das Kind sucht die Stelle im Bild
 // Gesucht ist ein Ort, kein Ding: Alle Fähnchen sehen gleich aus, und Farben oder Wörter helfen nicht.
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
@@ -8,9 +9,9 @@ import { shuffle, pick, wait } from '../engine/util.js';
 import { choices, question, hoerBtn } from './geo-ui.js';
 import { taeler } from './geo-berge.js';
 import { tal } from '../content/taeler.js';
-import { talBildSvg, talObenSvg, talZeichenSvg, bildPunkt, fahne, kokoImTal } from '../art/taeler.js';
+import { talBildSvg, talObenSvg, talZeichenSvg, bildPunkt, gedrehterPunkt, fahne, kokoImTal } from '../art/taeler.js';
 
-export const WO_INTRO = { wo: 'geo_wo_intro', 'wo-um': 'geo_wo_um_intro' };
+export const WO_INTRO = { wo: 'geo_wo_intro', 'wo-gedreht': 'geo_wo_gedreht_intro', 'wo-um': 'geo_wo_um_intro' };
 
 export function makeWo() {
   const t = taeler(8);
@@ -22,9 +23,9 @@ export function makeWo() {
     used.add(where.nr + right.id);
     const others = shuffle(['see', 'fluss', 'wald'].filter(s => s !== right.seite)).map(s => pick(orte.filter(o => o.seite === s)));
     const twin = orte.find(o => o.seite === right.seite && o !== right);
-    // Immer dabei: dasselbe Ding, andere Seite. 1–2: von oben · 3–5: nur Kartenzeichen · 6–8: von der Karte zum Bild
+    // Immer dabei: dasselbe Ding, andere Seite. 1–2: Karte wie das Bild · 3–5: Karte verkehrt herum · 6–8: von der verkehrten Karte zum Bild
     return {
-      kind: i < 5 ? 'wo' : 'wo-um', tal: where, view: i < 2 ? 'oben' : 'zeichen', right: right.id,
+      kind: i < 2 ? 'wo' : i < 5 ? 'wo-gedreht' : 'wo-um', tal: where, view: i < 4 ? 'oben' : 'zeichen', right: right.id,
       options: shuffle([right, ...others, twin].map(o => o.id)),
     };
   });
@@ -33,11 +34,11 @@ export function makeWo() {
 export function woLabel(t) {
   const o = tal(t.tal.nr).orte.find(x => x.id === t.right);
   const bei = { see: 'am See', fluss: 'am Fluss', wald: 'am Wald' }[o.seite];
-  return t.kind === 'wo' ? `Kokos Platz ${bei} auf der Karte finden` : `Fähnchen ${bei} im Bild finden`;
+  return t.kind === 'wo-um' ? `Fähnchen ${bei} im Bild finden` : `Kokos Platz ${bei} auf der ${t.kind === 'wo' ? '' : 'verkehrten '}Karte finden`;
 }
 
 export function mountWo(root, t, api) {
-  const um = t.kind === 'wo-um';
+  const um = t.kind === 'wo-um', gedreht = t.kind !== 'wo', aufKarte = o => (gedreht ? gedrehterPunkt(o) : o);
   const land = tal(t.tal.nr, t.tal.flip);
   const ort = id => land.orte.find(o => o.id === id);
   const here = ort(t.right);
@@ -47,7 +48,7 @@ export function mountWo(root, t, api) {
   const stand = im(here);
   root.innerHTML = `<div class="geo-wo">
     <div class="panel geo-mapbox geo-wo-bild${um ? ' wahl' : ''}">${talBildSvg(land, um ? flags(im) : kokoImTal(stand.x, stand.y))}</div>
-    <div class="panel geo-mapbox geo-wo-karte${um ? '' : ' wahl'}">${mapSvg(land, um ? fahne(here.id, here.x, here.y).replace('geo-fahne"', 'geo-fahne fest"') : flags(o => o))}${hoerBtn()}</div>
+    <div class="panel geo-mapbox geo-wo-karte${um ? '' : ' wahl'}">${mapSvg(land, um ? fahne(here.id, aufKarte(here).x, aufKarte(here).y).replace('geo-fahne"', 'geo-fahne fest"') : flags(aufKarte), gedreht)}${hoerBtn()}</div>
   </div>`;
   const bild = root.querySelector('.geo-wo-bild svg'), karte = root.querySelector('.geo-wo-karte svg');
   const box = um ? bild : karte;

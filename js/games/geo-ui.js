@@ -51,16 +51,17 @@ export function markOk(el) {
  * name(k): was Koko nach einem Fehltipp sagt · hint: { say, show } beim 2. Fehltipp · onRight: vor dem Lob (darf dauern,
  * z. B. ein Flug; ein zurückgegebenes Element bekommt die Sternchen).
  * ignore(el): Tipp, der nichts zählt (Koko sagt höchstens etwas dazu).
+ * wiederholen: Nach dem Hinweis stellt Koko die Frage noch einmal (wo man genau zuhören muss).
  * Der erste Tipp zählt, wie auf den anderen Inseln. Beim dritten Fehltipp zeigt Koko die Lösung.
  */
-export function choices(box, api, q, { right, keyAttr = 'k', name, hint, correctSay, onRight, ignore }) {
-  let tries = 0, busy = false;
+export function choices(box, api, q, { right, keyAttr = 'k', name, hint, correctSay, onRight, ignore, wiederholen = false }) {
+  let tries = 0, busy = false, zug = 0;
   box.addEventListener('click', async e => {
     if (q.over || busy) return;
     if (ignore && ignore(e.target)) return;
     const btn = e.target.closest(`[data-${keyAttr}]`);
     if (!btn || btn.classList.contains('no')) return;
-    const k = btn.dataset[keyAttr];
+    const k = btn.dataset[keyAttr], z = ++zug;
     if (k === String(right)) {
       q.over = true;
       markOk(btn);
@@ -77,6 +78,7 @@ export function choices(box, api, q, { right, keyAttr = 'k', name, hint, correct
       const said = api.wrong({ target: btn, say: tries === 1 ? name(k) : hint.say });
       if (tries === 2) hint.show();
       busy = true;
+      if (wiederholen) said.then(() => { if (z === zug && !q.over && api.alive()) q.say(); });
       await breathe(said);
       busy = false;
       return;
@@ -85,7 +87,7 @@ export function choices(box, api, q, { right, keyAttr = 'k', name, hint, correct
     sfx('wrong');
     const sol = box.querySelector(`[data-${keyAttr}="${right}"]`);
     if (sol) { markOk(sol); if (onRight) await onRight(sol); }
-    await Promise.all([api.koko.say(P('solution')), wait(2000)]);
+    await Promise.all([api.koko.say(P('solution')), wait(3200)]);   // Zeit, die Lösung anzuschauen
     api.done(false);
   });
 }

@@ -27,14 +27,14 @@ export function taeler(n) {
 export function makeLandschaft() {
   const t = taeler(8);
   const tour = (n, view, i) => ({ kind: 'landschaft', view, folge: shuffle(TAL_DINGE).slice(0, n), tal: t[i] });
-  // 1–3: eine Reihenfolge merken (drei, drei, vier Dinge) · 4–8: Fragen, auf die nur die Karte antwortet
+  // 1–3: eine Reihenfolge merken (drei, vier, vier Dinge) · 4–8: Fragen, auf die nur die Karte antwortet
   const gefragt = new Set();
   const frage = (art, view, i) => {
     const liste = shuffle(TAL_FRAGEN[t[i].nr][art]), f = liste.find(([k]) => !gefragt.has(k)) || liste[0];
     gefragt.add(f[0]);
-    return { kind: 'landschaft-frage', view, frage: f[0], k: f[1], sagen: f[2] || 'geo_ist_' + f[1], tal: t[i] };
+    return { kind: 'landschaft-frage', view, frage: f[0], k: f[1], sagen: f[2] || `geo_antwort_${f[0].split('_')[0]}_${f[1]}`, tal: t[i] };
   };
-  return [tour(3, 'oben', 0), tour(3, 'zeichen', 1), tour(4, 'zeichen', 2),
+  return [tour(3, 'oben', 0), tour(4, 'zeichen', 1), tour(4, 'zeichen', 2),
     frage('nah', 'oben', 3), frage('weit', 'zeichen', 4), frage('fluss', 'oben', 5), frage('nah', 'zeichen', 6), frage('fluss', 'zeichen', 7)];
 }
 
@@ -50,7 +50,7 @@ function mountLandschaft(root, t, api) {
   const map = root.querySelector('.geo-mapbox > svg'), inset = root.querySelector('.geo-inset');
   const leuchte = ks => { inset.classList.remove('zu'); ks.forEach(k => root.querySelectorAll(`.geo-tal[data-k="${k}"]`).forEach(e => e.classList.add('geo-hint'))); };
   if (t.folge) return mountTour(t, api, root, map, leuchte);
-  const q = question(root, api, P('geo_frage_' + t.frage));
+  const q = question(root, api, P('geo_frage_' + t.frage)), bezug = t.frage === 'quelle' ? 'fluss' : t.frage.split('_')[1];
   return choices(map, api, q, {
     right: t.k,
     // Es zählen nur die Dinge, die Koko genannt hat. Bei allem anderen sagt er, was es ist.
@@ -58,12 +58,12 @@ function mountLandschaft(root, t, api) {
       const th = el.closest('.geo-tal');
       if (!th) return true;
       if (GENANNT[t.frage].includes(th.dataset.k)) return false;
-      if (q.open) api.koko.say(P('geo_ist_' + th.dataset.k));
+      if (q.open) api.koko.say(P(th.dataset.k === bezug && t.frage !== 'quelle' ? 'geo_frage_bezug' : 'geo_ist_' + th.dataset.k));
       return true;
     },
     name: () => P(t.frage === 'quelle' ? 'geo_frage_nein_quelle' : t.frage.startsWith('seite') ? 'geo_frage_nein_seite' : 'geo_frage_nein_abstand'),
-    // Hilfe: Das, wovon die Frage ausgeht, leuchtet (bei der Quelle der Fluss).
-    hint: { say: P('geo_frage_tipp_' + t.frage.split('_')[0]), show: () => leuchte([t.frage === 'quelle' ? 'fluss' : t.frage.split('_')[1]]) },
+    // Hilfe: Das, wovon die Frage ausgeht, wird blau – orange hiesse „hier tippen“.
+    hint: { say: P('geo_frage_tipp_' + t.frage.split('_')[0]), show: () => { inset.classList.remove('zu'); root.querySelectorAll(`.geo-tal[data-k="${bezug}"]`).forEach(e => e.classList.add('geo-bezug')); } },
     correctSay: P(t.sagen),
   });
 }
@@ -73,9 +73,9 @@ function mountTour(t, api, root, map, leuchte) {
   let at = 0, mistakes = 0, busy = false, run = 0;
   const q = question(root, api, null, { say: async () => {
     const my = ++run, saetze = t.folge.slice(at).map((k, i) => P((i + at ? 'geo_tour_dann_' : 'geo_tour_zuerst_') + k));
-    api.koko.show(saetze.join(' '));
-    for (const x of saetze) { if (my !== run || !api.alive()) return; await api.koko.talk(x); }
+    for (const x of saetze) { if (my !== run || !api.alive()) return; await api.koko.say(x); }
     gehoert = true;
+    api.koko.show(P('geo_tour_los'));   // Die Reihenfolge steht nicht mehr da: Sie ist zum Merken.
   } });
   let gehoert = false;   // erst wenn Koko alles einmal gesagt hat, zählt ein Tipp
   map.addEventListener('click', async e => {
@@ -99,7 +99,7 @@ function mountTour(t, api, root, map, leuchte) {
     mistakes++;
     run++;
     busy = true;
-    await breathe(api.wrong({ target: th, say: P(t.folge.slice(at).includes(th.dataset.k) ? 'geo_tour_spaeter' : 'geo_ist_' + th.dataset.k) }));
+    await breathe(api.wrong({ target: th, say: P(t.folge.slice(at).includes(th.dataset.k) ? 'geo_tour_spaeter' : 'geo_tour_nein') }));
     busy = false;
     if (!api.alive()) return;
     if (mistakes >= 3) leuchte([soll]);
@@ -111,6 +111,7 @@ function mountTour(t, api, root, map, leuchte) {
 
 // Tippkreise: Landschaften, Seen (Mitte aus den Kartendaten) und Orte
 const SPOT = {
+  berg1: [230, 400], berg2: [300, 330], berg3: [410, 340], berg4: [540, 280], berg5: [640, 285],   // andere hohe Berge
   alpen: [385, 328], huegel: [192, 182], flach: [335, 178],
   ...Object.fromEntries(Object.entries(SEEN).map(([k, s]) => [k, s.c])),
   ...ORTE,
@@ -131,14 +132,17 @@ const ZIELE = {
 };
 const abstand = (a, b) => Math.hypot(SPOT[a][0] - SPOT[b][0], SPOT[a][1] - SPOT[b][1]);
 
-/** Eine Frage nach einem bekannten Ort. Zur Wahl stehen andere bekannte Orte und eine Stadt, alle gut auseinander. */
+// Zur Wahl steht immer Ähnliches: beim Berg andere Berge, beim See andere Seen. Sonst genügte das Bild neben der Karte.
+const AEHNLICH = {
+  matterhorn: ['berg1', 'berg2', 'berg3', 'berg4', 'berg5'],
+  gipfeli: ['bodensee', 'neuenburgersee', 'vierwaldstaettersee', 'langensee'], bodensee: ['genfersee', 'neuenburgersee', 'vierwaldstaettersee', 'langensee'],
+  rheinfall: ['basel', 'stgallen', 'bern', 'genf', 'chur'], tessin: ['sion', 'stmoritz', 'altdorf', 'genf', 'chur'],
+};
+/** Eine Frage nach einem bekannten Ort. */
 export function schweizFrage(frage, extra = {}) {
   const [right, bild] = ZIELE[frage];
   const spots = [right];
-  const known = shuffle(Object.values(ZIELE).map(z => z[0]).filter(k => k !== right)).slice(0, 3);
-  for (const k of [...known, ...shuffle(['basel', 'bern', 'zuerich', 'luzern', 'chur'])]) {
-    if (spots.length < 6 && spots.every(s => abstand(s, k) > 104)) spots.push(k);
-  }
+  for (const k of shuffle(AEHNLICH[frage])) if (spots.length < 6 && spots.every(s => abstand(s, k) > 84)) spots.push(k);
   return { kind: 'schweiz', frage, right, spots: shuffle(spots), bild, ...extra };
 }
 
@@ -152,10 +156,10 @@ export function makeSchweiz() {
   const block = (list, extra) => shuffle(list).map((f, i) => schweizFrage(f, i ? {} : { rundflug: list, ...extra }));
   return [
     ...block(order.slice(0, 3), { intro: 'geo_ch_rundflug' }),
+    // Beim Wohnort: Erst zeigt ein Häuschen, wo wir wohnen; ganz am Schluss muss das Kind es ohne Häuschen wiederfinden.
+    task(h.own ? 'zuhause' : 'bern', h.k, staedte(), h.own ? 'haus' : 'bundeshaus', { zeigen: true }),
     task('berge', 'alpen', ['huegel', 'flach', 'genfersee']),
     ...block(order.slice(3)),
-    // Auch beim Wohnort: Erst zeigt ein Häuschen, wo wir wohnen; dann muss das Kind es ohne Häuschen finden.
-    task(h.own ? 'zuhause' : 'bern', h.k, staedte(), h.own ? 'haus' : 'bundeshaus', { zeigen: true }),
     task(h.own ? 'zuhause_wo' : 'bern_wo', h.k, staedte(), null, { home: h.k }),
   ];
 }
@@ -178,7 +182,7 @@ function mountSchweiz(root, t, api) {
   const wohnen = t.home || t.zeigen;
   // Lugano steht bei den Fragen für das ganze Tessin, beim Wohnort für die Stadt.
   const zeig = k => P({ genfersee: 'geo_ch_zeig_genfersee', lugano: 'geo_ch_zeig_tessin' }[k] || 'geo_ch_' + k);
-  const nameOf = k => (k === 'lugano' && !wohnen ? zeig(k) : P('geo_ch_' + k) || P('geo_ort_' + k));
+  const nameOf = k => (/^berg\d/.test(k) ? P('geo_ch_anderer_berg') : k === 'lugano' && !wohnen ? zeig(k) : P('geo_ch_' + k) || P('geo_ort_' + k));
   const fly = (k, neben = 0) => { map.querySelector('.geo-ch-balloon').style.transform = `translate(${SPOT[k][0] + neben}px, ${SPOT[k][1]}px)`; };
 
   /** Rundflug: Der Ballon besucht die Orte, das Bild erscheint, Koko sagt, was es ist. Danach verschwinden die Bilder wieder. */
@@ -190,7 +194,7 @@ function mountSchweiz(root, t, api) {
       fly(k, SPOT[k][0] > 400 ? -78 : 78);   // neben dem Ort halten, sonst verdeckt der Ballon das Bild
       await wait(1500);
       if (!api.alive()) return;
-      map.querySelector('.geo-ch-balloon').insertAdjacentHTML('beforebegin', chIcon(bild, ...SPOT[k], 92));
+      map.querySelector('.geo-ch-balloon').insertAdjacentHTML('beforebegin', chIcon(bild, SPOT[k][0], SPOT[k][1] + (SEEN[k] ? 84 : 0), 92));   // bei Seen darunter: Der See selbst soll zu sehen sein
       sfx('pop');
       await Promise.all([withTimeout(api.koko.say(zeig(k)), 6000), wait(1500)]);
     }

@@ -76,7 +76,9 @@ function wegPunkte(t) {
 const quer = deg => ((deg + 90) % 180 + 180) % 180 - 90;
 
 /** extra: was zuoberst dazukommt (Koko, Fähnchen). */
-const rahmen = (inner, extra = '') => `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group(inner + extra)}</svg>`;
+// gedreht: Die Karte liegt verkehrt herum (halbe Drehung). extra bleibt aufrecht, z. B. Fähnchen – ihre Stellen dreht gedrehtePunkt().
+const rahmen = (inner, extra = '', gedreht = false) => `<svg class="geo-map" viewBox="0 0 800 520" aria-hidden="true">${group((gedreht ? `<g transform="rotate(180 400 260)">${inner}</g>` : inner) + extra)}</svg>`;
+export const gedrehterPunkt = ({ x, y }) => ({ x: 800 - x, y: 520 - y });
 
 export function talBildSvg(t, extra = '') {
   const see = zumBild(shore(t.see)), fluss = line(zumBild(curve(t.fluss))), weg = line(zumBild(wegPunkte(t)));
@@ -103,7 +105,7 @@ export function talBildSvg(t, extra = '') {
     <path d="M2 212 Q200 188 400 200 Q600 188 798 210 V492 Q798 518 772 518 H28 Q2 518 2 492Z" fill="#a6d98b" stroke="none"/>${dinge}`, extra);
 }
 
-export function talObenSvg(t, extra = '') {
+export function talObenSvg(t, extra = '', gedreht = false) {
   const see = line(shore(t.see)) + 'Z', fluss = line(curve(t.fluss)), weg = line(wegPunkte(t));
   const b = brueckenPlatz(t);
   const krone = ([x, y], i) => `<circle cx="${x + 5}" cy="${y + 5}" r="27" fill="#2a6b3a" stroke="none" opacity=".35"/><circle cx="${x}" cy="${y}" r="27" fill="${i % 3 === 1 ? G1 : G2}"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#1f6b38" stroke-width="2.5"/>`;
@@ -115,14 +117,14 @@ export function talObenSvg(t, extra = '') {
     <path d="${weg}" fill="none" stroke-width="16"/><path d="${weg}" fill="none" stroke="#f3dca8" stroke-width="9"/>
     ${ding('bruecke', `<g transform="translate(${r1(b.x)} ${r1(b.y)}) rotate(${r1(quer(b.deg))})"><rect x="-28" y="-12" width="56" height="24" rx="3" fill="${WOOD}"/><path d="M-31 -14 H31 M-31 14 H31" stroke-width="4.5"/></g>`, `<circle class="geo-rand" cx="${r1(b.x)}" cy="${r1(b.y)}" r="40"/>`, [b.x, b.y])}
     ${ding('wald', t.wald.map(krone).join(''), flaeche(hull(t.wald, 34)), mitte(t.wald))}
-    ${ding('dorf', t.dorf.map(dach).join(''), flaeche(hull(t.dorf, 34)), mitte(t.dorf))}`, extra);
+    ${ding('dorf', t.dorf.map(dach).join(''), flaeche(hull(t.dorf, 34)), mitte(t.dorf))}`, extra, gedreht);
 }
 
 /** Die Mitte von Berg, Wald, See und Dorf. */
 export const talMitten = t => ({ berg: mitte(t.berg), wald: mitte(t.wald), see: [t.see[0], t.see[1]], dorf: mitte(t.dorf) });
 
 /** Nur mit Kartenzeichen (wie in Station „Kartenzeichen“). */
-export function talZeichenSvg(t, extra = '') {
+export function talZeichenSvg(t, extra = '', gedreht = false) {
   const see = line(shore(t.see)) + 'Z', fluss = line(curve(t.fluss)), weg = line(wegPunkte(t));
   const b = brueckenPlatz(t);
   const wald = hull(t.wald, 20);
@@ -133,7 +135,7 @@ export function talZeichenSvg(t, extra = '') {
     <path d="${weg}" fill="none" stroke-width="13"/><path d="${weg}" fill="none" stroke="#ffe08a" stroke-width="7"/>
     ${ding('bruecke', `<g transform="translate(${r1(b.x)} ${r1(b.y)}) rotate(${r1(quer(b.deg))})"><rect x="-26" y="-9" width="52" height="18" fill="#fff" stroke="none"/><path d="M-26 -9 H26 M-26 9 H26 M-33 -17 L-26 -9 M33 -17 L26 -9 M-33 17 L-26 9 M33 17 L26 9" fill="none" stroke-width="4"/></g>`, `<circle class="geo-rand" cx="${r1(b.x)}" cy="${r1(b.y)}" r="40"/>`, [b.x, b.y])}
     ${ding('wald', `<path d="${wald}" fill="#b8e0a0" stroke-width="3"/>${t.wald.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${G2}" stroke-width="2.5"/>`).join('')}`, flaeche(hull(t.wald, 34)), mitte(t.wald))}
-    ${ding('dorf', t.dorf.map(([x, y]) => `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#ea4630" stroke-width="3"/>`).join(''), flaeche(hull(t.dorf, 34)), mitte(t.dorf))}`, extra);
+    ${ding('dorf', t.dorf.map(([x, y]) => `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#ea4630" stroke-width="3"/>`).join(''), flaeche(hull(t.dorf, 34)), mitte(t.dorf))}`, extra, gedreht);
 }
 /** Häkchen für den Fluss: auf dem längeren Stück neben der Brücke. */
 const flussMitte = t => { const c = curve(t.fluss); return c[Math.round(c.length * (t.bruecke > 0.55 ? 0.3 : 0.8))]; };

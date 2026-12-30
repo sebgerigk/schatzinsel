@@ -87,9 +87,9 @@ export function vertauscht(land) {
  * [Frage, richtige Antwort, die genannten Antworten]
  */
 export const TAL_FRAGEN = [
-  { nah: [['nah_wald', 'dorf'], ['nah_see', 'dorf']], weit: [['weit_berg', 'dorf'], ['weit_dorf', 'berg']], fluss: [['seite_wald', 'dorf'], ['quelle', 'berg', 'geo_fluss_berg_see']] },
-  { nah: [['nah_wald', 'berg'], ['nah_dorf', 'see']], weit: [['weit_berg', 'dorf'], ['weit_see', 'wald']], fluss: [['seite_wald', 'berg'], ['seite_dorf', 'see'], ['quelle', 'see', 'geo_fluss_aus_see']] },
-  { nah: [['nah_wald', 'berg'], ['nah_dorf', 'see']], weit: [['weit_berg', 'dorf'], ['weit_see', 'wald']], fluss: [['seite_dorf', 'see'], ['quelle', 'berg', 'geo_fluss_berg']] },
+  { nah: [['nah_wald', 'dorf'], ['nah_see', 'dorf']], weit: [['weit_dorf', 'berg']], fluss: [['seite_wald', 'dorf'], ['quelle', 'berg', 'geo_fluss_berg_see']] },
+  { nah: [['nah_wald', 'berg'], ['nah_dorf', 'see']], weit: [['weit_see', 'wald']], fluss: [['seite_wald', 'berg'], ['seite_dorf', 'see'], ['quelle', 'see', 'geo_fluss_aus_see']] },
+  { nah: [['nah_wald', 'berg'], ['nah_dorf', 'see']], weit: [['weit_berg', 'dorf']], fluss: [['seite_dorf', 'see'], ['quelle', 'berg', 'geo_fluss_berg']] },
 ];
 /** Welche Dinge Koko in der Frage nennt – nur Tipps darauf zählen. */
 export const GENANNT = {

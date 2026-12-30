@@ -1411,7 +1411,9 @@ html.caps .tb-cell b i { display: none; }
 .geo-zimmer { display: flex; align-items: center; gap: 3vmin; }
 .geo-room, .geo-plan { position: relative; padding: 1vmin; width: min(45vw, calc((100vh - var(--top) - var(--deck) - 8vmin) * 400 / 260)); }
 .geo-room > svg, .geo-plan > svg { display: block; width: 100%; height: auto; border-radius: 2vmin; }
-.geo-piece { touch-action: none; cursor: grab; position: absolute; left: -3vmin; top: -3vmin; z-index: 2; width: 13vmin; height: 13vmin; padding: 1vmin; background: #fff; border-color: var(--coral); animation: pulse 1.4s ease-in-out infinite; }
+.geo-piece.gedreht > svg, .geo-stueck.gedreht > svg { rotate: 180deg; }
+.geo-stueck, .geo-stueck > svg { width: 100%; height: 100%; }
+.geo-piece { touch-action: none; cursor: grab; position: absolute; left: -7vmin; top: -7vmin; z-index: 2; width: 12vmin; height: 12vmin; padding: 1vmin; background: #fff; border-color: var(--coral); animation: pulse 1.4s ease-in-out infinite; }
 
 /* Station „Die Insel von oben“: Bild oben, vier Karten darunter */
 .geo-insel { display: flex; flex-direction: column; align-items: center; gap: 2.4vmin; }
@@ -1482,6 +1484,8 @@ html.caps .tb-cell b i { display: none; }
 .geo-koko-leib.schaut .geo-koko-kopf { animation: schauen 2s ease-in-out; }
 .geo-trails, .geo-schulweg .geo-koko { pointer-events: none; }   /* die Spur darf keinen Tipp schlucken */
 .geo-trails.weg { opacity: 0; transition: opacity .9s .3s; }
+.geo-koko { transition: opacity .4s; }
+.geo-koko.weg { opacity: 0; }
 
 /* Dem Weg nach, Schulweg: Bildkarten-Leiste oben, Karte darunter */
 .geo-weg { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
@@ -1496,6 +1500,7 @@ html.caps .tb-cell b i { display: none; }
 .geo-cross { cursor: pointer; }
 .geo-cross.geo-hint rect { fill: rgba(255, 159, 26, .3); stroke: #ff9f1a; stroke-width: 8; animation: randPuls 1s ease-in-out infinite; }
 @keyframes winkt { 30%, 70% { fill: rgba(255, 203, 61, .6); } }
+.geo-cross.gemerkt rect { fill: rgba(47, 134, 216, .3); stroke: #2f86d8; stroke-width: 6; stroke-dasharray: 10 8; }
 .geo-cross.winkt rect { animation: winkt .8s ease-out; }
 .geo-schulweg .geo-mapbox { overflow: visible; }
 .geo-zaehler { display: flex; gap: .7vmin; margin-left: 1.4vmin; padding-left: 1.8vmin; border-left: 3px solid rgba(59, 42, 32, .25); }
@@ -1562,6 +1567,8 @@ html.caps .tb-cell b i { display: none; }
 .geo-inset > svg { display: block; width: 100%; height: auto; }
 .geo-inset.zu { visibility: hidden; }
 .geo-tal { cursor: pointer; }
+.geo-bezug > .geo-rand { stroke: #2f86d8; stroke-width: 9; stroke-dasharray: 16 14; fill: rgba(47, 134, 216, .22); }
+.geo-bezug > .geo-band { stroke: rgba(47, 134, 216, .55); }
 .geo-tal.no { opacity: .28; filter: grayscale(1); }
 .geo-band { stroke: transparent; }
 @keyframes bandPuls { 0%, 100% { stroke-width: 44; } 50% { stroke-width: 60; } }

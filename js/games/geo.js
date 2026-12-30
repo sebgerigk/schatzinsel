@@ -20,7 +20,7 @@ import { WO_INTRO, woLabel, makeWo, mountWo } from './geo-wo.js';
 import { EUROPA_INTRO, europaLabel, makeEuropa, mountEuropa, mountWahl } from './geo-europa.js';
 import {
   DINGE, UEBERRASCHUNG, obenSvg, kippHtml, lookDownSvg, SLOTS, MOEBEL, KLEIN, roomSvg, planSvg,
-  INSELDINGE, panoramaSvg, islandMapSvg, vomBoot, tischSvg, tischObenSvg,
+  INSELDINGE, panoramaSvg, islandMapSvg, vomBoot, blickwinkel, tischSvg, tischObenSvg,
 } from '../art/karten.js';
 
 const NAME = {
@@ -57,26 +57,22 @@ function makeVonoben() {
   // 4–5: ein gedeckter Tisch, vier Dinge in der richtigen Reihenfolge · 6–8: zwei Reihen, hinten und vorne
   const erste = take(UEBERRASCHUNG);
   const start = { ...task('vonoben', erste, [...group(erste, true).filter(x => x !== DEMO).slice(0, 1), ...group(erste, false).filter(x => x !== DEMO).slice(0, 2)]), demo: DEMO, intro: 'geo_vonoben_demo' };
-  const similar = [take(all.filter(k => DINGE[k].round)), take(all.filter(k => !DINGE[k].round))].map(k => task('vonoben', k, group(k, true).slice(0, 3)));
+  const similar = [take(all.filter(k => DINGE[k].round && k !== DEMO)), take(all.filter(k => !DINGE[k].round))].map(k => task('vonoben', k, group(k, true).filter(x => x !== DEMO).slice(0, 3)));
   return [start, ...similar, makeTisch(), makeTisch(), makeReihen(), makeReihen(), makeReihen()];
 }
 
-/** Vier Dinge auf einem Tisch. Falsch sind: zwei Nachbarn vertauscht, alles gespiegelt, ein Ding ausgetauscht. */
+/** Vier oder fünf Dinge auf einem Tisch. Alle Antworten zeigen dieselben Dinge, nur anders hingestellt. */
 const TISCHDINGE = ['tasse', 'topf', 'eimer', 'hut', 'ball', 'schirm'];
-const tausche = (list, i, j) => { const l = [...list]; [l[i], l[j]] = [l[j], l[i]]; return l; };
+const tischTask = (plaetze, ks, a, b, extra = {}) => ({ kind: 'tisch', ...extra, things: stelle(plaetze, ks), options: shuffle(viererlei(ks, a, b).map(o => ({ id: o.id, things: stelle(plaetze, o.things) }))) });
 function makeTisch() {
-  const ks = shuffle(TISCHDINGE), vier = ks.slice(0, 4), xs = [0, 1 / 3, 2 / 3, 1];
-  const reihe = list => list.map((k, i) => ({ k, x: xs[i] }));
-  const i = Math.floor(Math.random() * 3), anders = [...vier]; anders[Math.floor(Math.random() * 4)] = ks[4];
-  return { kind: 'tisch', things: reihe(vier), options: shuffle([['ok', vier], ['platz', tausche(vier, i, i + 1)], ['verkehrt', [...vier].reverse()], ['anders', anders]].map(([id, l]) => ({ id, things: reihe(l) }))) };
+  const i = pick([0, 1, 2]), andere = i === 0 ? tausche(2, 3) : i === 2 ? tausche(0, 1) : null;
+  return tischTask([0, 1 / 3, 2 / 3, 1].map(x => ({ x })), shuffle(TISCHDINGE).slice(0, 4), ['platz', tausche(i, i + 1)], andere && Math.random() < 0.6 ? ['platz2', andere] : ['verkehrt', drehe]);
 }
-/** Fünf Dinge in zwei Reihen: hinten drei, vorne zwei. Falsch sind: gespiegelt, zwei vertauscht, eines hinten statt vorne. */
+/** Zwei Reihen, hinten drei und vorne zwei: Eines ist von vorne nach hinten gerutscht, dazu zwei vertauscht oder alles gespiegelt. */
 function makeReihen() {
-  const orte = [[0, 0], [0.5, 0], [1, 0], [0.22, 1], [0.78, 1]], fuenf = shuffle(TISCHDINGE).slice(0, 5);
-  const stell = list => list.map((k, i) => ({ k, x: orte[i][0], y: orte[i][1] }));
-  const [a, b, c, d, e] = fuenf, seite = Math.random() < 0.5;
-  // „reihen“: ein Ding von vorne und das schräg dahinter haben die Plätze getauscht
-  return { kind: 'tisch', zwei: true, things: stell(fuenf), options: shuffle([['ok', fuenf], ['verkehrt', [c, b, a, e, d]], ['platz', seite ? [b, a, c, d, e] : [a, c, b, d, e]], ['reihen', seite ? [a, b, e, d, c] : [d, b, c, a, e]]].map(([id, l]) => ({ id, things: stell(l) }))) };
+  const orte = [[0, 0], [0.5, 0], [1, 0], [0.22, 1], [0.78, 1]].map(([x, y]) => ({ x, y }));
+  const spiegel = ([a, b, c, d, e]) => [c, b, a, e, d], rutsch = Math.random() < 0.5 ? tausche(0, 3) : tausche(2, 4);
+  return tischTask(orte, shuffle(TISCHDINGE).slice(0, 5), pick([['verkehrt', spiegel], ['platz', tausche(0, 1)], ['platz', tausche(3, 4)]]), ['reihen', rutsch], { zwei: true });
 }
 
 function mountVonoben(root, t, api) {
@@ -147,7 +143,7 @@ function mountZimmer(root, t, api) {
   const legen = t.kind.startsWith('zimmer-legen'), klein = !legen, gedreht = t.kind.endsWith('-um');
   root.innerHTML = `<div class="geo-zimmer">
     <div class="panel geo-room">${roomSvg(t.room)}</div>
-    <div class="panel geo-plan">${planSvg(t.room, { gedreht, ...(legen ? { hide: t.k, empty: t.holes } : {}) })}${legen ? `<div class="geo-piece panel">${obenSvg(t.k)}</div>` : ''}${hoerBtn()}</div>
+    <div class="panel geo-plan">${planSvg(t.room, { gedreht, ...(legen ? { hide: t.k, empty: t.holes } : {}) })}${legen ? `<div class="geo-piece panel${gedreht ? ' gedreht' : ''}">${obenSvg(t.k)}</div>` : ''}${hoerBtn()}</div>
   </div>`;
   const q = question(root, api, P((legen ? 'geo_zimmer_leg_' : 'geo_zimmer_wo_') + t.k));
   // Im Zimmerbild antippen: Koko sagt, was das ist (zählt nicht).
@@ -186,7 +182,7 @@ function mountZimmer(root, t, api) {
   });
   // Das Möbel lässt sich auch auf seinen Platz ziehen.
   if (legen) draggable(piece, '.geo-piece', {
-    ghost: () => obenSvg(t.k),
+    ghost: () => `<div class="geo-stueck${gedreht ? ' gedreht' : ''}">${obenSvg(t.k)}</div>`,
     can: () => !q.over,
     tap: el => { sfx('pop'); shake(el); },
     drop: (el, under) => { const hole = under.closest('.geo-hole'); if (hole) hole.dispatchEvent(new MouseEvent('click', { bubbles: true })); },
@@ -200,39 +196,39 @@ function makeIsland(n) {
   return shuffle(INSELDINGE).slice(0, n).map((k, i) => ({ k, x: xs[i], y: 0.15 + Math.random() * 0.7 }));
 }
 
-/** Abwandlungen einer Insel: etwas fehlt, etwas zu viel, zwei vertauscht, alles verkehrt herum. */
-function variant(things, kind) {
-  const copy = things.map(t => ({ ...t }));
-  if (kind === 'fehlt') return shuffle(copy).slice(1);
-  if (kind === 'zuviel') {
-    const k = pick(INSELDINGE.filter(x => !copy.some(t => t.k === x)));
-    const gaps = copy.length === 3 ? [0.3, 0.7] : [0.125, 0.375, 0.625, 0.875];
-    return [...copy, { k, x: pick(gaps), y: 0.15 + Math.random() * 0.7 }];
-  }
-  if (kind === 'platz') {
-    // zwei Nachbarn tauschen (nicht die beiden äussersten: das sähe aus wie „verkehrt“)
-    const order = [...copy].sort((a, b) => a.x - b.x);
-    const i = Math.floor(Math.random() * (order.length - 1));
-    const a = order[i], b = order[i + 1];
-    [a.k, b.k] = [b.k, a.k];
-    return copy;
-  }
-  return copy.map(t => ({ ...t, x: 1 - t.x }));   // verkehrt
-}
+/**
+ * Vier Antworten aus zwei Änderungen a und b: richtig, a, b, beides. So ist die richtige nicht die, die allen anderen am
+ * ähnlichsten sieht – sonst liesse sie sich ohne das Bild herausfinden.
+ */
+const viererlei = (list, [ida, a], [idb, b]) => [['ok', list], [ida, a(list)], [idb, b(list)], ['beides', b(a(list))]].map(([id, l]) => ({ id, things: l }));
+const tausche = (i, j) => list => { const l = [...list]; [l[i], l[j]] = [l[j], l[i]]; return l; };
+const drehe = list => [...list].reverse();
+
+/** Dinge der Reihe nach auf die Plätze einer Insel stellen (jeder Platz behält sein x und y). */
+const stelle = (plaetze, ks) => ks.map((k, i) => ({ ...plaetze[i], k }));
 
 function makeInsel() {
+  // Alle vier Karten zeigen dieselben Dinge: zwei Nachbarn vertauscht, zwei andere vertauscht oder alles verkehrt herum.
   const forward = n => {
-    const things = makeIsland(n);
-    return { kind: 'insel', things, options: shuffle(['ok', 'fehlt', 'zuviel', 'platz'].map(id => ({ id, things: id === 'ok' ? things : variant(things, id) }))) };
+    const things = makeIsland(n).sort((a, b) => a.x - b.x), ks = things.map(t => t.k), i = pick([0, 1]);
+    const zweite = Math.random() < 0.5 ? ['verkehrt', drehe] : ['platz2', tausche(i + 2 < n - 1 ? i + 2 : n - 2, i + 2 < n - 1 ? i + 3 : n - 1)];
+    return { kind: 'insel', things, options: shuffle(viererlei(ks, ['platz', tausche(i, i + 1)], zweite).map(o => ({ id: o.id, things: stelle(things, o.things) }))) };
   };
-  // Vom Boot aus: Jedes Ding hat links–rechts und vorne–hinten einen eigenen Platz, so sieht die Insel von jeder Seite anders aus.
+  // Vom Boot aus: Jedes Ding hat links–rechts und vorne–hinten einen eigenen Platz. Die Reihenfolge stimmt auch dann, wenn
+  // man den Blicklinien folgt, und nichts steht (fast) hinter etwas anderem.
   const boot = von => {
-    const xs = shuffle([0.1, 0.37, 0.63, 0.9]), ys = shuffle([0, 0.33, 0.67, 1]);
-    const things = shuffle(INSELDINGE).slice(0, 4).map((k, i) => ({ k, x: xs[i], y: ys[i] }));
-    const sicht = d => vomBoot(things, d), reihe = l => [...l].sort((a, b) => a.x - b.x).map(t => t.k).join();
-    const gegen = { s: 'n', n: 's', w: 'o', o: 'w' }[von], quer = 'sn'.includes(von) ? 'w' : 's';
-    const options = [['ok', sicht(von)], ['gegen', sicht(gegen)], ['quer', sicht(quer)], ['platz', variant(sicht(von), 'platz')]].map(([id, l]) => ({ id, things: l }));
-    return new Set(options.map(o => reihe(o.things))).size === 4 ? { kind: 'insel-boot', von, things, options: shuffle(options) } : boot(von);
+    for (;;) {
+      const xs = shuffle([0.08, 0.36, 0.64, 0.92]), ys = shuffle([0, 0.33, 0.67, 1]);
+      const things = shuffle(INSELDINGE).slice(0, 4).map((k, i) => ({ k, x: xs[i], y: ys[i] }));
+      const sicht = d => vomBoot(things, d).sort((a, b) => a.x - b.x), reihe = l => l.map(t => t.k).join();
+      const w = blickwinkel(things, von);
+      if (w.map(o => o.k).join() !== reihe(sicht(von)) || w.some((o, i) => i && o.grad - w[i - 1].grad < 7.5)) continue;
+      const gegen = { s: 'n', n: 's', w: 'o', o: 'w' }[von], quer = 'sn'.includes(von) ? pick(['w', 'o']) : 's', i = Math.floor(Math.random() * 3);
+      // Neben dem richtigen Bild: von der anderen Seite, von einer Nachbarseite und eines davon mit zwei vertauschten Dingen
+      const vertauscht = l => stelle(l, tausche(i, i + 1)(l.map(t => t.k)));
+      const options = [['ok', sicht(von)], ['gegen', sicht(gegen)], ['quer', sicht(quer)], ['platz', vertauscht(sicht(pick([von, von, gegen, quer])))]].map(([id, l]) => ({ id, things: l }));
+      if (new Set(options.map(o => reihe(o.things))).size === 4) return { kind: 'insel-boot', von, things, options: shuffle(options) };
+    }
   };
   // 1–2: Karte zum Bild, mit vielen Dingen · 3–8: vom Boot aus, zuerst von vorne, dann von hinten und von den Seiten
   return [forward(4), forward(5), boot('s'), boot('n'), ...shuffle(['w', 'o']).map(boot), boot('n'), boot(pick(['w', 'o']))];
@@ -249,7 +245,7 @@ function mountInsel(root, t, api) {
   choices(root.querySelector('.geo-maps'), api, q, {
     right: 'ok',
     keyAttr: 'opt',   // die Dinge in den Karten haben selbst data-k
-    name: id => P(id === 'anders' || id === 'reihen' ? 'geo_tisch_' + id : 'geo_insel_' + id),
+    name: id => P({ reihen: 'geo_tisch_reihen', verkehrt: 'geo_insel_verkehrt', beides: 'geo_insel_mehr' }[id] || 'geo_insel_platz'),
     hint: {
       say: P('geo_insel_genau'),
       // Die Dinge oben wackeln eins nach dem anderen: So vergleicht das Kind Stück für Stück.
@@ -266,12 +262,17 @@ function mountBoot(root, t, api) {
     <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${panoramaSvg(o.things)}</button>`).join('')}</div>
   </div>`;
   const q = question(root, api, P('geo_insel_boot_intro'), { spoken: true });
-  // Hilfe: Was steht vom Boot aus ganz links? Dieses Ding leuchtet auf der Karte und in allen Bildern.
-  const links = vomBoot(t.things, t.von).sort((a, b) => a.x - b.x)[0].k;
+  // Hilfe: Ein Ding leuchtet auf der Karte und in den Bildern, und zwar eines, an dem sich die übrigen Bilder unterscheiden.
+  const folge = id => [...t.options.find(o => o.id === id).things].sort((a, b) => a.x - b.x).map(x => x.k);
+  const zeige = () => {
+    const rest = [...root.querySelectorAll('.geo-mapopt:not(.no)')].map(e => e.dataset.opt).find(id => id !== 'ok');
+    const ok = folge('ok'), k = rest ? ok[folge(rest).findIndex((x, i) => x !== ok[i])] : ok[0];
+    root.querySelectorAll(`.geo-thing[data-k="${k}"]`).forEach(e => e.classList.add('geo-glow'));
+  };
   choices(root.querySelector('.geo-maps'), api, q, {
     right: 'ok', keyAttr: 'opt',
     name: id => P('geo_boot_' + id),
-    hint: { say: P('geo_boot_links'), show: () => root.querySelectorAll(`.geo-thing[data-k="${links}"]`).forEach(e => e.classList.add('geo-glow')) },
+    hint: { say: P('geo_boot_links'), show: zeige },
     correctSay: one(P('praise')),
   });
 }

@@ -176,12 +176,12 @@ export const ZONE_PLATZ = { berg: [[230, 200], [320, 170], [140, 220]], wald: [[
 const eye = (x, y, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/>`;
 const TIERE = {
   // Kennzeichen: kleine Ohren seitlich, dunkle Kappe, Nagezähne, rundlicher Körper, buschiger Schwanz
-  murmeltier: () => `<path d="M70 84 Q92 86 95 70 Q92 60 82 66 Q76 72 68 72Z" fill="#7a5634"/>
+  murmeltier: () => `<path d="M70 88 Q84 92 95 84 Q99 78 91 77 Q80 80 70 79Z" fill="#7a5634"/>
     <path d="M26 92 Q14 62 32 42 Q40 34 50 34 Q60 34 68 42 Q86 62 74 92Z" fill="#b98a5a"/><path d="M37 92 Q31 64 50 58 Q69 64 63 92Z" fill="#ecd0a4" stroke="none"/>
     <circle cx="30" cy="24" r="4.5" fill="#9a6d42"/><circle cx="70" cy="24" r="4.5" fill="#9a6d42"/>
     <path d="M30 30 Q28 8 50 8 Q72 8 70 30 Q70 46 50 47 Q30 46 30 30Z" fill="#b98a5a"/><path d="M31 24 Q31 8 50 8 Q69 8 69 24 Q58 16 50 18 Q42 16 31 24Z" fill="#6f4d2e" stroke="none"/>
     <ellipse cx="50" cy="35" rx="13" ry="9" fill="#ecd0a4" stroke="none"/>${eye(39, 26, 2.8)}${eye(61, 26, 2.8)}
-    <path d="M46 30 H54 L50 34Z" fill="${INK}" stroke-width="2"/><path d="M45.5 38 H54.5 V46 H45.5Z M50 38 V46" fill="#fff" stroke-width="2"/>
+    <path d="M46 30 H54 L50 34Z" fill="${INK}" stroke-width="2"/><path d="M50 34 V38 M43 38 Q46.5 42.5 50 38 Q53.5 42.5 57 38" fill="none" stroke-width="2"/>
     <path d="M36 35 L24 33 M36 38 L25 40 M64 35 L76 33 M64 38 L75 40" stroke-width="1.8"/>
     <path d="M34 60 Q42 68 47 63 M66 60 Q58 68 53 63" stroke-width="3.2"/><path d="M34 92 H44 M56 92 H66" stroke-width="5"/>`,
   eichhoernchen: () => `<path d="M62 86 Q96 82 92 46 Q90 18 70 14 Q60 26 72 36 Q82 48 74 62 Q68 72 62 74Z" fill="#d9692c"/>

@@ -193,11 +193,15 @@ const RICHTUNGEN = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // hinauf, nach rechts,
 export const ABBIEGEN = ['links', 'gerade', 'rechts'];
 
 /**
- * Ein Weg mit so vielen Kreuzungen, wie n sagt. An jeder gehen Wege nach links, geradeaus und rechts ab, soweit Platz ist –
- * mindestens zwei. Wege am Rand führen aus der Karte hinaus. abwaerts: Der erste Schritt geht nicht nach oben,
+ * Ein Weg mit so vielen Kreuzungen, wie n sagt. An jeder gehen mindestens zwei Wege ab (links, geradeaus, rechts), und jeder
+ * endet bei etwas – sonst verriete sich der richtige. abwaerts: Der erste Schritt geht nicht nach oben,
  * damit links und rechts nicht dasselbe sind wie auf dem Bildschirm.
  */
 export function makeKreuzwege(n, abwaerts = false) {
+  // Aus zwölf Karten die mit den meisten Abzweigungen
+  return Array.from({ length: 12 }, () => kreuzwege(n, abwaerts)).sort((a, b) => b.edges.length - a.edges.length)[0];
+}
+function kreuzwege(n, abwaerts) {
   for (;;) {
     const key = (c, r) => c + ',' + r, frei = (c, r) => c >= 0 && c < 5 && r >= 0 && r < 3;
     let c = Math.floor(Math.random() * 5), r = Math.floor(Math.random() * 3);
@@ -225,10 +229,10 @@ export function makeKreuzwege(n, abwaerts = false) {
         const e = (dirs[i - 1] + t + 4) % 4;
         if (e === dirs[i]) continue;
         const [a, b] = [route[i][0] + RICHTUNGEN[e][0], route[i][1] + RICHTUNGEN[e][1]], k = key(a, b);
-        if (belegt.has(k)) continue;
+        if (belegt.has(k) || !frei(a, b)) continue;
         belegt.add(k);
-        nodes[k] = frei(a, b) ? xy([a, b]) : [nodes[id(route[i])][0] + RICHTUNGEN[e][0] * 150, nodes[id(route[i])][1] + RICHTUNGEN[e][1] * 150];
-        if (frei(a, b)) enden.push(k);
+        nodes[k] = xy([a, b]);
+        enden.push(k);
         kante(id(route[i]), k);
         wahl++;
       }
@@ -274,8 +278,11 @@ const STELLEN = Array.from({ length: 9 }, (_, b) => {
   return out;
 }).flat();
 
-/** Über welche Streifen kommt man mit möglichst wenig Strassen vom Start zur Schule, mit allen Besorgungen? (Breitensuche) */
-export function kuerzester(streifen, start, ziel, holen, besorgt = []) {
+/**
+ * Über welche Streifen kommt man mit möglichst wenig Strassen vom Start zur Schule, mit allen Besorgungen? (Breitensuche)
+ * direkt: ohne vorher schon an der Schule vorbeizukommen.
+ */
+export function kuerzester(streifen, start, ziel, holen, besorgt = [], direkt = false) {
   const alle = (1 << holen.length) - 1, bit = b => holen.reduce((m, h, i) => (h === b ? m | (1 << i) : m), 0);
   const s0 = [start, besorgt.reduce((m, b) => m | bit(b), bit(start))], seen = new Map([[s0.join(), null]]), q = [s0];
   while (q.length) {
@@ -284,6 +291,7 @@ export function kuerzester(streifen, start, ziel, holen, besorgt = []) {
     for (const e of streifen) {
       if (e.u !== b && e.v !== b) continue;
       const n = e.u === b ? e.v : e.u, t = [n, m | bit(n)];
+      if (direkt && n === ziel && t[1] !== alle) continue;
       if (!seen.has(t.join())) { seen.set(t.join(), [s.join(), e]); q.push(t); }
     }
   }
@@ -313,7 +321,13 @@ export function makeQuartier({ max, holen = [], umweg = false, baustelle = false
     if (umweg && weg.length < luftlinie(start, ziel) + 2) continue;
     // Mit Besorgungen muss man wirklich planen: Der direkte Weg zur Schule führt nicht schon überall vorbei.
     if (holen.length && kuerzester(offen, start, ziel, []).length === max) continue;
-    if (holen.length === 2 && !luftlinie(stops[0], stops[1])) continue;
+    // Der richtige Weg führt nie zu früh an der Schule vorbei – „zuerst Brot“ klänge dort wie ein Fehler.
+    const gut = kuerzester(offen, start, ziel, stops, [], true);
+    if (!gut || gut.length !== max) continue;
+    // Bei zwei Besorgungen kommt es auf die Reihenfolge an, und schon am Anfang gibt es eine Wahl.
+    const lang = folge => [...folge, ziel].reduce(([n, von], nach) => [n + kuerzester(offen, von, nach, []).length, nach], [0, start])[0];
+    if (stops.length === 2 && lang(stops) === lang([...stops].reverse())) continue;
+    if (offen.filter(e => e.u === start || e.v === start).length < 2) continue;
     const deko = shuffle(['kapelle', 'brunnen', 'haeuser', 'park', 'haeuser', 'park']);
     const bloecke = Array.from({ length: 9 }, (_, b) => (b === start ? 'haus' : b === ziel ? 'schule' : holen.find(k => orte[k] === b) || deko.pop() || 'haeuser'));
     return { start, ziel, orte, holen, max, bloecke, stellen: STELLEN.map(e => ({ ...e, art: e === gesperrt ? 'baustelle' : offen.includes(e) ? 'streifen' : '' })) };

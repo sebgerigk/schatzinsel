@@ -20,8 +20,9 @@ const innerOf = svg => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
 const OBEN = {
   eimer: () => `<circle cx="50" cy="50" r="38" fill="${N1}"/><circle cx="50" cy="50" r="30" fill="${N2}"/>
     <path d="M14 50 H86" stroke-width="5"/><circle cx="14" cy="50" r="4" fill="${N3}"/><circle cx="86" cy="50" r="4" fill="${N3}"/>`,
-  tasse: () => `<path d="M80 40 Q98 40 98 50 Q98 60 80 60" stroke-width="5"/>
-    <circle cx="48" cy="50" r="34" fill="${N1}"/><circle cx="48" cy="50" r="26" fill="${N2}"/>`,
+  // Tasse auf der Untertasse, Henkel rechts wie im Seitenbild
+  tasse: () => `<circle cx="50" cy="50" r="45" fill="${N2}"/><path d="M70 42 Q86 42 86 50 Q86 58 70 58" stroke-width="5"/>
+    <circle cx="46" cy="50" r="27" fill="${N1}"/><circle cx="46" cy="50" r="19" fill="#fff"/>`,
   topf: () => `<rect x="4" y="44" width="16" height="12" rx="4" fill="${N3}"/><rect x="80" y="44" width="16" height="12" rx="4" fill="${N3}"/>
     <circle cx="50" cy="50" r="34" fill="${N1}"/><circle cx="50" cy="50" r="27" fill="${N2}" stroke-width="2.5"/><circle cx="50" cy="50" r="7" fill="${N3}"/>`,
   ball: () => `<circle cx="50" cy="50" r="36" fill="${N1}"/><path d="M14 50 Q50 32 86 50 M50 14 Q34 50 50 86" stroke="${N3}" stroke-width="5"/>`,
@@ -198,7 +199,15 @@ export function panoramaSvg(things, cls = '') {
 /** Was man vom Boot aus sieht: s = vom vorderen Ufer, n = von hinten, w = von links, o = von rechts. x wächst nach rechts, y nach vorne. */
 export const vomBoot = (things, von) => things.map(t => ({ ...t, ...{ s: { x: t.x, y: t.y }, n: { x: 1 - t.x, y: 1 - t.y }, o: { x: 1 - t.y, y: t.x }, w: { x: t.y, y: 1 - t.x } }[von] }));
 
-const BOOT_ORT = { s: [200, 242, 0], n: [200, 20, 180], w: [22, 130, 90], o: [378, 130, -90] };
+const BOOT_ORT = { s: [200, 240, 0], n: [200, 20, 180], w: [28, 130, 90], o: [372, 130, -90] };
+/** Wo ein Ding auf der Karte steht. Mit Boot ist die Insel etwas kleiner, damit es ganz im Wasser schwimmt. */
+const KLEINER = 0.8;
+const inselOrt = (t, boot) => (boot ? [200 + (60 + t.x * 280 - 200) * KLEINER, 130 + (66 + t.y * 128 - 130) * KLEINER] : [60 + t.x * 280, 78 + t.y * 104]);
+/** Unter welchem Winkel (Grad, von links nach rechts) Koko die Dinge vom Boot aus sieht. */
+export function blickwinkel(things, von) {
+  const [bx, by] = BOOT_ORT[von], vor = { s: [0, -1], n: [0, 1], w: [1, 0], o: [-1, 0] }[von], rechts = { s: [1, 0], n: [-1, 0], w: [0, 1], o: [0, -1] }[von];
+  return things.map(t => { const [x, y] = inselOrt(t, von), dx = x - bx, dy = y - by; return { k: t.k, grad: Math.atan2(dx * rechts[0] + dy * rechts[1], dx * vor[0] + dy * vor[1]) * 180 / Math.PI }; }).sort((a, b) => a.grad - b.grad);
+}
 /** Kokos Boot am Ufer; gepunktete Linien zeigen, wohin Koko schaut. */
 const bootAufKarte = von => { const [x, y, d] = BOOT_ORT[von]; return `<g transform="translate(${x} ${y}) rotate(${d})"><path d="M-20 -22 L-64 -92 M0 -26 V-96 M20 -22 L64 -92" fill="none" stroke="#2f86d8" stroke-width="4.5" stroke-dasharray="2 10"/>
   <path d="M-34 -8 Q0 -30 34 -8 Q0 16 -34 -8Z" fill="${WOOD}"/><circle cy="-8" r="11" fill="${RED}"/><path d="M-5 -17 L0 -27 L5 -17Z" fill="${GOLD}" stroke-width="2.5"/></g>`; };
@@ -231,12 +240,12 @@ export function tischObenSvg(things) {
 export function islandMapSvg(things, cls = '', boot = null) {
   const size = things.length > 4 ? 62 : things.length > 3 ? 72 : 86;
   const items = things.map(t => {
-    const mx = 60 + t.x * 280, my = 78 + t.y * 104;
-    return `<g class="geo-thing" data-k="${t.k}">${place(wrap(KARTE[t.k]()), mx - size / 2, my - size / 2, size)}</g>`;
+    const [mx, my] = inselOrt(t, boot), w = boot ? size * KLEINER : size;
+    return `<g class="geo-thing" data-k="${t.k}">${place(wrap(KARTE[t.k]()), mx - w / 2, my - w / 2, w)}</g>`;
   }).join('');
   return `<svg class="geo-imap-svg ${cls}" viewBox="0 0 400 260" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
     <rect x="0" y="0" width="400" height="260" fill="${SEA}" stroke="none"/>
-    <path d="M30 130 Q30 30 200 28 Q370 30 370 130 Q370 232 200 234 Q30 232 30 130Z" fill="${SAND}"/>
+    <path d="M30 130 Q30 30 200 28 Q370 30 370 130 Q370 232 200 234 Q30 232 30 130Z" fill="${SAND}"${boot ? ` transform="translate(${200 * (1 - KLEINER)} ${130 * (1 - KLEINER)}) scale(${KLEINER})"` : ''}/>
     <path d="M60 120 q8 -4 16 0 M300 170 q8 -4 16 0" stroke="#e9bf62" stroke-width="3" fill="none"/>
     ${items}${boot ? bootAufKarte(boot) : ''}
   </g></svg>`;

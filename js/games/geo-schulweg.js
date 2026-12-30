@@ -8,7 +8,7 @@ import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
 import { wait, shake, withTimeout, shuffle, burst } from '../engine/util.js';
 import { ICON } from '../art/icons.js';
-import { question, finished, hoerBtn } from './geo-ui.js';
+import { one, question, finished, hoerBtn } from './geo-ui.js';
 import { quartierSvg, ortSvg } from '../art/wege.js';
 import { makeQuartier, kuerzester, blockPlatz } from '../content/geowege.js';
 import { KOKO_TOKEN, blick } from './geo-wege.js';
@@ -36,14 +36,14 @@ export function mountSchulweg(root, t, api) {
   dyn.innerHTML = '<g class="geo-trails"></g>' + KOKO_TOKEN;
   const tok = dyn.querySelector('.geo-koko'), leib = tok.querySelector('.geo-koko-leib'), spur = dyn.querySelector('.geo-trails');
   const setze = ([x, y]) => tok.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.86)`);
-  let hier = karte.start, strassen = 0, besorgt = [], mistakes = 0, busy = false;
+  let hier = karte.start, strassen = 0, besorgt = [], mistakes = 0, busy = false, gemerkt = [], letzter = {}, weitGesagt = false;
   setze(blockPlatz(hier).koko);
-  preload(['geo_schulweg_zu_weit', 'geo_schulweg_warten', 'geo_schulweg_da', 'geo_schulweg_baustelle', 'geo_schulweg_brot', 'geo_schulweg_brief'].map(P));
+  preload(['geo_schulweg_zu_weit', 'geo_schulweg_warten', 'geo_schulweg_baustelle', 'geo_schulweg_brot', 'geo_schulweg_brief'].map(P));
 
   let run = 0;
   const q = question(root, api, null, { say: async () => {
     if (busy) return;   // Koko ist schon unterwegs: den Auftrag nicht dazwischen sagen
-    const my = ++run, saetze = [P(AUFTRAG(karte)), P('geo_schulweg_max_' + karte.max)];
+    const my = ++run, saetze = [P(AUFTRAG(karte)), P('geo_schulweg_max_' + karte.max), ...(karte.stellen.some(e => e.art === 'baustelle') ? [P('geo_schulweg_achtung')] : [])];
     api.koko.show(saetze.join(' '));
     for (const x of saetze) { if (my !== run || !api.alive()) return; await api.koko.talk(x); }
   } });
@@ -74,7 +74,19 @@ export function mountSchulweg(root, t, api) {
     const weg = kuerzester(offen, hier, karte.ziel, karte.holen.map(k => karte.orte[k]), besorgt.map(k => karte.orte[k]));
     if (weg && weg[0]) svg.querySelector(`.geo-cross[data-id="${weg[0].id}"]`).classList.add('geo-hint');
   }
+  /** Tipps, während Koko geht, gelten danach der Reihe nach – so kann das Kind einen ganzen geplanten Weg antippen. */
+  const merke = id => { gemerkt.push(id); svg.querySelector(`.geo-cross[data-id="${id}"]`).classList.add('gemerkt'); };
+  const vergiss = () => { gemerkt = []; svg.querySelectorAll('.gemerkt').forEach(x => x.classList.remove('gemerkt')); };
+  const neben = e => e.u === hier || e.v === hier;
+  function weiter() {
+    busy = false;
+    const id = gemerkt.shift(), e = id && offen.find(x => x.id === id);
+    if (!e || !neben(e)) return vergiss();
+    if (!gemerkt.includes(id)) svg.querySelector(`.geo-cross[data-id="${id}"]`).classList.remove('gemerkt');
+    return ueber(e);
+  }
   function vonVorn() {
+    vergiss();
     hier = karte.start; strassen = 0; besorgt = [];
     spur.replaceChildren();
     setze(blockPlatz(hier).koko);
@@ -118,36 +130,40 @@ export function mountSchulweg(root, t, api) {
       hilfe();
       chip('schule').classList.add('done');
       svg.querySelectorAll('.geo-cross.geo-hint').forEach(x => x.classList.remove('geo-hint'));
-      await api.correct({ target: svg.querySelector('.geo-ziel[data-k="schule"]'), say: P('geo_schulweg_da') });
+      await api.correct({ target: svg.querySelector('.geo-ziel[data-k="schule"]'), say: one(P('geo_schulweg_da')) });
       api.done(mistakes === 0);
       return;
     }
     if (strassen < karte.max) {
       if (hier === karte.ziel) sag(fehlt === 'post' ? 'geo_schulweg_ohne_brief' : 'geo_schulweg_ohne_brot');
       hilfe();
-      busy = false;
+      weiter();
       return;
     }
     // Alle erlaubten Strassen sind aufgebraucht: zurück nach Hause.
     mistakes++;
     run++;
-    await finished(api.wrong({ target: tok, say: P(mistakes === 1 ? 'geo_schulweg_zu_weit' : 'geo_schulweg_leuchtet') }));
+    await finished(api.wrong({ target: tok, say: P(mistakes > 1 ? 'geo_schulweg_leuchtet' : karte.holen.length ? 'geo_schulweg_zu_weit_holen' : 'geo_schulweg_zu_weit') }));
     if (!api.alive()) return;
     vonVorn();
     busy = false;
   }
 
   svg.addEventListener('click', ev => {
-    if (busy || q.over) return;
     const st = ev.target.closest('.geo-cross');
-    if (!st) return;
-    const e = karte.stellen.find(x => x.id === st.dataset.id);
-    const da = e.u === hier || e.v === hier;
+    if (!st || q.over) return;
+    // Ein Doppeltipp zählt einmal – sonst ginge Koko gleich wieder zurück.
+    const jetzt = performance.now();
+    if (letzter.id === st.dataset.id && jetzt - letzter.t < 600) return;
+    letzter = { id: st.dataset.id, t: jetzt };
+    const e = karte.stellen.find(x => x.id === st.dataset.id), da = neben(e);
+    if (busy) { if (e.art === 'streifen' && gemerkt.length < karte.max) { sfx('tap'); merke(e.id); } return; }
     if (da && e.art === 'streifen') { sfx('pop'); ueber(e); return; }
     sfx('tap');
     if (!da) {
       // Zu weit weg: Die Streifen neben Koko melden sich.
       offen.filter(x => x.u === hier || x.v === hier).forEach(x => { const el = svg.querySelector(`.geo-cross[data-id="${x.id}"]`); el.classList.remove('winkt'); void el.getBoundingClientRect(); el.classList.add('winkt'); });
+      if (!weitGesagt) { weitGesagt = true; sag('geo_schulweg_weit'); }
       return;
     }
     shake(tok);
