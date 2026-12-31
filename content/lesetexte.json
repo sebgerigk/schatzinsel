@@ -47,7 +47,7 @@
   {"lv": 2, "t": "Am Morgen liest Mia ein Brot mit Butter.", "x": "liest", "o": ["isst", "trinkt", "giesst"]},
   {"lv": 2, "t": "In der Nacht leuchten die Löffel am Himmel.", "x": "Löffel", "o": ["Sterne", "Wolken", "Vögel"]},
   {"lv": 2, "t": "Der Zug schwimmt schnell auf den Schienen.", "x": "schwimmt", "o": ["fährt", "fliegt", "rudert"]},
-  {"lv": 2, "t": "Ich schlafe jede Nacht im Kühlschrank.", "x": "Kühlschrank", "o": ["Bett", "Bad", "Keller"]},
+  {"lv": 2, "t": "Ich schlafe jede Nacht im Kühlschrank.", "x": "Kühlschrank", "o": ["Bett", "Bad", "Regal"]},
   {"lv": 2, "t": "Die Schnecke trägt ihr Auto auf dem Rücken.", "x": "Auto", "o": ["Haus", "Bett", "Boot"]},
   {"lv": 2, "t": "Im Winter fallen weisse Karotten vom Himmel.", "x": "Karotten", "o": ["Flocken", "Blätter", "Federn"]},
   {"lv": 2, "t": "Am Strand bauen wir aus Milch eine Burg.", "x": "Milch", "o": ["Sand", "Wind", "Wasser"]},

@@ -175,16 +175,14 @@ export function describe(map, { geheim = false } = {}) {
 export const goalOf = map => map.places.find(p => p.node === map.goal).k;
 
 /**
- * Die falsche Bildkarte für „Wie ging der Weg?“: etwas auf der Karte, das deutlich weiter weg vom Weg steht als die
- * Orientierungspunkte daran – sonst wäre „Da sind wir nicht vorbeigekommen“ ungerecht. nah: das Nächste davon, sonst das Fernste.
+ * Die falschen Bildkarten für „Wie ging der Weg?“: was an einem zweiten, gleich langen Weg steht. Beide Wege füllen alle
+ * Felder – so hilft es nicht, die Karte zu studieren, man muss sich merken, wo Koko gegangen ist. Ohne solchen Weg: null.
  */
-export function strayCard(map, nah) {
-  const way = map.route.slice(1).flatMap((n, i) => { const e = edgeOf(map, map.route[i], n); return Array.from({ length: 21 }, (_, k) => onEdge(e, k / 20)); });
-  const dist = (x, y) => Math.min(...way.map(p => Math.hypot(p.x - x, p.y - y)));
-  const used = new Set(describe(map).map(it => it.k));
-  const far = [...map.edges.filter(e => e.lm).map(e => ({ k: e.lm, d: dist(e.lx, e.ly) })), ...map.places.map(p => ({ k: p.k, d: dist(p.x, p.y - 26) }))]
-    .filter(c => !used.has(c.k) && c.d > 115).sort((a, b) => a.d - b.d);
-  return far.length ? (nah ? far[0] : far[far.length - 1]).k : null;
+export function andereKarten(map) {
+  const mein = describe(map).map(it => it.k);
+  const wege = map.places.filter(p => p.node !== map.goal).map(p => describe({ ...map, goal: p.node, route: routeTo(map, map.start, p.node) }).map(it => it.k))
+    .filter(w => w.length === mein.length).map(w => w.filter(k => !mein.includes(k))).filter(w => w.length <= 3);
+  return wege.length ? pick(wege) : null;
 }
 
 /* ---------- Kreuzwege: links, rechts, geradeaus – aus der Sicht dessen, der geht ---------- */

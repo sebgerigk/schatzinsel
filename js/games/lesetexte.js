@@ -280,7 +280,7 @@ function mountTu(root, t, api) {
   const lege = (ding, nr) => {
     const p = PLAETZE[nr], g = svg.querySelector(`.tu-dinge[data-ort="${p.id}"]`);
     // Ein zweites Ding am selben Platz rückt daneben.
-    const n = g.querySelectorAll(`[data-nr="${nr}"]`).length, dx = n ? (n % 2 ? 62 : -62) : 0;
+    const n = g.querySelectorAll(`[data-nr="${nr}"]`).length, weit = p.id === 'eimer' ? 30 : 62, dx = n ? (n % 2 ? weit : -weit) : 0;
     g.insertAdjacentHTML('beforeend', `<g data-nr="${nr}" transform="translate(${p.x + dx} ${p.y + absenken(ding, p.id)})"><g class="tu-liegt"><svg x="-52" y="-52" width="104" height="104" viewBox="0 0 100 100" overflow="visible">${dingSvg(ding).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g></g>`);
     ablage.querySelector(`[data-ding="${ding}"]`).classList.add('used');
     return g.lastElementChild;

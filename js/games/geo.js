@@ -124,14 +124,16 @@ function makeRoom(nItems, nSmall) {
 const freeView = room => shuffle(room.items.filter(it => it.slot % 2 === 1 || !room.items.some(m => m.slot === it.slot + 1)));
 
 function makeZimmer() {
-  const gefragt = new Set();
+  const gefragt = new Set(), gelegt = new Set();
   const klein = kind => {
     const room = makeRoom(4, 4), k = shuffle(room.small.map(it => it.k)).find(x => !gefragt.has(x)) || room.small[0].k;
     gefragt.add(k);
     return { kind, room, k };
   };
   const legen = kind => {
-    const room = makeRoom(5, 0), it = freeView(room)[0];
+    let room, it;
+    do { room = makeRoom(5, 0); it = freeView(room)[0]; } while (gelegt.has(it.k));
+    gelegt.add(it.k);
     return { kind, room, k: it.k, slot: it.slot, holes: shuffle([it.slot, ...room.free]) };
   };
   // 1–3: der Plan liegt richtig · 4–8: Er liegt verkehrt herum, Tür und Fenster helfen

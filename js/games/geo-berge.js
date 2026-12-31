@@ -211,11 +211,11 @@ function mountSchweiz(root, t, api) {
     hint: {
       say: P('geo_ch_tipp_' + t.frage),
       show: () => {
-        // Hilfe: das Bild erscheint an seinem Platz (beim Wohnort das Häuschen), und der Kreis leuchtet
-        const k = t.home ? (settings().wohnort ? 'haus' : 'bundeshaus') : t.bild;
         const s = map.querySelector(`.geo-ch-spot[data-k="${t.right}"]`);
-        if (k && !t.zeigen) s.insertAdjacentHTML('beforeend', chIcon(k, ...SPOT[t.right], 60));
         s.classList.add('geo-hint');
+        // Beim Wohnort erscheint das Häuschen noch einmal; sonst bleiben zwei Kreise übrig, und Koko sagt, wo man schauen soll.
+        if (t.home) { s.insertAdjacentHTML('beforeend', chIcon(settings().wohnort ? 'haus' : 'bundeshaus', ...SPOT[t.right], 60)); return; }
+        shuffle([...map.querySelectorAll('.geo-ch-spot:not(.no):not(.geo-hint)')]).forEach((x, i) => x.classList.add(i ? 'no' : 'geo-hint'));
       },
     },
     correctSay: t.flug ? P('geo_flug_da') : wohnen && settings().wohnort ? P('geo_zuhause') : nameOf(t.right),

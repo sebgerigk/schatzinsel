@@ -51,3 +51,19 @@ Stand: 30.12.2026, Fassung `ea5346e` · 12 Stationen der Balloninsel, 4 der Lese
 ## Nicht bestätigt
 
 - „Bei ‚Wer ist er?‘ steht die Lösung immer links“: Zufall, das Mischen stimmt (30 000-mal geprüft).
+
+## Umgesetzt und nachgetestet (30./31.12.2026)
+
+Alle Punkte aus A, B und C sind umgesetzt (Einzelheiten: [Konzept, Abschnitt 21](konzept-geografieinsel.md)). Danach haben zwei KI-Spieler 14 Stationen noch einmal gespielt, wieder ohne den Code zu kennen: alles lösbar, kein ungewollter Fehler.
+
+| Nachgemessen | vorher | nachher |
+|---|---|---|
+| „Dem Weg nach“: Runden mit Stern durch blosses Raten | 50 % | 0 % |
+| „Die Insel von oben“: andere Reihenfolge im wirklichen Blickwinkel | 19 % | 0 % |
+| „Kartenzeichen“: richtige Reihe an der Ähnlichkeit zu erkennen | 74 % | 2 % |
+| „Mein Schulweg“: der kürzeste Weg führt vorher an der Schule vorbei | 16 % | 3 % |
+| „Dem Weg nach“: Nur der richtige Weg geht weiter | nicht gemessen | 0 % |
+
+Beim zweiten Durchgang neu gefunden und ebenfalls behoben: Koko landete auf der verkehrten Karte am falschen Ort; „Wie ging der Weg?“ liess sich ohne Hinschauen lösen; Hinweise trafen den Unterschied nicht; Umwege beim Schulweg wurden nicht erklärt; Dinge hingen aussen am Eimer.
+
+**Bewusst so gelassen:** Bei „Blitzwörter“ und „Wer ist er?“ hilft Koko nach dem zweiten Fehler sehr deutlich. Der Stern ist dann ohnehin weg, und das Kind soll mit einem Erfolg abschliessen.

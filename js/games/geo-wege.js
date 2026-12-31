@@ -3,7 +3,7 @@
 //   wegbild  – Wie ging der Weg?: Koko geht, das Kind legt die Bilder der Reihe nach; wegbild-lr: mit Pfeilen
 //   tiere    – Wo wohnt das Tier?: Tiere in ihren Lebensraum setzen; tierraetsel: Welches Tier passt zu allen Hinweisen?
 //   (Mein Schulweg steht in geo-schulweg.js.)
-// Beim Nacherzählen und bei mehreren Tieren ist ein Fehltipp frei; sonst zählt der erste Tipp.
+// Bei den Pfeilen und bei mehreren Tieren ist ein Fehltipp frei; sonst zählt der erste Tipp.
 // Hilfe in Stufen, keine Sackgasse (ein falscher Abzweig führt immer zurück zur Kreuzung, und Koko sagt den Weg neu).
 import { P } from '../engine/content.js';
 import { sfx, preload } from '../engine/audio.js';
@@ -12,7 +12,7 @@ import { ICON } from '../art/icons.js';
 import { choices, question, breathe, finished, draggable, hoerBtn } from './geo-ui.js';
 import { wegMapSvg, habitatSvg, ortSvg, tierSvg, ZONE_PLATZ } from '../art/wege.js';
 import {
-  makeWegKarte, makeKreuzwege, describe, describeKreuz, abbiegen, ABBIEGEN, goalOf, strayCard, edgeOf, neighbors, forksOn, onEdge, edgeLen, fussT, FUSS_R,
+  makeWegKarte, makeKreuzwege, describe, describeKreuz, abbiegen, ABBIEGEN, goalOf, andereKarten, edgeOf, neighbors, forksOn, onEdge, edgeLen, fussT, FUSS_R,
 } from '../content/geowege.js';
 
 export const WEGE_INTRO = {
@@ -51,13 +51,11 @@ export function makeWege(kind) {
     return [eins, zwei, dinge(3), ...[2, 3, 3, 4, 4].map(n => kreuz('weg-lr', n))];
   }
   if (kind === 'wegbild') {
-    // 1–3: mit Bildern, immer eine Karte zu viel (sie steht nahe am Weg) · 4–6: mit Pfeilen
+    // 1–3: mit Bildern, dazu die Karten eines zweiten Wegs · 4–6: mit Pfeilen
     const bilder = f => {
-      for (let i = 0; ; i++) {
-        const map = makeWegKarte({ forks: f }), extra = strayCard(map, true);
-        if (!extra && i < 50) continue;
-        const items = describe(map);
-        return { kind, map, items, cards: shuffle([...items.map(it => it.k), ...(extra ? [extra] : [])]) };
+      for (;;) {
+        const map = makeWegKarte({ forks: f }), andere = andereKarten(map), items = describe(map);
+        if (andere) return { kind, map, items, cards: shuffle([...items.map(it => it.k), ...andere]) };
       }
     };
     const pfeile = n => { const t = kreuz('wegbild-lr', n); return { ...t, items: t.items.slice(0, -1), cards: ABBIEGEN }; };
@@ -370,7 +368,7 @@ function mountWegbild(root, t, api) {
       if (filled < items.length) return;
       locked = q.over = true;
       await api.correct({ target: slots[filled - 1] });
-      api.done(mistakes <= 1);
+      api.done(mistakes <= (pfeile ? 1 : 0));   // Bei den Bildern hilft der runde Pfeil, so oft man will: Dort zählt der erste Tipp.
       return;
     }
     mistakes++;

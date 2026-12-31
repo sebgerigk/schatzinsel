@@ -4,7 +4,7 @@
 import { INK } from '../engine/util.js';
 import { picture } from './pictures.js';
 import { palm, fir } from './world.js';
-import { obenSvg, gipfelOben } from './karten.js';
+import { obenSvg, gipfelOben, kuhSeite } from './karten.js';
 import { onEdge, blockPlatz, QUARTIER } from '../content/geowege.js';
 
 const G1 = '#45b565', G2 = '#2c8f4b', WOOD = '#b0703f', WOOD2 = '#8a5530', GOLD = '#ffcb3d';
@@ -175,15 +175,22 @@ export const ZONE_PLATZ = { berg: [[230, 200], [320, 170], [140, 220]], wald: [[
 
 const eye = (x, y, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/>`;
 const TIERE = {
-  // Kennzeichen: kleine Ohren seitlich, dunkle Kappe, Nagezähne, rundlicher Körper, buschiger Schwanz
-  murmeltier: () => `<path d="M70 88 Q84 92 95 84 Q99 78 91 77 Q80 80 70 79Z" fill="#7a5634"/>
-    <path d="M26 92 Q14 62 32 42 Q40 34 50 34 Q60 34 68 42 Q86 62 74 92Z" fill="#b98a5a"/><path d="M37 92 Q31 64 50 58 Q69 64 63 92Z" fill="#ecd0a4" stroke="none"/>
-    <circle cx="30" cy="24" r="4.5" fill="#9a6d42"/><circle cx="70" cy="24" r="4.5" fill="#9a6d42"/>
-    <path d="M30 30 Q28 8 50 8 Q72 8 70 30 Q70 46 50 47 Q30 46 30 30Z" fill="#b98a5a"/><path d="M31 24 Q31 8 50 8 Q69 8 69 24 Q58 16 50 18 Q42 16 31 24Z" fill="#6f4d2e" stroke="none"/>
-    <ellipse cx="50" cy="35" rx="13" ry="9" fill="#ecd0a4" stroke="none"/>${eye(39, 26, 2.8)}${eye(61, 26, 2.8)}
-    <path d="M46 30 H54 L50 34Z" fill="${INK}" stroke-width="2"/><path d="M50 34 V38 M43 38 Q46.5 42.5 50 38 Q53.5 42.5 57 38" fill="none" stroke-width="2"/>
-    <path d="M36 35 L24 33 M36 38 L25 40 M64 35 L76 33 M64 38 L75 40" stroke-width="1.8"/>
-    <path d="M34 60 Q42 68 47 63 M66 60 Q58 68 53 63" stroke-width="3.2"/><path d="M34 92 H44 M56 92 H66" stroke-width="5"/>`,
+  // Kuh und Frosch ganz, nicht nur der Kopf: Koko fragt nach den Beinen.
+  kuh: kuhSeite,
+  frosch: () => `<path d="M26 58 Q4 58 6 78 Q8 92 30 90 L40 76Z M74 58 Q96 58 94 78 Q92 92 70 90 L60 76Z" fill="${G2}"/><path d="M8 92 H30 M70 92 H92" stroke-width="5"/>
+    <path d="M26 66 Q26 46 50 46 Q74 46 74 66 Q74 88 50 88 Q26 88 26 66Z" fill="${G1}"/><ellipse cx="50" cy="70" rx="15" ry="14" fill="#bfeecb" stroke="none"/>
+    <path d="M38 72 V90 M62 72 V90" stroke-width="10"/><path d="M38 73 V88 M62 73 V88" stroke="${G1}" stroke-width="5"/><path d="M31 93 H44 M56 93 H69" stroke-width="4.5"/>
+    <circle cx="33" cy="19" r="11" fill="${G1}"/><circle cx="67" cy="19" r="11" fill="${G1}"/><ellipse cx="50" cy="37" rx="32" ry="19" fill="${G1}"/>
+    <circle cx="33" cy="19" r="6.5" fill="#fff" stroke-width="2.2"/><circle cx="67" cy="19" r="6.5" fill="#fff" stroke-width="2.2"/>${eye(34, 20, 3)}${eye(66, 20, 3)}
+    <path d="M28 39 Q50 56 72 39"/>${eye(46, 32, 1.6)}${eye(54, 32, 1.6)}`,
+  // Kennzeichen: dicker graubrauner Körper, kleine Ohren, dunkle Kappe, helle Schnauze mit zwei kleinen Nagezähnen, kurzer buschiger Schwanz
+  murmeltier: () => `<path d="M70 90 Q80 97 91 90 Q99 82 90 76 Q80 74 70 82Z" fill="#54402e"/>
+    <path d="M22 93 Q8 66 26 46 Q36 36 50 36 Q64 36 74 46 Q92 66 78 93Z" fill="#a3876a"/><path d="M34 93 Q26 66 50 58 Q74 66 66 93Z" fill="#dcc6a2" stroke="none"/>
+    <circle cx="28" cy="20" r="5.5" fill="#7d6249"/><circle cx="72" cy="20" r="5.5" fill="#7d6249"/>
+    <path d="M25 31 Q26 7 50 7 Q74 7 75 31 Q76 50 50 51 Q24 50 25 31Z" fill="#a3876a"/><path d="M28 22 Q32 7 50 7 Q68 7 72 22 Q60 15 50 17 Q40 15 28 22Z" fill="#54402e" stroke="none"/>
+    <ellipse cx="41" cy="38" rx="11" ry="9" fill="#efe2c8" stroke="none"/><ellipse cx="59" cy="38" rx="11" ry="9" fill="#efe2c8" stroke="none"/>${eye(38, 25, 3)}${eye(62, 25, 3)}
+    <path d="M46 41 H54 V48 H46Z M50 41 V48" fill="#fff" stroke-width="1.7"/><path d="M39 41 Q45 44 50 39 Q55 44 61 41" fill="none" stroke-width="2.2"/><path d="M45 31 H55 L50 37Z" fill="${INK}" stroke-width="2"/>
+    <path d="M32 60 Q40 70 46 65 M68 60 Q60 70 54 65" stroke-width="3.4"/><path d="M31 93 H43 M57 93 H69" stroke-width="5.5"/>`,
   eichhoernchen: () => `<path d="M62 86 Q96 82 92 46 Q90 18 70 14 Q60 26 72 36 Q82 48 74 62 Q68 72 62 74Z" fill="#d9692c"/>
     <path d="M28 88 Q24 64 36 54 Q50 46 60 60 Q66 74 58 88Z" fill="#e07a3a"/>
     <circle cx="36" cy="40" r="15" fill="#e07a3a"/><path d="M28 28 L26 16 L36 26Z" fill="#e07a3a"/>

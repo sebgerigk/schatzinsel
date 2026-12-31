@@ -48,11 +48,15 @@ export const PLAETZE = [
   { id: 'eimer', x: 128, y: 388 }, { id: 'tuch', x: 545, y: 492 },
 ];
 
-const UNTERKANTE = { schluessel: 64, banane: 72, fisch: 71, krone: 79, buch: 84 };
-// Im Boot, im Eimer und im Wasser steckt ein Ding drin; auf das Tuch schaut man schräg von oben.
-const LIEGT = { auf: 1, neben: 1, palme: 1, tuch: 0.4 };
-/** Um so viel muss ein flaches Ding an diesem Platz nach unten rücken, damit es aufliegt und nicht schwebt (Bildkante bei 94). */
-export const absenken = (ding, platz) => (94 - (UNTERKANTE[ding] || 90)) * 1.04 * (LIEGT[platz] || 0);
+// Wo das Bild unten aufhört (0 bis 100); ohne Eintrag: 90
+const UNTERKANTE = { schluessel: 64, banane: 72, fisch: 71, krone: 79, buch: 84, hut: 85, ball: 88, krebs: 85, 'krebs-klein': 81, muschel: 94, 'muschel-klein': 85, flasche: 92 };
+// [wie weit es bis zum Boden rückt, wie viel tiefer es dann steckt]: In Boot und Eimer verdeckt die vordere Wand ein Stück. Auf das Tuch schaut man schräg von oben.
+const LIEGT = { auf: [1, 0], neben: [1, 0], palme: [1, 0], tuch: [0.4, 0], boot: [1, 11], eimer: [1, 7] };
+/** Um so viel muss ein Ding an diesem Platz nach unten rücken, damit es aufliegt und nicht schwebt (Bildkante bei 94). */
+export function absenken(ding, platz) {
+  const [boden, tief] = LIEGT[platz] || [0, 0];
+  return (94 - (UNTERKANTE[ding] || UNTERKANTE[ding.split('-')[0]] || 90)) * 1.04 * boden + tief;
+}
 
 // Was das Kind sieht, zählt: Wer den Ball auf die Truhe zieht, meint „auf die Kiste“. [Nummer in PLAETZE, links, oben, rechts, unten]
 const FLAECHEN = [[0, 40, 110, 300, 294], [2, 455, 160, 635, 434], [6, 56, 340, 200, 528], [7, 396, 440, 694, 552],

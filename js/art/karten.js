@@ -60,7 +60,7 @@ const OBEN = {
 export const obenSvg = k => wrap(OBEN[k]());
 
 // Die Kuh ganz von der Seite (pictures.js zeigt nur ihren Kopf): Rücken und Flecken wie von oben, der Kopf links.
-const kuhSeite = () => `<path d="M88 44 Q97 54 94 70" stroke-width="3"/><path d="M92 68 q-1 8 3 9 q4 -3 1 -10Z" fill="#4a4a55" stroke-width="2"/>
+export const kuhSeite = () => `<path d="M88 44 Q97 54 94 70" stroke-width="3"/><path d="M92 68 q-1 8 3 9 q4 -3 1 -10Z" fill="#4a4a55" stroke-width="2"/>
   <path d="M38 64 V91 M50 66 V91 M74 66 V91 M86 62 V91" stroke-width="8"/><path d="M38 66 V88 M50 66 V88 M74 66 V88 M86 62 V88" stroke="#fff" stroke-width="3.5"/>
   <path d="M66 70 Q67 79 74 78 Q80 77 79 69Z" fill="#ffb3c6" stroke-width="2.5"/>
   <path d="M30 46 Q32 34 46 35 H80 Q91 36 91 48 V60 Q90 71 78 71 H46 Q31 71 30 58Z" fill="#fff"/>

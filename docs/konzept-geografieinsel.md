@@ -815,13 +815,14 @@ KI-Spieler und Rate-Bots haben die neuen Stationen gespielt ([Bericht](spieltest
 | Station | Geändert |
 |---|---|
 | Von oben | Der vorgeführte Eimer kommt nicht als Aufgabe. Alle Tischkarten zeigen dieselben Dinge, nur anders gestellt |
-| Die Insel von oben | Die Lösung folgt dem Blick aus dem Boot; Dinge stehen nie fast hintereinander |
-| Kartenzeichen | Beim zweiten Mal liegt die leere Karte verkehrt herum, zwei Zeichen bleiben übrig. Bei den Wegen gleicht jede falsche Reihe der richtigen gleich stark |
-| Dem Weg nach | Der erste Tipp zählt. Jeder Weg endet an einem Ziel. Fussspuren zeigen in Gehrichtung. Nach einem Fehler schaut Koko wieder in die alte Richtung und fragt nach der gesuchten |
-| Wie ging der Weg? | Spur und Koko verschwinden nach dem Gehen |
-| Mein Schulweg | Tipps im Voraus gelten; ein Doppeltipp zählt einmal. Der kürzeste Weg führt nur noch ausnahmsweise an der Schule vorbei (2 %), und Koko sagt dann freundlich, was noch fehlt |
-| Wo wohnt das Tier? | Jeder Hinweis passt auf mehrere Tiere, nur alle zusammen auf eines. Danach läuft das Tier von selbst in seinen Lebensraum |
+| Kokos Zimmer | Beim Plan-Füllen kommt nie zweimal dasselbe Möbel |
+| Die Insel von oben | Die Lösung folgt dem Blick aus dem Boot; Dinge stehen nie fast hintereinander. Auch bei den ersten zwei Aufgaben zeigt ein Boot auf der Karte, von wo man schaut |
+| Kartenzeichen | Beim zweiten Mal liegt die leere Karte verkehrt herum, zwei Zeichen bleiben übrig. Bei den Wegen gleicht jede falsche Reihe der richtigen gleich stark; als Hilfe leuchten die Stellen, an denen sich die letzten zwei unterscheiden. Bei den letzten zwei Tälern liegt die Karte verkehrt herum |
+| Dem Weg nach | Der erste Tipp zählt. Jeder Weg endet an einem Ziel, und auch falsche Wege gehen weiter. Hilfe gibt es nur an der Kreuzung, an der etwas schiefging. Fussspuren zeigen in Gehrichtung. Nach einem Fehler schaut Koko wieder in die alte Richtung und fragt nach der gesuchten |
+| Wie ging der Weg? | Spur und Koko verschwinden nach dem Gehen. Die übrigen Bildkarten gehören zu einem zweiten, gleich langen Weg: Ablesen hilft nicht mehr. Bei den Bildern zählt der erste Tipp, dafür darf man beliebig oft nochmals zuschauen |
+| Mein Schulweg | Tipps im Voraus gelten; ein Doppeltipp zählt einmal. Nach einem Umweg leuchtet der Streifen rot, bei dem er anfing. Der kürzeste Weg führt nur noch ausnahmsweise an der Schule vorbei (2 %), und Koko sagt dann freundlich, was noch fehlt |
+| Wo wohnt das Tier? | Jeder Hinweis passt auf mehrere Tiere, nur alle zusammen auf eines. Danach läuft das Tier von selbst in seinen Lebensraum. Kuh und Frosch sind ganz zu sehen, das Murmeltier ist neu gezeichnet |
 | Berg, See und Fluss | Die Reihenfolge steht nicht mehr in der Sprechblase. Antworten sagen, warum etwas stimmt oder nicht |
 | Wo ist Koko? | Ab der dritten Aufgabe liegt die Karte verkehrt herum |
-| Die Schweiz von oben | Falsche Kreise liegen auf anderen Bergen und Seen; Koko verrät die Himmelsrichtung nicht mehr |
-| Leseinsel | nähere falsche Wörter bei „Was passt nicht?“; Dinge liegen am Strand auf; ein Satz zwischen zwei Blitzwörtern |
+| Die Schweiz von oben | Falsche Kreise liegen auf anderen Bergen und Seen; Koko verrät die Himmelsrichtung nicht mehr. Die zweite Hilfe lässt zwei Kreise offen |
+| Leseinsel | nähere falsche Wörter bei „Was passt nicht?“; Dinge liegen am Strand auf und stecken wirklich in Boot und Eimer; ein Satz zwischen zwei Blitzwörtern |
