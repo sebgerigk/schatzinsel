@@ -807,3 +807,21 @@ Rückmeldung nach dem Spielen: Die Insel ist viel zu einfach, der Schulweg trivi
 **Haus von oben:** Der First läuft jetzt überall von vorne nach hinten, passend zum Giebel im Seitenbild (auch auf der Inselkarte und im Dorf).
 
 **Schon gelöste Stationen** werden einmal zurückgesetzt (`UEBERARBEITET` in `js/content/stations.js`): Sterne weg, dafür gibt es dort wieder Münzen. Gesammelte Münzen, Gekauftes und erreichte Ehren-Schätze bleiben. „Reise durch Europa“ ist nicht betroffen.
+
+## 21. Nach dem Spieltest (30.12.2026)
+
+KI-Spieler und Rate-Bots haben die neuen Stationen gespielt ([Bericht](spieltest-2026-12-30.md)). Alle Befunde sind umgesetzt. Sterne werden dafür **nicht** noch einmal zurückgesetzt.
+
+| Station | Geändert |
+|---|---|
+| Von oben | Der vorgeführte Eimer kommt nicht als Aufgabe. Alle Tischkarten zeigen dieselben Dinge, nur anders gestellt |
+| Die Insel von oben | Die Lösung folgt dem Blick aus dem Boot; Dinge stehen nie fast hintereinander |
+| Kartenzeichen | Beim zweiten Mal liegt die leere Karte verkehrt herum, zwei Zeichen bleiben übrig. Bei den Wegen gleicht jede falsche Reihe der richtigen gleich stark |
+| Dem Weg nach | Der erste Tipp zählt. Jeder Weg endet an einem Ziel. Fussspuren zeigen in Gehrichtung. Nach einem Fehler schaut Koko wieder in die alte Richtung und fragt nach der gesuchten |
+| Wie ging der Weg? | Spur und Koko verschwinden nach dem Gehen |
+| Mein Schulweg | Tipps im Voraus gelten; ein Doppeltipp zählt einmal. Der kürzeste Weg führt nur noch ausnahmsweise an der Schule vorbei (2 %), und Koko sagt dann freundlich, was noch fehlt |
+| Wo wohnt das Tier? | Jeder Hinweis passt auf mehrere Tiere, nur alle zusammen auf eines. Danach läuft das Tier von selbst in seinen Lebensraum |
+| Berg, See und Fluss | Die Reihenfolge steht nicht mehr in der Sprechblase. Antworten sagen, warum etwas stimmt oder nicht |
+| Wo ist Koko? | Ab der dritten Aufgabe liegt die Karte verkehrt herum |
+| Die Schweiz von oben | Falsche Kreise liegen auf anderen Bergen und Seen; Koko verrät die Himmelsrichtung nicht mehr |
+| Leseinsel | nähere falsche Wörter bei „Was passt nicht?“; Dinge liegen am Strand auf; ein Satz zwischen zwei Blitzwörtern |

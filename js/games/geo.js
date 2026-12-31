@@ -1,5 +1,5 @@
 // Balloninsel, Gebiet Strand – von oben schauen:
-//   vonoben – Wie sieht das Ding von oben aus?; tisch: ein gedeckter Tisch von oben, zuletzt mit zwei Reihen
+//   vonoben – Wie sieht das Ding von oben aus?; tisch: ein Tisch mit vielen Dingen von oben, zuletzt mit zwei Reihen
 //   zimmer  – Kokos Zimmer und sein Plan: kleine Dinge finden, Möbel hineinlegen; -um: Der Plan liegt verkehrt herum
 //   insel   – Welche Karte zeigt die Insel?; insel-boot: Was sieht Koko vom Boot aus – von vorne, hinten oder von der Seite?
 //   (Kartenzeichen stehen in geo-zeichen.js.)
@@ -54,7 +54,7 @@ function makeVonoben() {
   const group = (k, same) => shuffle(all.filter(x => x !== k && (!!DINGE[x].round === !!DINGE[k].round) === same));
   const task = (kind, k, others) => ({ kind, k, options: shuffle([k, ...others]) });
   // 1: zum Einstieg zeigt Koko mit einem Eimer, was „von oben“ heisst · 2–3: lauter ähnliche Formen ·
-  // 4–5: ein gedeckter Tisch, vier Dinge in der richtigen Reihenfolge · 6–8: zwei Reihen, hinten und vorne
+  // 4–5: ein Tisch, vier Dinge in der richtigen Reihenfolge · 6–8: zwei Reihen, hinten und vorne
   const erste = take(UEBERRASCHUNG);
   const start = { ...task('vonoben', erste, [...group(erste, true).filter(x => x !== DEMO).slice(0, 1), ...group(erste, false).filter(x => x !== DEMO).slice(0, 2)]), demo: DEMO, intro: 'geo_vonoben_demo' };
   const similar = [take(all.filter(k => DINGE[k].round && k !== DEMO)), take(all.filter(k => !DINGE[k].round))].map(k => task('vonoben', k, group(k, true).filter(x => x !== DEMO).slice(0, 3)));
@@ -298,7 +298,7 @@ export const geo = {
     if (WO_INTRO[t.kind]) return woLabel(t);
     if (EUROPA_INTRO[t.kind]) return europaLabel(t);
     if (t.kind === 'vonoben') return `${NAME[t.k]} von oben erkennen`;
-    if (t.kind === 'tisch') return `Gedeckter Tisch von oben${t.zwei ? ' (zwei Reihen)' : ''}`;
+    if (t.kind === 'tisch') return `Tisch von oben${t.zwei ? ' (zwei Reihen)' : ''}`;
     if (t.kind.startsWith('zimmer')) {
       const um = t.kind.endsWith('-um') ? ' (Plan verkehrt herum)' : '';
       return t.kind.startsWith('zimmer-klein') ? `Im Plan: wo ist ${t.k === 'katze' ? 'die' : 'der'} ${NAME[t.k]}?${um}` : `${NAME[t.k]} in den Plan legen${um}`;

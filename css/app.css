@@ -1458,7 +1458,9 @@ html.caps .tb-cell b i { display: none; }
   .geo-maps { grid-template-columns: repeat(2, 44vw); gap: 3vw; }
   .geo-insel.um.talkarte .geo-pano { width: 60vw; }
   .geo-insel.um.talkarte .geo-maps { grid-template-columns: repeat(2, 38vw); }
-  .geo-zeichnen { grid-template-columns: auto; }
+  .geo-zeichnen { grid-template-columns: auto; justify-items: center; }
+  .geo-zeichen-ablage { gap: 1.3vmin; }
+  .geo-zeichen-karte { width: 12.4vmin; height: 12.4vmin; }
   .geo-zeichnen .geo-mapbox { width: min(74vw, calc((100vh - var(--top) - var(--deck) - 30vmin) / 2 * 800 / 520)); }
   .geo-zeichenweg .geo-hoer { right: 0; top: -10vmin; }
 }
