@@ -1443,7 +1443,7 @@ html.caps .tb-cell b i { display: none; }
 .geo-zeichenweg .geo-mapopt { width: auto; }
 .geo-zeichenweg .geo-mapopt > svg { display: block; width: auto; height: min(13vmin, 15vw); border-radius: 1.8vmin; }
 .geo-zeichenweg .geo-hoer { position: absolute; right: -9vmin; top: 0; }
-.geo-zw.geo-hint > rect { fill: #ffe58a; stroke: #ff9f1a; stroke-width: 7; }
+.geo-zw.geo-hint > rect { fill: #fff; stroke: #ff9f1a; stroke-width: 7; }
 
 @media (orientation: portrait) {
   .geo-vonoben { flex-direction: column; gap: 5vmin; }
@@ -1502,6 +1502,7 @@ html.caps .tb-cell b i { display: none; }
 .geo-cross { cursor: pointer; }
 .geo-cross.geo-hint rect { fill: rgba(255, 159, 26, .3); stroke: #ff9f1a; stroke-width: 8; animation: randPuls 1s ease-in-out infinite; }
 @keyframes winkt { 30%, 70% { fill: rgba(255, 203, 61, .6); } }
+.geo-cross.umweg rect { fill: rgba(224, 69, 47, .3); stroke: #e0452f; stroke-width: 9; animation: randPuls 1s ease-in-out infinite; }
 .geo-cross.gemerkt rect { fill: rgba(47, 134, 216, .3); stroke: #2f86d8; stroke-width: 6; stroke-dasharray: 10 8; }
 .geo-cross.winkt rect { animation: winkt .8s ease-out; }
 .geo-schulweg .geo-mapbox { overflow: visible; }

@@ -240,7 +240,7 @@ export function tischObenSvg(things) {
 export function islandMapSvg(things, cls = '', boot = null) {
   const size = things.length > 4 ? 62 : things.length > 3 ? 72 : 86;
   const items = things.map(t => {
-    const [mx, my] = inselOrt(t, boot), w = boot ? size * KLEINER : size;
+    const [mx, my] = inselOrt(t, boot), w = boot ? size * 0.92 : size;
     return `<g class="geo-thing" data-k="${t.k}">${place(wrap(KARTE[t.k]()), mx - w / 2, my - w / 2, w)}</g>`;
   }).join('');
   return `<svg class="geo-imap-svg ${cls}" viewBox="0 0 400 260" aria-hidden="true"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">

@@ -147,6 +147,7 @@ export function makeWegKarte({ forks }) {
     map.start = 'S';
     map.route = routeTo(map, 'S', goal);
     map.goal = goal;
+    map.form = `${net === WEGNETZE.a ? 'a' : 'b'} ${map.route.join('')}`;   // zum Vergleichen: gleicher Laufweg?
     map.eng = placeLandmarks(map);   // 0 = alles frei
     if (map.eng > 6 && tries < 40) continue;
     return map;
@@ -198,8 +199,9 @@ export const ABBIEGEN = ['links', 'gerade', 'rechts'];
  * damit links und rechts nicht dasselbe sind wie auf dem Bildschirm.
  */
 export function makeKreuzwege(n, abwaerts = false) {
-  // Aus zwölf Karten die mit den meisten Abzweigungen
-  return Array.from({ length: 12 }, () => kreuzwege(n, abwaerts)).sort((a, b) => b.edges.length - a.edges.length)[0];
+  // Aus vielen Karten die, auf der auch die falschen Wege am häufigsten weitergehen, dann die mit den meisten Abzweigungen
+  const wert = m => m.weiter * 10 + m.edges.length;
+  return Array.from({ length: 40 }, () => kreuzwege(n, abwaerts)).sort((a, b) => wert(b) - wert(a))[0];
 }
 function kreuzwege(n, abwaerts) {
   for (;;) {
@@ -239,9 +241,23 @@ function kreuzwege(n, abwaerts) {
       if (wahl < 2) gabel = false;
     }
     if (!gabel || !enden.length) continue;
+    // Falsche Wege führen, wo Platz ist, ebenfalls zu einer Kreuzung oder um eine Ecke – sonst verriete sich der richtige,
+    // weil nur er weitergeht. weiter: bei wie vielen Kreuzungen (ohne die letzte) das gelingt.
+    let weiter = 0;
+    for (const p of route.slice(1, -2)) {
+      for (const k of shuffle(enden.filter(e => edges.some(x => x.u === id(p) && x.v === e)))) {
+        const [a, b] = k.split(',').map(Number);
+        const neu = shuffle(RICHTUNGEN).map(([x, y]) => [a + x, b + y]).filter(([x, y]) => frei(x, y) && !belegt.has(key(x, y))).slice(0, 2);
+        if (!neu.length) continue;
+        enden.splice(enden.indexOf(k), 1);
+        for (const [x, y] of neu) { const m = key(x, y); belegt.add(m); nodes[m] = xy([x, y]); enden.push(m); kante(k, m); }
+        weiter++;
+        break;
+      }
+    }
     // Am Ziel und an den anderen Enden steht je etwas anderes.
     const goal = id(route[route.length - 1]), dinge = shuffle(ZIELE), rest = shuffle(ORIENTIERUNG);
-    const map = { nodes, edges, river: null, start: id(route[0]), route: route.map(id), goal, turns, kreuz: true };
+    const map = { nodes, edges, river: null, start: id(route[0]), route: route.map(id), goal, turns, kreuz: true, weiter };
     map.places = [goal, ...enden].map((k, i) => ({ k: dinge[i] || rest[i - dinge.length], node: k, x: nodes[k][0], y: nodes[k][1] }));
     const punkte = [...Object.values(nodes), ...edges.map(e => e.c)];
     map.deco = [[190, 195, 0.5], [330, 330, 0.45, 1], [470, 190, 0.45, 1], [608, 330, 0.5], [735, 480, 0.5], [60, 480, 0.45, 1], [60, 50, 0.45], [740, 50, 0.45, 1]]

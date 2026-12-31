@@ -210,7 +210,10 @@ const stelle = (plaetze, ks) => ks.map((k, i) => ({ ...plaetze[i], k }));
 function makeInsel() {
   // Alle vier Karten zeigen dieselben Dinge: zwei Nachbarn vertauscht, zwei andere vertauscht oder alles verkehrt herum.
   const forward = n => {
-    const things = makeIsland(n).sort((a, b) => a.x - b.x), ks = things.map(t => t.k), i = pick([0, 1]);
+    // Koko schaut vom Boot vorne: Die Reihenfolge muss auch in Blickrichtung stimmen.
+    let things;
+    do things = makeIsland(n).sort((a, b) => a.x - b.x); while (blickwinkel(things, 's').some((o, j, w) => o.k !== things[j].k || (j && o.grad - w[j - 1].grad < 6)));
+    const ks = things.map(t => t.k), i = pick([0, 1]);
     const zweite = Math.random() < 0.5 ? ['verkehrt', drehe] : ['platz2', tausche(i + 2 < n - 1 ? i + 2 : n - 2, i + 2 < n - 1 ? i + 3 : n - 1)];
     return { kind: 'insel', things, options: shuffle(viererlei(ks, ['platz', tausche(i, i + 1)], zweite).map(o => ({ id: o.id, things: stelle(things, o.things) }))) };
   };
@@ -231,7 +234,7 @@ function makeInsel() {
     }
   };
   // 1–2: Karte zum Bild, mit vielen Dingen · 3–8: vom Boot aus, zuerst von vorne, dann von hinten und von den Seiten
-  return [forward(4), forward(5), boot('s'), boot('n'), ...shuffle(['w', 'o']).map(boot), boot('n'), boot(pick(['w', 'o']))];
+  return [forward(4), forward(5), boot('s'), ...['n', ...shuffle(['w', 'o']), 'n', pick(['w', 'o'])].map(von => ({ ...boot(von), neu: true }))];
 }
 
 function mountInsel(root, t, api) {
@@ -239,7 +242,7 @@ function mountInsel(root, t, api) {
   const tisch = t.kind === 'tisch';
   root.innerHTML = `<div class="geo-insel${tisch ? ' um tisch' : ''}">
     <div class="panel geo-pano">${tisch ? tischSvg(t.things) : panoramaSvg(t.things)}${hoerBtn()}</div>
-    <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${tisch ? tischObenSvg(o.things) : islandMapSvg(o.things)}</button>`).join('')}</div>
+    <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${tisch ? tischObenSvg(o.things) : islandMapSvg(o.things, '', 's')}</button>`).join('')}</div>
   </div>`;
   const q = question(root, api, P(tisch ? 'geo_tisch_intro' : 'geo_insel_intro'), { spoken: !t.intro });
   choices(root.querySelector('.geo-maps'), api, q, {
@@ -261,7 +264,8 @@ function mountBoot(root, t, api) {
     <div class="panel geo-pano">${islandMapSvg(t.things, '', t.von)}${hoerBtn()}</div>
     <div class="geo-opts geo-maps">${t.options.map(o => `<button class="choice panel geo-mapopt" data-opt="${o.id}">${panoramaSvg(o.things)}</button>`).join('')}</div>
   </div>`;
-  const q = question(root, api, P('geo_insel_boot_intro'), { spoken: true });
+  // Beim ersten Mal erklärt Koko, danach sagt er, dass er an einer neuen Stelle sitzt.
+  const q = question(root, api, P(t.neu ? 'geo_insel_boot_neu' : 'geo_insel_boot_intro'), { spoken: !t.neu });
   // Hilfe: Ein Ding leuchtet auf der Karte und in den Bildern, und zwar eines, an dem sich die übrigen Bilder unterscheiden.
   const folge = id => [...t.options.find(o => o.id === id).things].sort((a, b) => a.x - b.x).map(x => x.k);
   const zeige = () => {

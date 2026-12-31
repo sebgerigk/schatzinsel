@@ -2,7 +2,8 @@
 //   zeichnen   – Das Kind macht aus einem Bild eine Karte: Jedes Zeichen kommt an seinen Platz, eines bleibt übrig;
 //                zeichnen-um: Die Karte liegt verkehrt herum, und zwei Zeichen bleiben übrig.
 //   zeichenweg – Koko erzählt, was auf seinem Weg kommt. Welcher Weg aus Kartenzeichen ist es?
-//   tal-karte  – Welches von vier Tälern zeigt die Karte? (dasselbe, gespiegelt, Wald und Dorf vertauscht, beides)
+//   tal-karte  – Welches von vier Tälern zeigt die Karte? (dasselbe, gespiegelt, Wald und Dorf vertauscht, beides);
+//                tal-karte-um: Die Karte liegt verkehrt herum.
 import { P } from '../engine/content.js';
 import { sfx } from '../engine/audio.js';
 import { shuffle, pick, shake, wait } from '../engine/util.js';
@@ -11,7 +12,7 @@ import { ZEICHEN_ARTEN, zeichenSvg, zeichenWegSvg } from '../art/karten.js';
 import { talBildSvg, talZeichenSvg, talMitten, gedrehterPunkt } from '../art/taeler.js';
 import { tal, vertauscht } from '../content/taeler.js';
 
-export const ZEICHEN_INTRO = { zeichnen: 'geo_zeichnen_intro', 'zeichnen-um': 'geo_zeichnen_um_intro', zeichenweg: 'geo_zeichenweg_intro', 'tal-karte': 'geo_tal_karte_intro' };
+export const ZEICHEN_INTRO = { zeichnen: 'geo_zeichnen_intro', 'zeichnen-um': 'geo_zeichnen_um_intro', zeichenweg: 'geo_zeichenweg_intro', 'tal-karte': 'geo_tal_karte_intro', 'tal-karte-um': 'geo_tal_karte_um_intro' };
 const PLAETZE = ['berg', 'wald', 'see', 'dorf'];
 const flip = () => Math.random() < 0.5;
 
@@ -29,7 +30,7 @@ export function makeZeichen() {
     return { kind: 'zeichenweg', folge, options: shuffle([['ok', folge], ['a', vorne(folge)], ['c', hinten(folge)], ['b', hinten(vorne(folge))]].map(([id, l]) => ({ id, folge: l }))) };
   };
   // Das richtige Tal ist nie genau das, was das Kind eben gezeichnet hat: gespiegelt, oder Wald und Dorf vertauscht.
-  const karte = (nr, vor) => ({ kind: 'tal-karte', nr, flip: vor ? !vor.flip : flip(), tausch: flip(), options: shuffle(['ok', 'gespiegelt', 'vertauscht', 'beides']) });
+  const karte = (nr, vor) => ({ kind: vor ? 'tal-karte-um' : 'tal-karte', nr, flip: vor ? !vor.flip : flip(), tausch: flip(), options: shuffle(['ok', 'gespiegelt', 'vertauscht', 'beides']) });
   const [z1, z2] = [zeichnen(a, 0), zeichnen(b, 1)];
   return [z1, z2, weg(3), weg(4), weg(4), karte(c), karte(a, z1), karte(b, z2)];
 }
@@ -37,7 +38,7 @@ export function makeZeichen() {
 export function zeichenLabel(t) {
   if (t.kind.startsWith('zeichnen')) return `Aus einem Bild eine Karte zeichnen${t.kind === 'zeichnen' ? '' : ' (verkehrt herum)'}`;
   if (t.kind === 'zeichenweg') return `Weg aus ${t.folge.length} Kartenzeichen finden`;
-  return 'Welches Tal zeigt die Karte?';
+  return `Welches Tal zeigt die ${t.kind === 'tal-karte' ? '' : 'verkehrte '}Karte?`;
 }
 
 export function mountZeichen(root, t, api) {
@@ -52,7 +53,7 @@ function mountZeichnen(root, t, api) {
   const mitten = Object.fromEntries(Object.entries(talMitten(land)).map(([k, [x, y]]) => { const p = gedreht ? gedrehterPunkt({ x, y }) : { x, y }; return [k, [p.x, p.y]]; }));
   root.innerHTML = `<div class="geo-zeichnen">
     <div class="panel geo-mapbox geo-vorlage">${talBildSvg(land)}</div>
-    <div class="panel geo-mapbox geo-leer">${talZeichenSvg(land, PLAETZE.map(k => `<g class="geo-platz" data-slot="${k}" transform="translate(${mitten[k].map(v => v.toFixed(0)).join(' ')})"><circle r="66" fill="#fff" fill-opacity=".6" stroke="#8b9bab" stroke-width="5" stroke-dasharray="9 12"/></g>`).join(''), gedreht)}${hoerBtn()}</div>
+    <div class="panel geo-mapbox geo-leer">${talZeichenSvg(land, PLAETZE.map(k => `<g class="geo-platz" data-slot="${k}" transform="translate(${mitten[k].map(v => v.toFixed(0)).join(' ')})"><circle r="58" fill="#fff" fill-opacity=".6" stroke="#8b9bab" stroke-width="5" stroke-dasharray="9 12"/></g>`).join(''), gedreht)}${hoerBtn()}</div>
     <div class="geo-zeichen-ablage panel">${t.zeichen.map(k => `<button class="geo-zeichen-karte" data-k="${k}">${zeichenSvg(k)}</button>`).join('')}</div>
   </div>`;
   const karte = root.querySelector('.geo-leer svg'), vorlage = root.querySelector('.geo-vorlage svg'), ablage = root.querySelector('.geo-zeichen-ablage');
@@ -91,7 +92,7 @@ function mountZeichnen(root, t, api) {
     hilfeFuer = k;
     if (tries[k] >= 2 && gibts) vorlage.querySelector(`.geo-tal[data-k="${k}"]`).classList.add('geo-hint');
     if (tries[k] >= 3 && gibts) karte.querySelector(`.geo-platz[data-slot="${k}"]`).classList.add('geo-hint');
-    await breathe(api.wrong({ target: el, say: P(!gibts ? 'geo_zeichnen_uebrig' : tries[k] >= 2 ? 'geo_zeichnen_hilfe' : 'geo_zeichnen_nein') }));
+    await breathe(api.wrong({ target: el, say: P(!gibts ? 'geo_zeichnen_uebrig' : tries[k] >= 2 ? 'geo_zeichnen_hilfe' : gedreht ? 'geo_zeichnen_um_nein' : 'geo_zeichnen_nein') }));
     busy = false;
   }
   const platzBei = e => {
@@ -128,22 +129,27 @@ function mountZeichenweg(root, t, api) {
   choices(box, api, q, {
     right: 'ok', keyAttr: 'opt', wiederholen: true,
     name: id => P(id === 'c' ? 'geo_zw_fehlt' : 'geo_zw_nein'),
-    hint: { say: P('geo_zw_tipp'), show: () => root.querySelectorAll(`.geo-zw[data-k="${t.folge[0]}"], .geo-zw[data-k="${t.folge[1]}"]`).forEach(e => e.classList.add('geo-hint')) },
+    // Es leuchten die Stellen, an denen sich die letzten zwei Wege unterscheiden: Dort lohnt sich das Hinhören.
+    hint: { say: P('geo_zw_tipp'), show: () => {
+      const rest = [...box.querySelectorAll('.geo-mapopt:not(.no)')], folgen = rest.map(b => t.options.find(o => o.id === b.dataset.opt).folge);
+      rest.forEach(b => b.querySelectorAll('.geo-zw').forEach((e, i) => e.classList.toggle('geo-hint', folgen.some(f => f[i] !== folgen[0][i]))));
+    } },
     correctSay: one(P('praise')),
   });
 }
 
 /** Eine Karte mit Zeichen und vier Bilder. */
 function mountTalKarte(root, t, api) {
+  const gedreht = t.kind === 'tal-karte-um';
   const land = id => { const f = t.flip !== (id === 'gespiegelt' || id === 'beides'), l = tal(t.nr, f); return t.tausch !== (id === 'vertauscht' || id === 'beides') ? vertauscht(l) : l; };
   root.innerHTML = `<div class="geo-insel um talkarte">
-    <div class="panel geo-pano">${talZeichenSvg(land('ok'))}${hoerBtn()}</div>
+    <div class="panel geo-pano">${talZeichenSvg(land('ok'), '', gedreht)}${hoerBtn()}</div>
     <div class="geo-opts geo-maps">${t.options.map(id => `<button class="choice panel geo-mapopt" data-opt="${id}">${talBildSvg(land(id))}</button>`).join('')}</div>
   </div>`;
-  const q = question(root, api, P('geo_tal_karte_intro'), { spoken: true });
+  const q = question(root, api, P(ZEICHEN_INTRO[t.kind]), { spoken: true });
   choices(root.querySelector('.geo-maps'), api, q, {
     right: 'ok', keyAttr: 'opt',
-    name: id => P('geo_tal_karte_' + id),
+    name: id => P(gedreht ? 'geo_tal_karte_um_nein' : 'geo_tal_karte_' + id),
     hint: { say: P('geo_tal_karte_tipp'), show: () => root.querySelectorAll('.geo-tal[data-k="wald"], .geo-tal[data-k="dorf"]').forEach(e => e.classList.add('geo-hint')) },
     correctSay: one(P('praise')),
   });

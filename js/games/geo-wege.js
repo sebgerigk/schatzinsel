@@ -45,7 +45,10 @@ export function makeWege(kind) {
   if (kind === 'weg') {
     // 1–3: Dinge am Weg, zwei oder drei Kreuzungen; das Ziel verrät Koko nicht. · 4–8: links, rechts, geradeaus, zwei bis vier Kreuzungen
     const dinge = f => { const map = makeWegKarte({ forks: f }); return { kind, map, items: describe(map, { geheim: true }), open: false }; };
-    return [dinge(2), dinge(2), dinge(3), ...[2, 3, 3, 4, 4].map(n => kreuz('weg-lr', n))];
+    const eins = dinge(2);
+    let zwei = dinge(2);
+    while (zwei.map.form === eins.map.form) zwei = dinge(2);   // nicht zweimal derselbe Laufweg
+    return [eins, zwei, dinge(3), ...[2, 3, 3, 4, 4].map(n => kreuz('weg-lr', n))];
   }
   if (kind === 'wegbild') {
     // 1–3: mit Bildern, immer eine Karte zu viel (sie steht nahe am Weg) · 4–6: mit Pfeilen
@@ -86,7 +89,7 @@ export function mountWege(root, t, api) {
 
 /* ---------- Spielstein und Gehen ---------- */
 
-export const KOKO_TOKEN = `<g class="geo-koko"><path class="geo-koko-nase" d="M27 -13 L46 0 L27 13Z" fill="#ffcb3d" stroke-width="4" style="display:none"/><g class="geo-koko-leib"><circle r="30" fill="#fff" stroke-width="4"/>
+export const KOKO_TOKEN = `<g class="geo-koko"><path class="geo-koko-nase" d="M25 -18 L54 0 L25 18Z" fill="#ffcb3d" stroke-width="4" style="display:none"/><g class="geo-koko-leib"><circle r="30" fill="#fff" stroke-width="4"/>
   <ellipse cx="0" cy="6" rx="15" ry="17" fill="#ea4630"/><g class="geo-koko-kopf"><circle cy="-10" r="13" fill="#ea4630"/>
   <circle cx="-5" cy="-12" r="2.6" fill="#3b2a20" stroke="none"/><circle cx="5" cy="-12" r="2.6" fill="#3b2a20" stroke="none"/>
   <path d="M-4 -6 L0 2 L4 -6Z" fill="#ffcb3d" stroke-width="2"/></g><path d="M-15 2 Q-24 12 -16 20Z M15 2 Q24 12 16 20Z" fill="#2f86d8" stroke-width="2.5"/></g></g>`;
@@ -179,7 +182,7 @@ function mountWalk(root, t, api) {
   const done = new Set();   // schon erreichte Stücke der Beschreibung
   const sayRoute = routeSpeaker(api, items, () => items.filter((_, i) => !done.has(i)));
 
-  let cur = map.start, prev = null, step = 0, mistakes = 0, busy = true, hint = false;
+  let cur = map.start, prev = null, step = 0, mistakes = 0, busy = true;
   let heard = false;   // erst wenn Koko den Weg einmal ganz gesagt hat, sind die Fussspuren wach
   let turn = 0;
   const wrongAt = {};
@@ -213,12 +216,14 @@ function mountWalk(root, t, api) {
     mark(e.id, m);
     prev = cur; cur = m; step++;
   }
+  /** Hilfe gibt es nur an der Kreuzung, an der etwas schiefging: ab dem 1. Fehler Schilder, ab dem 2. leuchtet die richtige Spur. */
   function showSteps(opts) {
+    const hier = wrongHere().size;
     w.steps.innerHTML = opts.map(m => {
       const e = edgeOf(map, cur, m);
       const vor = e.u === cur ? 1 : -1, p = at(e, cur, kreuz ? 80 / Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) : fussT(e));
-      const cls = wrongHere().has(m) ? ' no' : mistakes >= 2 && hint && m === map.route[step + 1] ? ' geo-hint' : '';
-      return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="geo-step${cls}${heard ? '' : ' ruhig'}" data-to="${m}">${foot(Math.atan2(p.dy * vor, p.dx * vor) * 180 / Math.PI, kreuz ? 0.76 : 1)}</g>${kreuz && hint ? schild(abbiegen(map, prev, cur, m), p.x) : ''}</g>`;
+      const cls = wrongHere().has(m) ? ' no' : hier >= 2 && m === map.route[step + 1] ? ' geo-hint' : '';
+      return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><g class="geo-step${cls}${heard ? '' : ' ruhig'}" data-to="${m}">${foot(Math.atan2(p.dy * vor, p.dx * vor) * 180 / Math.PI, kreuz ? 0.76 : 1)}</g>${kreuz && hier ? schild(abbiegen(map, prev, cur, m), p.x) : ''}</g>`;
     }).join('');
     busy = false;
   }
@@ -267,8 +272,6 @@ function mountWalk(root, t, api) {
     if (!api.alive()) return;
     // Zurück an der Kreuzung schaut Koko wieder so wie beim Ankommen – sonst stimmen links und rechts nicht.
     if (prev) { const [a, b] = [map.nodes[prev], map.nodes[cur]], an = edgeOf(map, prev, cur), p = at(an, prev, 1), vz = an.u === prev ? 1 : -1; blick(w.tok, p.dx * vz || b[0] - a[0], p.dy * vz || b[1] - a[1]); }
-    // Bei links und rechts beschriften schon nach dem ersten Fehler Schilder die Spuren; das richtige leuchtet ab dem zweiten.
-    hint = mistakes >= 2 || kreuz;
     const closed = chips.classList.contains('zu');
     chips.classList.remove('zu');
     showSteps(neighbors(map, cur).filter(n => n !== prev));

@@ -38,7 +38,7 @@ export function woLabel(t) {
 }
 
 export function mountWo(root, t, api) {
-  const um = t.kind === 'wo-um', gedreht = t.kind !== 'wo', aufKarte = o => (gedreht ? gedrehterPunkt(o) : o);
+  const um = t.kind === 'wo-um', gedreht = t.kind !== 'wo', aufKarte = o => { const p = gedreht ? gedrehterPunkt(o) : o; return { x: p.x, y: Math.max(80, p.y) }; };   // der Ring ums Fähnchen braucht oben Platz
   const land = tal(t.tal.nr, t.tal.flip);
   const ort = id => land.orte.find(o => o.id === id);
   const here = ort(t.right);
@@ -74,7 +74,7 @@ export function mountWo(root, t, api) {
     ghost.remove();
     if (!api.alive()) return;
     // Koko steht jetzt am gefundenen Ort
-    const p = um ? stand : here;
+    const p = um ? stand : aufKarte(here);
     target.insertAdjacentHTML('afterend', kokoImTal(p.x, p.y));
   }
 
