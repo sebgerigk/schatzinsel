@@ -1,7 +1,8 @@
 // Schreibfeld mit Tastatur für Wörter, Sätze und Briefe (Schreibinsel, Höhle „Ganze Sätze“).
-// Der Text lässt sich überall verbessern: Ein Tipp auf ein Wort setzt den Strich ans Ende dieses Wortes.
+// Der Text lässt sich überall verbessern: Ein Tipp setzt den Strich genau dorthin, auch mitten ins Wort.
 import { sfx } from '../engine/audio.js';
 import { ICON } from '../art/icons.js';
+import { compareWords } from './schreiben.js';
 
 export const TASTEN = [...'abcdefghijklmnopqrstuvwxyzäöü'];   // Schweizer Schreibweise: ohne Eszett-Taste
 export const nurGross = () => document.documentElement.classList.contains('caps');
@@ -30,40 +31,41 @@ export function feldHtml({ vor = '', nach = '', leer = true, zeichen = '.?', ok 
 
 /**
  * Bedienung zu feldHtml. striche: so viele Wörter bekommen einen Strich · max: höchstens so viele Zeichen ·
- * onOk(text) beim Haken · onEdit() nach jeder Änderung.
+ * onOk(text) beim Haken · onEdit() nach jeder Änderung · onVoll(), wenn nichts mehr Platz hat.
  */
-export function schreibfeld(root, { max = 30, striche = 0, start = '', onOk = () => {}, onEdit = () => {} } = {}) {
+export function schreibfeld(root, { max = 30, striche = 0, start = '', onOk = () => {}, onEdit = () => {}, onVoll = () => {} } = {}) {
   const box = root.querySelector('.sf'), zeile = root.querySelector('.sf-text'), kb = box.querySelector('.kb'), ok = box.querySelector('.sf-ok'), vorlage = box.querySelector('.sf-vorlage');
-  let text = start, pos = start.length, shift = false, zu = false, falsch = [];
+  let text = start, pos = start.length, shift = false, zu = false, falsch = [], schluss = false;
 
   function render() {
-    const w = stellen(text), strich = '<i class="dk-caret"></i>';
+    const w = stellen(text), strich = '<i class="dk-caret"></i>', leer = `<span class="sf-w an leer">${strich}</span>`;
+    const buchstaben = (a, wort, drin) => [...wort].map((c, k) => `${drin && pos === a + k ? strich : ''}<b data-p="${a + k}">${esc(c)}</b>`).join('') + (drin && pos === a + wort.length ? strich : '');
+    // Steht der Strich in keinem Wort, beginnt dort ein neues.
+    const frei = !w.some(([a, wort]) => pos >= a && pos <= a + wort.length);
     let out = '', gesetzt = false;
     w.forEach(([a, wort], i) => {
-      const drin = !gesetzt && pos >= a && pos <= a + wort.length;
+      if (frei && !gesetzt && a > pos) { out += leer; gesetzt = true; }
+      const drin = !frei && !gesetzt && pos <= a + wort.length;
       if (drin) gesetzt = true;
-      out += `<span class="sf-w${falsch.includes(i) ? ' falsch' : ''}${drin ? ' an' : ''}" data-i="${i}">${drin ? esc(wort.slice(0, pos - a)) + strich + esc(wort.slice(pos - a)) : esc(wort)}</span>`;
+      out += `<span class="sf-w${falsch.includes(i) ? ' falsch' : ''}${drin ? ' an' : ''}" data-i="${i}">${buchstaben(a, wort, drin)}</span>`;
     });
-    // Der Strich steht nach einer Lücke: Dort beginnt das nächste Wort.
-    if (!gesetzt) { out += `<span class="sf-w an leer">${strich}</span>`; }
-    for (let i = w.length + (gesetzt ? 0 : 1); i < striche; i++) out += '<span class="sf-w leer"></span>';
+    if (frei && !gesetzt) out += leer;
+    if (schluss) out += '<span class="sf-w falsch ende"></span>';   // hier fehlt das Satzzeichen
+    for (let i = w.length + (frei ? 1 : 0); i < striche; i++) out += '<span class="sf-w leer"></span>';
     zeile.innerHTML = out;
     zeile.classList.toggle('striche', striche > 0);
     if (ok) ok.disabled = !text.trim();
     kb.classList.toggle('shift', shift);
   }
   function tippe(c) {
-    if (c === ' ') {
-      if (!pos || text[pos - 1] === ' ') return;
-      if (text[pos] === ' ') { pos++; return; }
-    }
-    if (text.length >= max) return;
+    if (c === ' ' && (!pos || text[pos - 1] === ' ')) return;
+    if (text.length >= max) return onVoll();
     // Ein Satzzeichen gehört direkt ans Wort: Eine Lücke davor verschwindet.
     if (/[.?!]/.test(c) && text[pos - 1] === ' ') { text = text.slice(0, pos - 1) + text.slice(pos); pos--; }
     text = text.slice(0, pos) + c + text.slice(pos);
     pos++;
   }
-  const geaendert = () => { falsch = []; render(); onEdit(text); };
+  const geaendert = () => { falsch = []; schluss = false; render(); onEdit(text); };
   kb.addEventListener('click', e => {
     const k = e.target.closest('.kb-key');
     if (!k || zu || k.disabled) return;
@@ -78,15 +80,16 @@ export function schreibfeld(root, { max = 30, striche = 0, start = '', onOk = ()
     shift = false;
     geaendert();
   });
-  zeile.addEventListener('click', e => {
-    const el = e.target.closest('.sf-w');
-    if (!el || zu) return;
-    const s = stellen(text)[Number(el.dataset.i)];
-    if (!s) { pos = text.length; return render(); }
-    // Ans Ende des Wortes, aber vor das Satzzeichen; ein zweiter Tipp springt dahinter.
-    const vorZeichen = s[0] + s[1].replace(/[.?!]+$/, '').length, ende = s[0] + s[1].length;
-    pos = pos === vorZeichen ? ende : vorZeichen;
+  // Der nächste Buchstabe zum Finger: links davon getippt steht der Strich davor, rechts davon dahinter.
+  root.querySelector('.sf-line').addEventListener('click', e => {
+    if (zu) return;
+    let best = null;
+    zeile.querySelectorAll('b[data-p]').forEach(el => {
+      const q = el.getBoundingClientRect(), mitte = q.left + q.width / 2, d = Math.abs(e.clientX - mitte) + Math.max(0, q.top - e.clientY, e.clientY - q.bottom) * 6;
+      if (!best || d < best.d) best = { d, p: Number(el.dataset.p) + (e.clientX > mitte ? 1 : 0) };
+    });
     sfx('tap');
+    pos = best ? best.p : text.length;
     render();
   });
   render();
@@ -101,6 +104,8 @@ export function schreibfeld(root, { max = 30, striche = 0, start = '', onOk = ()
       falsch = liste;
       render();
     },
+    /** Am Schluss des Satzes leuchtet ein leerer Platz: Dort fehlt das Zeichen. */
+    markiereSchluss() { text = text.trimEnd(); pos = text.length; schluss = true; render(); },
     /** Der richtige Text als Vorlage über der Zeile (html: was gelb ist, steht in <b>). */
     zeig(html) { vorlage.innerHTML = html; vorlage.hidden = false; box.classList.add('mit-vorlage'); },
     gut() { zu = true; root.querySelector('.sf-line').classList.add('ok'); },
@@ -121,7 +126,8 @@ export function pruefeSatz(getippt, satz, grossEgal = false) {
     const i = Math.max(0, a.findIndex((w, k) => klein(w) !== klein(b[k] || '')));
     if (gleich) return { art: a.length < b.length ? 'luecke' : 'getrennt', i, soll: b[i] };
     // Ein Wort ist falsch geschrieben UND zwei kleben zusammen: zuerst die Lücke.
-    if (a.length < b.length) return { art: a[i] && b[i + 1] && a[i].length > b[i].length + 1 ? 'luecke' : 'fehlt', i, soll: b[i] };
+    const wie = (x, y) => compareWords(klein(x), klein(y)).dist, klebt = a[i] && b[i + 1] && wie(a[i], b[i] + b[i + 1]) < Math.min(wie(a[i], b[i]), wie(a[i], b[i + 1]));
+    if (a.length < b.length) return { art: klebt ? 'luecke' : 'fehlt', i, soll: b[i] };
     return { art: 'mehr', i, soll: b[i] || '' };
   }
   let i = a.findIndex((w, k) => klein(w) !== klein(b[k]));

@@ -191,7 +191,7 @@ register('round', (el, { island, idx }) => {
       panel.querySelector('.result-medal').classList.add('show');
       await koko.say(P(hadMedal ? resultKey : 'prog_medaille'));
     } else {
-      await koko.say(P(resultKey));
+      await koko.say((game.schluss && game.schluss(station.opts)) || P(resultKey));
       // Die Medaille wird erst erwähnt, wenn die Station schon drei Sterne hat.
       if (alive && medalGame && stars === 3 && !hadMedal) koko.say(P('prog_medaille_tipp'));
     }

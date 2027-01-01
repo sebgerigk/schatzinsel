@@ -47,8 +47,9 @@ export function makeFehler() {
   const nimm = (art, n) => leastSeenFirst(t[art], x => 'fe:' + x[1]).slice(0, n).map(x => auf(art, x));
   const frei = leastSeenFirst(t.frei, x => 'fe:' + x)[0];
   // Bei „nur Grossbuchstaben“ sieht man gross und klein nicht: Dort geht es nur um Lücken und Satzzeichen.
-  if (caps) return [...nimm('luecke', 2), ...nimm('zeichen', 2), ...nimm('satz', 2), auf('offen', ['Wo ist mein Hut. Er liegt imBoot.', 'Wo ist mein Hut? Er liegt im Boot.']), auf('offen', [frei, frei])];
-  return [...nimm('gross', 1), ...nimm('luecke', 1), ...nimm('zeichen', 1), ...nimm('zwei', 1), ...nimm('satz', 2), ...shuffle([...nimm('offen', 1), auf('offen', [frei, frei])])];
+  const zweit = liste => liste.map((x, i) => ({ ...x, zweit: i > 0 && liste[i - 1].kind === x.kind }));
+  if (caps) return zweit([...nimm('luecke', 2), ...nimm('zeichen', 2), ...nimm('satz', 2), auf('offen', ['Wo ist mein Hut. Er liegt imBoot.', 'Wo ist mein Hut? Er liegt im Boot.']), auf('offen', [frei, frei])]);
+  return zweit([...nimm('gross', 1), ...nimm('luecke', 1), ...nimm('zeichen', 1), ...nimm('zwei', 1), ...nimm('satz', 2), ...shuffle([...nimm('offen', 1), auf('offen', [frei, frei])])]);
 }
 export const fehlerLabel = t => (t.falsch === t.richtig ? `${t.richtig} (ohne Fehler)` : t.falsch);
 
@@ -66,7 +67,11 @@ export function mountFehler(root, t, api) {
   const zeig = x => (x.gross ? x.c.toUpperCase() : x.c);
   /** Die Wörter, wie sie gerade dastehen: [erster Buchstabe, letzter Buchstabe]. */
   const stuecke = () => { const out = []; let a = 0; ist.forEach((x, i) => { if (x.luecke || i === ist.length - 1) { out.push([a, i]); a = i + 1; } }); return out; };
+  /** Was die Lupe zeigt: das ganze Stück, wie Koko es geschrieben hat. So lässt sich eine falsch gesetzte Lücke wieder schliessen. */
+  const ganzes = i => { let a = i, b = i; while (a > 0 && !anfang[a - 1].luecke) a--; while (b < anfang.length - 1 && !anfang[b].luecke) b++; return [a, b]; };
   const diff = () => unterschiede(ist, soll, caps);
+  /** Die betroffenen Buchstaben; bei einer Lücke zu viel die auf beiden Seiten. */
+  const stellen = d => d.flatMap(x => (x.art === 'getrennt' ? [x.i, x.i + 1] : [x.i]));
   const geaendert = () => ist.some((x, i) => x.gross !== anfang[i].gross || x.luecke !== anfang[i].luecke || x.zeichen !== anfang[i].zeichen);
 
   function zeichne() {
@@ -81,22 +86,22 @@ export function mountFehler(root, t, api) {
     lupe.style.setProperty('--n', n);
     lupe.innerHTML = `<div class="lp-reihe">${ist.slice(a, b + 1).map((x, k) => `<button class="lp-b${glanz('gross', a + k)}${x.luecke && a + k < b ? ' luecke' : ''}" data-i="${a + k}">${zeig(x)}</button>`).join('')}<span class="lp-z">${ist[b].zeichen}</span></div>
       <div class="lp-reihe lp-fugen">${ist.slice(a, b).map((x, k) => `<button class="lp-g${x.luecke ? ' an' : ''}${glanz('luecke', a + k)}" data-g="${a + k}" aria-label="Lücke"><i></i></button>`).join('')}</div>
-      <div class="lp-wahl">${['.', '?', ''].map(z => `<button class="key lp-s${ist[b].zeichen === z ? ' an' : ''}${d && d.was === 'zeichen' && soll[d.i].zeichen === z ? ' geo-glow-ring' : ''}" data-z="${z}" aria-label="${{ '.': 'Punkt', '?': 'Fragezeichen' }[z] || 'kein Zeichen'}">${z || '<i></i>'}</button>`).join('')}<button class="key lp-zu" aria-label="Zurück zum Text">${ICON.check}</button></div>`;
+      <div class="lp-wahl">${['.', '?', ''].map(z => `<button class="key lp-s${ist[b].zeichen === z ? ' an' : ''}${d && d.was === 'zeichen' && soll[d.i].zeichen === z ? ' geo-glow-ring' : ''}" data-z="${z}" aria-label="${{ '.': 'Punkt', '?': 'Fragezeichen' }[z] || 'kein Zeichen'}"${z || ist[b].zeichen ? '' : ' style="visibility:hidden"'}>${z || '<s>.</s>'}</button>`).join('')}<button class="key lp-zu" aria-label="Zurück zum Text">${ICON.check}</button></div>`;
   }
   /** Lupe über dem Wort, in dem der Buchstabe i steht. */
-  const oeffne = i => { const s = stuecke().find(([a, b]) => i >= a && i <= b); offen = s; zeichne(); };
+  const oeffne = i => { offen = ganzes(i); zeichne(); };
+  const schliesse = () => { offen = null; if (leuchte.length && !t.gelb) leuchte = leuchte.filter(i => stellen(diff()).includes(i)); zeichne(); };
 
   text.addEventListener('click', e => {
     const w = e.target.closest('.fe-w');
     if (!w || over || zu) return;
     sfx('pop');
-    offen = [Number(w.dataset.a), Number(w.dataset.b)];
-    zeichne();
+    oeffne(Number(w.dataset.a));
   });
   lupe.addEventListener('click', e => {
     if (over || zu) return;
     const b = e.target.closest('.lp-b'), g = e.target.closest('.lp-g'), z = e.target.closest('.lp-s');
-    if (e.target.closest('.lp-zu')) { sfx('tap'); offen = null; leuchte = leuchte.filter(i => diff().some(d => d.i === i)); zeichne(); return; }
+    if (e.target.closest('.lp-zu')) { sfx('tap'); schliesse(); return; }
     if (!b && !g && !z) return;
     sfx('tap');
     if (b && !caps) { const x = ist[b.dataset.i]; x.gross = !x.gross; }
@@ -104,7 +109,10 @@ export function mountFehler(root, t, api) {
     if (z) ist[offen[1]].zeichen = z.dataset.z;
     zeichne();
   });
-  neu.addEventListener('click', () => { if (over || zu) return; sfx('swirl'); ist = anfang.map(x => ({ ...x })); offen = null; zeichne(); });
+  neu.addEventListener('click', () => { if (over || zu) return; sfx('swirl'); ist = anfang.map(x => ({ ...x })); offen = null; if (t.gelb) leuchte = erste.map(x => x.i); zeichne(); });
+  // Neben die Lupe getippt: zurück zum Text
+  // (isConnected: Knöpfe der Lupe werden bei jedem Tipp neu gezeichnet und gehören dann nirgends mehr hin)
+  root.addEventListener('click', e => { if (offen && !over && e.target.isConnected && !e.target.closest('.lupe, .fe-w, .fe-hoer, .fe-unten')) schliesse(); });
 
   let run = 0;
   const lies = async () => { const my = ++run; for (const s of t.saetze) { if (my !== run || !api.alive()) return; await api.koko.talk(s); } };
@@ -122,7 +130,7 @@ export function mountFehler(root, t, api) {
       text.parentElement.classList.add('ok');
       const gut = tries === 0 || (tries === 1 && freierVersuch && !blind);
       (gut ? markSeen : markAgain)('fe:' + t.richtig);
-      await api.correct({ target: text, say: P(erste.length ? 'fe_fertig' : 'fe_frei') });
+      await api.correct({ target: text, say: P(erste.length || tries ? 'fe_fertig' : 'fe_frei') });
       await lies();
       if (api.alive()) await wait(500);
       api.done(gut);
@@ -132,7 +140,7 @@ export function mountFehler(root, t, api) {
     if (!geaendert()) blind = true;   // nur auf den Haken getippt: Dann ist die erste Hilfe nicht gratis
     zu = true;
     if (tries === 1) { await breathe(api.wrong({ target: text, say: P('fe_' + d[0].art) })); zu = false; return; }
-    leuchte = d.map(x => x.i);
+    leuchte = stellen(d);
     if (tries === 2) { zeichne(); await breathe(api.wrong({ target: text, say: P('fe_leuchtet') })); zu = false; return; }
     // Letzte Hilfe: Die Lupe geht auf, und die Stelle leuchtet. Ausführen muss es das Kind selbst.
     zeigen = true;
@@ -143,4 +151,6 @@ export function mountFehler(root, t, api) {
 
   if (t.gelb) leuchte = erste.map(x => x.i);
   zeichne();
+  // Beim Satzzeichen muss man hören, ob es eine Frage ist. Und ein zweiter Text der gleichen Art beginnt nicht stumm.
+  api.ready.then(() => { if (!api.alive() || over || offen) return; if (t.kind === 'fe-zeichen') lies(); else if (t.zweit) api.koko.say(P('fe_noch')); });
 }

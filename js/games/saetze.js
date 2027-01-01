@@ -67,9 +67,13 @@ function mountSatz(root, t, api) {
       return;
     }
     if (tries === 2) {
-      if (!nurVerb && f.art !== 'fehlt') feld.markiere([f.i]);
-      await api.wrong({ target: feld.zeile, say: P(nurVerb || f.art === 'fehlt' ? 'sa_' + f.art : 'sa_gelb') });
-      if (api.alive() && !over && tries === 2 && laut && f.soll) api.koko.talk(f.soll);
+      // Koko nennt die Art noch einmal, und die Stelle leuchtet. Bei einem falschen Wort sagt er es einzeln.
+      const ort = !nurVerb && f.art !== 'fehlt' && f.art !== 'schluss';
+      if (ort) feld.markiere([f.i]);
+      if (f.art === 'schluss') feld.markiereSchluss();
+      await api.wrong({ target: feld.zeile, say: P(ort && laut ? 'sa_gelb' : 'sa_' + f.art) });
+      if (api.alive() && !over && tries === 2 && laut && f.soll) await api.koko.talk(f.soll);
+      if (api.alive() && !over && tries === 2 && ort && !laut) api.koko.say(P('sa_gelb'));
       return;
     }
     if (tries >= 6) {
@@ -84,7 +88,7 @@ function mountSatz(root, t, api) {
     }
     const w = soll.split(' ');
     feld.zeig(w.map((x, i) => (i === Math.min(f.i, w.length - 1) ? `<b>${x}</b>` : x)).join(' '));
-    if (!nurVerb && f.art !== 'fehlt') feld.markiere([f.i]);
+    if (f.art === 'schluss') feld.markiereSchluss(); else if (!nurVerb && f.art !== 'fehlt') feld.markiere([f.i]);
     api.wrong({ target: feld.zeile, say: P('sa_vergleich') });
   }
 }
@@ -103,6 +107,8 @@ export const saetze = {
     if (kind === 'satz') return makeSatz();
     return [{ kind: 'brief' }];   // ein Brief, immer „richtig“: So gibt es nach dem Abschicken drei Sterne
   },
+  /** Was Koko am Schluss der Runde sagt (sonst etwas zu Sternen und Münzen). */
+  schluss: ({ kind }) => (kind === 'brief' ? P('br_schluss') : null),
   mount(root, t, api) {
     if (t.kind === 'st-tippen' || t.kind === 'zw-schreiben') return mountWort(root, t, api);
     if (t.kind.startsWith('st-')) return mountStsp(root, t, api);

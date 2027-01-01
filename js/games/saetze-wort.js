@@ -31,10 +31,12 @@ export function makeStsp() {
   const t = texte(), gebraucht = new Set();
   /** Drei Wörter mit mindestens zwei verschiedenen Antworten – aber nicht immer genau eines von jeder Sorte. */
   const karte = art => {
-    const pool = leastSeenFirst(t[art].filter(w => !gebraucht.has(w[0])), w => 'st:' + w[0]);
+    let frisch = t[art].filter(w => !gebraucht.has(w[1]));
+    if (new Set(frisch.map(w => w[2])).size < 2 || frisch.length < 3) frisch = t[art];
+    const pool = leastSeenFirst(frisch, w => 'st:' + w[0]);
     let drei;
     do drei = [pool[0], ...shuffle(pool.slice(1, 8)).slice(0, 2)]; while (new Set(drei.map(w => w[2])).size < 2);
-    drei.forEach(w => gebraucht.add(w[0]));
+    drei.forEach(w => gebraucht.add(w[1]));   // gemerkt am Bild: Nach dem Stuhl soll nicht gleich der Gartenstuhl kommen
     return { kind: 'st-' + art, art, woerter: shuffle(drei).map(([w, pic, g]) => ({ w, pic, g, at: art === 'lang' ? w.lastIndexOf(g) : w.indexOf(g) })) };
   };
   return [karte('anfang'), karte('anfang'), karte('anfang'), karte('mitte'), karte('mitte'), karte('lang'),
@@ -42,11 +44,13 @@ export function makeStsp() {
 }
 
 export function mountStsp(root, t, api) {
-  const n = t.woerter.length, regel = t.art === 'mitte' ? 'st_regel_mitte' : 'st_regel';
+  const n = t.woerter.length;
+  /** Kokos Hinweis zum ersten falschen Wort: Bei Schiff und Fisch hilft „nur ein s“ nicht, es führt in die Irre. */
+  const hinweis = g => P(/sch/i.test(g) ? (tries === 1 ? 'st_regel_sch' : 'st_wie_schaf') : tries > 1 ? 'st_wie_stern' : t.art === 'mitte' ? 'st_regel_mitte' : 'st_regel');
   root.innerHTML = `<div class="read st">
     <div class="st-reihe ${t.art}">${t.woerter.map((w, i) => `<button class="panel st-karte" data-i="${i}">${picture(w.pic)}<span class="st-wort">${w.w.slice(0, w.at)}<span class="st-luecke">\u00a0</span>${w.w.slice(w.at + w.g.length)}</span></button>`).join('')}</div>
     <div class="st-unten"><div class="choices">${WAHL[t.art].map(o => `<button class="choice panel choice-word" data-o="${o}">${o}</button>`).join('')}</div>
-      <button class="key key-ok" aria-label="Prüfen" disabled>${ICON.check}</button></div>
+      <button class="key key-ok blass" aria-label="Prüfen">${ICON.check}</button></div>
   </div>`;
   const karten = [...root.querySelectorAll('.st-karte')], ok = root.querySelector('.key-ok'), knoepfe = [...root.querySelectorAll('.choice')];
   const gewaehlt = Array(n).fill(null), fest = Array(n).fill(false);
@@ -62,12 +66,13 @@ export function mountStsp(root, t, api) {
     // Nach dem zweiten Fehler bleiben zu jedem Bild zwei Antworten.
     const g = t.woerter[an].g;
     knoepfe.forEach(b => { b.disabled = tries >= 2 && b.dataset.o !== g && b.dataset.o !== t.woerter[an].rest; });
-    ok.disabled = gewaehlt.some(x => !x);
-    ok.classList.toggle('pulse-btn', !ok.disabled);
+    ok.classList.toggle('blass', gewaehlt.some(x => !x));
+    ok.classList.toggle('pulse-btn', gewaehlt.every(Boolean) && !zu);
   }
   const aktiv = (i, laut = true) => { an = i; zeige(); if (laut) sag(); };
   api.ready.then(() => { if (api.alive() && !angefangen) sag(); });
-  api.koko.asks(sag);
+  // Koko antippen: die Anleitung noch einmal, dann das Wort
+  api.koko.asks(async () => { if (zu) return; const i = an; await api.koko.say(P(WORT_INTRO[t.kind])); if (api.alive() && i === an) sag(); });
   root.querySelector('.st-reihe').addEventListener('click', e => {
     const k = e.target.closest('.st-karte');
     if (!k || zu) return;
@@ -85,7 +90,9 @@ export function mountStsp(root, t, api) {
     if (naechste >= 0) aktiv(naechste); else zeige();
   });
   ok.addEventListener('click', async () => {
-    if (zu || ok.disabled) return;
+    if (zu) return;
+    const offen = gewaehlt.findIndex(x => !x);
+    if (offen >= 0) { angefangen = true; sfx('tap'); shake(karten[offen]); aktiv(offen); return; }   // zuerst alle drei Bilder füllen
     const falsch = t.woerter.map((w, i) => i).filter(i => gewaehlt[i] !== t.woerter[i].g);
     t.woerter.forEach((w, i) => { if (!falsch.includes(i)) { fest[i] = true; karten[i].classList.add('ok'); } });
     if (!falsch.length) {
@@ -110,28 +117,27 @@ export function mountStsp(root, t, api) {
     }
     falsch.forEach(i => { gewaehlt[i] = null; });
     aktiv(falsch[0], false);
-    await breathe(api.wrong({ target: karten[falsch[0]], say: P(tries === 1 ? regel : 'st_wie_stern') }));
+    await breathe(api.wrong({ target: karten[falsch[0]], say: hinweis(t.woerter[falsch[0]].g) }));
   });
   zeige();
 }
 
 /* ---------- Zwei Wörter, ein Wort ---------- */
 
-const DANEBEN = ['Uhr', 'Ei', 'Stern', 'Buch', 'Ball', 'Schal'];
 const ziel = ([a, b, soll, art, tipp]) => ({ a, b, soll, art, tipp, mitArtikel: `${art} ${soll}` });
 /** „Ist es ein Boot oder ein Haus?“ – nach dem ABC geordnet, damit die Reihenfolge nichts verrät. */
 const istEs = (a, b) => `Ist es ${[a, b].sort((x, y) => x.localeCompare(y, 'de')).map(w => texte().ein[w]).join(' oder ')}?`;
 
 export function makeZwei() {
   const t = texte(), key = w => 'zw:' + w[2];
-  const paare = nimm(t.paare, 3, p => 'zp:' + p[0][2]).map(p => ({ kind: 'zw-paar', gruppe: 'zp:' + p[0][2], ...ziel(pick(p)) }));
+  const paare = nimm(t.paare, 3, p => 'zp:' + p[0][2]).map(p => ({ kind: 'zw-paar', gruppe: 'zp:' + p[0][2], ...ziel(pick(p.slice(0, 2))), daneben: [p[2]] }));
   const wahl = nimm(t.wahl, 2, key).map(w => ({ kind: 'zw-wahl', ...ziel(w), daneben: w[5] }));
-  const alle = [...t.paare.flat(), ...t.wahl], schon = new Set([...paare, ...wahl].map(x => x.soll));
+  const alle = [...t.paare.flatMap(p => p.slice(0, 2)), ...t.wahl], schon = new Set([...paare, ...wahl].map(x => x.soll));
   const schreib = ['leicht', 'mittel', 'schwer'].map((st, i) => {
     const soll = leastSeenFirst(t.schreiben[st].filter(w => !schon.has(w)), w => 'zs:' + w)[0], x = ziel(alle.find(w => w[2] === soll));
     return { kind: 'zw-schreiben', ...x, bilder: [[bildVon(x.a), i ? '' : x.a], [bildVon(x.b), i ? '' : x.b]] };   // beim ersten stehen die Wörter noch da
   });
-  return [...paare, ...wahl, ...schreib].map(x => ({ ...x, frage: istEs(x.a, x.b), karten: shuffle([x.a, x.b, ...(x.daneben || [pick(DANEBEN)])]) }));
+  return [...paare, ...wahl, ...schreib].map(x => ({ ...x, frage: istEs(x.a, x.b), karten: shuffle([x.a, x.b, ...(x.daneben || [])]) }));
 }
 
 export function mountZwei(root, t, api) {
@@ -242,8 +248,8 @@ export function mountZwei(root, t, api) {
 
 /** Was ist am zusammengesetzten Wort schiefgegangen? Koko nennt genau das. */
 function tippZuWort(t, text, caps) {
-  if (!t.a) return 'st_regel';
   const k = s => s.toLowerCase();
+  if (!t.a) return !caps && k(text) === k(t.soll) ? 'diktat_gross' : /sch[tp]/i.test(text) ? 'st_regel' : null;
   if (k(text.replace(/ /g, '')) === k(t.soll) && text.includes(' ')) return 'zw_luecke';
   if (!caps && k(text) === k(t.soll)) return text[0] === k(text[0]) ? 'diktat_gross' : 'zw_klein';
   const fuge = k(t.soll).slice(t.a.length, -t.b.length);

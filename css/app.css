@@ -424,7 +424,7 @@ html.caps #app .screen-eltern, html.caps #app .screen-eltern button, html.caps #
 .key .icon { width: 56%; height: 56%; }
 .key-del { background: #ffd9cf; }
 .key-ok { background: var(--green); color: #fff; }
-.key-ok:disabled { background: #cfe6d5; color: #fff; }
+.key-ok:disabled, .key-ok.blass { background: #cfe6d5; color: #fff; }
 
 /* Rechengeschichten: zuerst die passende Rechnung wählen */
 .rechnung-wahl { display: flex; gap: 3vmin; justify-content: center; }
@@ -889,17 +889,21 @@ button.pic-word { font-family: var(--read); font-weight: 700; }
 .sf-row .listen-btn { padding: .45em; font-size: clamp(22px, 4.4vmin, 40px); }
 .sf-line { min-width: 64vmin; max-width: 80vmin; min-height: 12vmin; display: flex; align-items: center; justify-content: center; gap: .28em; padding: 1vmin 2.4vmin; background: #fff; font-family: var(--read); font-weight: 700; font-size: 5.6vmin; line-height: 1.15; }
 .sf-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .28em; }
-.sf-w { display: inline-flex; align-items: center; min-height: 1.3em; padding: 0 .06em; border-radius: .16em; white-space: pre; border-bottom: .09em solid transparent; }
+.sf-w { display: inline-block; min-height: 1.3em; line-height: 1.3; padding: 0 .06em; border-radius: .16em; white-space: nowrap; text-align: center; border-bottom: .09em solid transparent; }
+.sf-w b { font-weight: inherit; }
 .sf-w.leer { min-width: .5em; }
-.sf-text.striche .sf-w { border-bottom-color: #cdbb94; border-radius: 0; min-width: 1.9em; justify-content: center; }
-.sf-text.striche .sf-w.an { border-bottom-color: var(--coral); }
+.sf-text.striche .sf-w { border-bottom-color: #cdbb94; border-radius: 0; min-width: 1.9em; }
+.sf-text.striche .sf-w.an { border-bottom-color: var(--blue); }
+.sf-w.ende { min-width: .7em; margin-left: -.16em; }
 .sf-w.falsch { background: #ffe066; box-shadow: 0 0 0 .1em #ff9f1a; }
-.sf-line .dk-caret { height: 1.15em; width: .08em; margin: 0 .02em; }
+.sf-line .dk-caret { display: inline-block; height: 1.1em; width: .08em; margin: 0 -.04em; vertical-align: -.2em; }
 .sf-line.ok { background: #c9f2d3; border-color: var(--green2); }
 .sf-line.ok .dk-caret { display: none; }
 .sf-fest { color: #6b5548; }
 .sf.zu .kb { opacity: .35; pointer-events: none; }
-.sf-vorlage { padding: .15em .7em; background: #fffdf0; font-family: var(--read); font-weight: 700; font-size: 5.2vmin; line-height: 1.25; }
+.sf-vorlage { min-height: 8vmin; padding: .15em .7em; background: #fffdf0; font-family: var(--read); font-weight: 700; font-size: 5.2vmin; line-height: 1.25; }
+/* Der Platz für die Vorlage ist immer da: So rutscht die Tastatur nicht, wenn sie erscheint. */
+.sf-vorlage[hidden] { display: block; visibility: hidden; }
 .sf-vorlage b { background: #ffe066; color: #d8372a; border-radius: .12em; box-shadow: 0 0 0 .06em #ffe066; }
 .sf-kb .sf-leer, .sf-kb .sf-del, .sf-kb .sf-ok { display: grid; place-items: center; }
 .sf-leer { width: auto; }
@@ -985,7 +989,7 @@ html.caps .st-reihe.lang .st-wort { font-size: 2.7vmin; }
 .lp-wahl { display: flex; gap: 1.6vmin; align-items: center; }
 .lp-wahl .key { width: 11vmin; height: 9vmin; min-width: 64px; min-height: 64px; font-size: 6vmin; background: #fff; }
 .lp-wahl .lp-s.an { background: #dcecfb; border-color: var(--blue); }
-.lp-wahl .lp-s i { width: 4vmin; height: 4vmin; border: .5vmin dashed #b9a888; border-radius: 1vmin; }
+.lp-wahl .lp-s s { text-decoration: line-through; text-decoration-color: var(--coral); text-decoration-thickness: .5vmin; padding: 0 .35em; color: #8a7a6c; }
 .lp-wahl .lp-zu { background: var(--green); color: #fff; margin-left: 2vmin; }
 .geo-glow-ring { background: #ffe066 !important; border-color: #ff9f1a !important; animation: pulse 1s ease-in-out infinite; }
 .lp-g.geo-glow-ring { border-radius: 1.4vmin; border: 3px solid #ff9f1a; }
@@ -999,14 +1003,14 @@ html.caps .lp-b { pointer-events: none; }
 .br-flasche .pic { width: 9vmin; height: 9vmin; }
 .br-oben { display: flex; align-items: center; gap: 2vmin; }
 .br-blatt, .br-papier { background: #fffdf0; border: 4px solid var(--ink); border-radius: 1.6vmin; padding: 1vmin 2.4vmin 1.4vmin; font-family: var(--read); font-weight: 700; font-size: 4.3vmin; line-height: 1.25; text-align: left; }
-.br-blatt { width: 72vmin; }
+.br-blatt { width: 84vmin; }
 .br-papier { width: min(80vw, 90vmin); padding: 3vmin 4vmin; font-size: 5.4vmin; display: flex; flex-direction: column; gap: 1.4vmin; }
 .br-eigen { overflow-wrap: anywhere; }
 .br-blatt .sf-row { justify-content: flex-start; }
 .br-blatt .sf-line { min-width: 0; width: 100%; max-width: none; min-height: 16.5vmin; padding: 0; border: 0; box-shadow: none; background: repeating-linear-gradient(#0000 0 5.2vmin, #d8c9a8 5.2vmin 5.5vmin); justify-content: flex-start; align-items: flex-start; font-size: 4.3vmin; }
 .br-blatt .sf-text { justify-content: flex-start; gap: 0 .28em; }
-.br-blatt .sf-w { height: 5.5vmin; min-height: 0; border: 0; overflow-wrap: anywhere; }
-.sf.frei .sf-vorlage { display: none; }
+.br-blatt .sf-w { height: 5.5vmin; line-height: 5.5vmin; min-height: 0; border: 0; }
+.sf.frei .sf-vorlage { display: none !important; }
 .br-knoepfe { display: flex; gap: 1.6vmin; align-items: center; }
 .br-knoepfe .choice, .br-knoepfe .key { width: 12vmin; height: 12vmin; padding: 1.2vmin; background: #fff; display: grid; place-items: center; }
 .br-knoepfe .key-del { background: #ffd9cf; }

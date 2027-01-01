@@ -1,6 +1,6 @@
 # Panel Schreibinsel: fünf aus zehn
 
-Stand: 1.1.2027 · Rollen: Grundschullehrerin, Pädagogin, UX/UI-Entwickler (KI-Rollen, keine echten Kinder, kein echtes iPad) · Grundlage: [zehn Vorschläge](vorschlaege-schreibinsel.md) · Noch nichts gebaut
+Stand: 1.1.2027 · Rollen: Grundschullehrerin, Pädagogin, UX/UI-Entwickler (KI-Rollen, keine echten Kinder, kein echtes iPad) · Grundlage: [zehn Vorschläge](vorschlaege-schreibinsel.md) · **Gebaut am 1.1.2027**, siehe [unten](#gebaut)
 
 ![Die fünf gewählten Stationen in der verbesserten Form](mockups/schreibinsel-fuenf.jpg)
 
@@ -82,7 +82,7 @@ Empfänger wählen, schreiben, anhören, abschicken. Anrede, ein eigener Satz, G
 
 | Frage | Stimmen | Mein Vorschlag |
 |---|---|---|
-| Sterne für den Brief? | Lehrerin, Pädagogin: nein · UX: ja, sonst bleibt die Schatztruhe der Insel zu | **Keine Bewertung.** Abgeschickt zählt intern als geschafft, auf der Karte steht eine Flasche statt Sterne |
+| Sterne für den Brief? | Lehrerin, Pädagogin: nein · UX: ja, sonst bleibt die Schatztruhe der Insel zu | **Entscheid der Familie: immer drei Sterne.** Jeder abgeschickte Brief gibt gleich viel, bewertet wird nichts |
 | „Dein Brief“ oder „Deine Flaschenpost“? | 2 zu 1 für „Dein Brief“ | **Dein Brief**, die Flasche bleibt als Bild |
 | Werkzeuge oder Lupe? | am Schluss alle für die Lupe | **Lupe** |
 | Wo steht „Stern und Schnecke“? | alle: Dschungel; genauer Platz verschieden | **nach „Verlängern“** |
@@ -110,3 +110,42 @@ Hand und Hände (erster Ersatz), Ich spiele, du spielst (steckt zum Teil in den 
 5. **Dein Brief** zuletzt, mit Stimmtest auf dem iPad.
 
 Danach wieder spielen lassen, bevor es live geht.
+
+## Gebaut
+
+| Was | Wo |
+|---|---|
+| Stationen | `schreiben-stern`, `-zwei`, `-fehler`, `-satz`, `-brief` in `js/content/stations.js` |
+| Spiele | `js/games/saetze.js` (Übersicht, Der ganze Satz), `saetze-wort.js`, `saetze-fehler.js`, `saetze-brief.js` |
+| Schreibfeld und Tastatur | `js/games/schreibfeld.js`: Lücke, Satzzeichen, Löschen, Haken; ein Tipp auf einen Buchstaben setzt den Strich genau dorthin |
+| Texte | `content/schreibtexte.json`; `tools/gen-audio.py` erzeugt daraus die Clips |
+| Bilder | neu: Spiegel, Nest, Fenster, Wurst, Ast; der Specht ist jetzt ein gemeinsames Bild |
+
+**Abweichungen vom Plan, mit Grund**
+- **Zwei Wörter, Aufgabe 1–3:** ein drittes Bild zur Auswahl. Mit nur zwei Bildern träfe Raten in der Hälfte der Fälle, jetzt in einem Sechstel.
+- **Ein weiteres Umkehrpaar:** Bergschuh und Schuhberg statt Blumentopf und Topfblume.
+- **Sechstes Umkehrpaar:** Haushund und Hundehaus statt Eisbecher und Bechereis, das kaum ein Kind kennt.
+- **Stern und Schnecke, Mitte und Ende:** Zur Wahl stehen sch, st, s und ch. „scht“ kommt nicht vor, damit niemand ein falsches Wortbild sieht.
+- **Koko macht Fehler:** Wer selbst sucht (ab Aufgabe 4), darf sich einmal verbessern. Wer nur auf den Haken tippt, ohne etwas zu ändern, bekommt die Hilfe auch, aber nicht gratis.
+- **Muschel:** Sie nimmt die beste deutsche Stimme des Geräts und meidet die Spassstimmen, die auf iPads oft zuvorderst in der Liste stehen.
+
+**Nur Grossbuchstaben:** Aufgaben zu gross und klein entfallen, bei „Koko macht Fehler“ kommen dafür mehr Lücken und Satzzeichen.
+
+**Briefe:** höchstens 100 Zeichen lang, höchstens zwölf im Regal, nur auf diesem Gerät. Eltern sehen sie unter „Inhalte“, können sie löschen und das Vorlesen abschalten. In der Sicherung sind sie nicht enthalten.
+
+### Spieltest
+
+Zwei KI-Rollen (ein sicheres und ein unsicheres Kind) haben die fünf Stationen im Browser durchgespielt. Kein Ersatz für echte Kinder.
+
+| Befund | Geändert |
+|---|---|
+| Hilfe bei Schwein und Schnecke führte zu „St“ | eigene Hilfe für Wörter mit Sch |
+| „Genau richtig!“ nach dem Brief klang nach Bewertung | Koko sagt nur noch, dass der Brief unterwegs ist |
+| Brief ohne Lücken liess sich nicht abschicken | ein Tipp von Koko, danach geht der Brief ab |
+| Bei 60 Zeichen war wortlos Schluss | 100 Zeichen, und Koko sagt, wenn das Blatt voll ist |
+| Falsch gesetzte Lücke liess sich nicht mehr schliessen | Ein Tipp auf das Wort zeigt die Lücke, ein zweiter schliesst sie |
+| Fehlendes Wort wurde als falsches Wort gemeldet | „Da fehlt noch ein Wort“ |
+| Zweite Hilfe sagte nicht mehr, worum es geht | wiederholt die Art des Fehlers und zeigt die Stelle |
+| Verbessern ging nur am Wortende | Strich steht dort, wo man tippt |
+| Sätze, die auch eine Frage sein könnten | ersetzt; beim Satzzeichen liest Koko zuerst vor |
+| Tastatur sprang, wenn die Vorlage erschien | Platz ist immer reserviert |

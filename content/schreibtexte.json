@@ -19,15 +19,15 @@
     "Haus": "ein Haus", "Boot": "ein Boot", "Blume": "eine Blume", "Topf": "ein Topf", "Kuh": "eine Kuh", "Milch": "Milch", "Schokolade": "Schokolade",
     "Schuh": "ein Schuh", "Hund": "ein Hund", "Brot": "ein Brot", "Korb": "ein Korb", "Sonne": "eine Sonne", "Brille": "eine Brille", "Hand": "eine Hand",
     "Tür": "eine Tür", "Apfel": "ein Apfel", "Baum": "ein Baum", "Schnecke": "eine Schnecke", "Tasche": "eine Tasche", "Lampe": "eine Lampe",
-    "Kuchen": "ein Kuchen", "Gabel": "eine Gabel", "Eis": "ein Eis", "Bär": "ein Bär", "Auto": "ein Auto", "Berg": "ein Berg", "Hose": "eine Hose"
+    "Kuchen": "ein Kuchen", "Gabel": "eine Gabel", "Auto": "ein Auto", "Berg": "ein Berg", "Hose": "eine Hose"
   },
   "paare": [
-    [["Boot", "Haus", "Bootshaus", "das", "Es steht am See. Im Winter sind dort die Schiffe drin."], ["Haus", "Boot", "Hausboot", "das", "Es schwimmt auf dem See, und man wohnt darin."]],
-    [["Blume", "Topf", "Blumentopf", "der", "Man füllt Erde hinein und pflanzt etwas."], ["Topf", "Blume", "Topfblume", "die", "Sie blüht in der Stube und braucht Wasser."]],
-    [["Kuh", "Milch", "Kuhmilch", "die", "Man trinkt sie. Sie kommt aus dem Stall."], ["Milch", "Kuh", "Milchkuh", "die", "Sie steht im Stall und wird jeden Tag gemolken."]],
-    [["Milch", "Schokolade", "Milchschokolade", "die", "Sie ist süss und hart. Man beisst hinein."], ["Schokolade", "Milch", "Schokoladenmilch", "die", "Sie ist süss und braun. Man trinkt sie."]],
-    [["Haus", "Schuh", "Hausschuh", "der", "Man zieht ihn nur daheim an."], ["Schuh", "Haus", "Schuhhaus", "das", "Dort kauft man neue Sandalen."]],
-    [["Haus", "Hund", "Haushund", "der", "Er wohnt bei einer Familie und bellt."], ["Hund", "Haus", "Hundehaus", "das", "Es ist klein und steht im Garten. Bello schläft darin."]]
+    [["Boot", "Haus", "Bootshaus", "das", "Es steht am See. Im Winter sind dort die Schiffe drin."], ["Haus", "Boot", "Hausboot", "das", "Es schwimmt auf dem See, und man wohnt darin."], "Fisch"],
+    [["Berg", "Schuh", "Bergschuh", "der", "Man zieht ihn zum Wandern an."], ["Schuh", "Berg", "Schuhberg", "der", "Er liegt vor der Tür. Zehn Kinder sind zu Besuch!"], "Tisch"],
+    [["Kuh", "Milch", "Kuhmilch", "die", "Man trinkt sie. Sie kommt aus dem Stall."], ["Milch", "Kuh", "Milchkuh", "die", "Sie steht im Stall und wird jeden Tag gemolken."], "Käse"],
+    [["Milch", "Schokolade", "Milchschokolade", "die", "Sie ist süss und hart. Man beisst hinein."], ["Schokolade", "Milch", "Schokoladenmilch", "die", "Sie ist süss und braun. Man trinkt sie."], "Ei"],
+    [["Haus", "Schuh", "Hausschuh", "der", "Man zieht ihn nur daheim an."], ["Schuh", "Haus", "Schuhhaus", "das", "Dort kauft man neue Sandalen."], "Tür"],
+    [["Haus", "Hund", "Haushund", "der", "Er wohnt bei einer Familie und bellt."], ["Hund", "Haus", "Hundehaus", "das", "Es ist klein und steht im Garten. Bello schläft darin."], "Katze"]
   ],
   "wahl": [
     ["Brot", "Korb", "Brotkorb", "der", "Er steht beim Essen auf dem Tisch. Man nimmt sich ein Stück heraus.", ["Kuh", "Stern", "Schuh"]],
@@ -39,9 +39,8 @@
     ["Schnecke", "Haus", "Schneckenhaus", "das", "Jemand trägt es immer auf dem Rücken.", ["Ball", "Brot", "Stern"]],
     ["Tasche", "Lampe", "Taschenlampe", "die", "Man nimmt sie mit, wenn es draussen dunkel ist.", ["Ente", "Ei", "Brot"]],
     ["Kuchen", "Gabel", "Kuchengabel", "die", "Sie ist klein. Man isst damit etwas Süsses.", ["Schuh", "Mond", "Boot"]],
-    ["Eis", "Bär", "Eisbär", "der", "Er ist weiss und lebt dort, wo es immer kalt ist.", ["Tisch", "Blume", "Auto"]],
+    ["Blume", "Topf", "Blumentopf", "der", "Man füllt Erde hinein und pflanzt etwas.", ["Uhr", "Schal", "Käse"]],
     ["Auto", "Tür", "Autotür", "die", "Man macht sie zu, bevor man losfährt.", ["Fisch", "Blume", "Brot"]],
-    ["Berg", "Schuh", "Bergschuh", "der", "Man zieht ihn zum Wandern an.", ["Ei", "Uhr", "Fisch"]],
     ["Hose", "Tasche", "Hosentasche", "die", "Sie ist angenäht. Viele Kinder stecken Steine hinein.", ["Mond", "Ente", "Käse"]]
   ],
   "schreiben": {
@@ -57,11 +56,11 @@
     ],
     "luecke": [
       ["Der Bär hatHunger.", "Der Bär hat Hunger."], ["DasBoot ist alt.", "Das Boot ist alt."], ["Mia liest einBuch.", "Mia liest ein Buch."],
-      ["Der Hut istrot.", "Der Hut ist rot."], ["Koko fliegt zumBaum.", "Koko fliegt zum Baum."], ["Die Maus istklein.", "Die Maus ist klein."]
+      ["Der Hut istrot.", "Der Hut ist rot."], ["Das Brot istalt.", "Das Brot ist alt."], ["Die Maus istklein.", "Die Maus ist klein."]
     ],
     "zeichen": [
-      ["Wo ist mein Hut", "Wo ist mein Hut?"], ["Der Tee ist heiss", "Der Tee ist heiss."], ["Kommst du mit", "Kommst du mit?"],
-      ["Die Kuh frisst Gras", "Die Kuh frisst Gras."], ["Wer hat den Ball", "Wer hat den Ball?"], ["Opa hat ein Auto", "Opa hat ein Auto."]
+      ["Wo ist mein Hut", "Wo ist mein Hut?"], ["Ich bin heute müde", "Ich bin heute müde."], ["Kommst du mit", "Kommst du mit?"],
+      ["Ich esse gern Brot", "Ich esse gern Brot."], ["Wer hat den Ball", "Wer hat den Ball?"], ["Wir gehen jetzt heim", "Wir gehen jetzt heim."]
     ],
     "zwei": [
       ["der kleine bär schläft.", "Der kleine Bär schläft."], ["Die Katze Trinkt milch.", "Die Katze trinkt Milch."], ["das Auto ist Blau.", "Das Auto ist blau."],

@@ -141,7 +141,7 @@ def schreibtexte():
     """Sätze der Höhle auf der Schreibinsel – dieselben, wie sie js/games/saetze*.js zusammensetzen."""
     t, out = load("schreibtexte.json"), []
     out.extend(w[0] for k in ("anfang", "mitte", "lang", "tippen") for w in t[k])
-    paare = [w for p in t["paare"] for w in p] + [w[:5] for w in t["wahl"]]
+    paare = [w for p in t["paare"] for w in p[:2]] + [w[:5] for w in t["wahl"]]
     for a, b, wort, art, tipp in paare:
         out.append(tipp)
         # „Ist es ein Boot oder ein Haus?“ – nach dem ABC wie istEs() in saetze-wort.js
