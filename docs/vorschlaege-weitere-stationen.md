@@ -46,7 +46,7 @@ Stand: 30.12.2026 · Vorschläge; gebaut sind davon die **Lesestationen** Blitzw
 
 ## Schreibinsel
 
-Strand und Dschungel sind mit je sieben Stationen voll. Neues braucht ein **drittes Gebiet**, zum Beispiel die Höhle („Ganze Sätze“).
+Strand und Dschungel sind mit je sieben Stationen voll. Neues braucht ein **drittes Gebiet**, zum Beispiel die Höhle („Ganze Sätze“). Ausgearbeitet: [Vorschläge Schreibinsel](vorschlaege-schreibinsel.md).
 
 ### ★ Der ganze Satz
 - **Lernziel:** einen kurzen Satz richtig schreiben: gross am Anfang, Lücken zwischen den Wörtern, Punkt am Schluss.
