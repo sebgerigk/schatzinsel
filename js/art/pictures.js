@@ -512,6 +512,25 @@ const PICS = {
     <path d="M50 22 L36 86 H64Z" fill="#7a3d12"/>
     <path d="M50 22 L36 86 H44 Q46 56 50 22Z M50 22 L64 86 H56 Q54 56 50 22Z" fill="#ffc46b"/>
     <path d="M10 86 L2 94 M90 86 L98 94" stroke-width="2.6"/>`,
+  specht: () => `<rect x="62" y="4" width="22" height="92" fill="${WOOD}"/><path d="M68 20 V40 M76 56 V80" stroke="${WOOD2}" stroke-width="3"/>
+    <path d="M56 40 Q36 40 34 60 Q34 82 48 90 L60 92 Q64 70 62 50Z" fill="#2e2e36"/><path d="M42 62 Q48 72 56 70 Q54 58 42 62Z" fill="#fff" stroke-width="2.5"/>
+    <circle cx="48" cy="34" r="14" fill="#fff"/><path d="M36 28 Q46 16 58 26 Q50 24 36 28Z" fill="${RED}"/>${eye(46, 34, 2.4)}
+    <path d="M36 36 L20 38 L36 40Z" fill="#4a4a55" stroke-width="2"/>`,
+  spiegel: () => `<path d="M44 62 H56 L58 92 Q50 98 42 92Z" fill="#b58be0"/><ellipse cx="50" cy="36" rx="31" ry="32" fill="#b58be0"/>
+    <ellipse cx="50" cy="36" rx="22" ry="23" fill="${GLASS}"/><path d="M38 40 L54 20 M46 46 L62 28" stroke="#fff" stroke-width="4" opacity=".9"/>`,
+  nest: () => `<ellipse cx="34" cy="42" rx="11" ry="14" fill="#bfe3f2"/><ellipse cx="66" cy="42" rx="11" ry="14" fill="#bfe3f2"/><ellipse cx="50" cy="39" rx="12" ry="15" fill="#d5eef7"/>
+    <path d="M8 48 Q50 64 92 48 Q92 88 50 90 Q8 88 8 48Z" fill="#a9743f"/>
+    <path d="M12 56 Q50 74 88 56 M14 66 Q50 82 84 68 M26 78 L40 68 M58 84 L74 70 M44 88 L56 74 M18 62 L32 74" stroke="#6f4726" stroke-width="2.6"/>
+    <path d="M8 48 L0 42 M92 48 L100 40 M90 56 L98 56" stroke="#8a5530" stroke-width="3"/>`,
+  fenster: () => `<rect x="14" y="10" width="72" height="72" rx="3" fill="#fff"/><rect x="21" y="17" width="58" height="58" fill="${GLASS}"/>
+    <path d="M50 17 V75 M21 44 H79" stroke-width="9"/><path d="M50 17 V75 M21 44 H79" stroke="#fff" stroke-width="4"/>
+    <path d="M26 36 L38 22 M58 66 L72 50" stroke="#fff" stroke-width="4" opacity=".9"/><path d="M6 82 H94 V92 H6Z" fill="#e8dcc6"/>`,
+  wurst: () => `<path d="M14 40 Q18 82 62 82 Q84 82 90 66" stroke-width="31"/><path d="M14 40 Q18 82 62 82 Q84 82 90 66" stroke="#c8693a" stroke-width="24"/>
+    <path d="M14 27 L10 14 M14 27 L20 15 M95 54 L99 42 M95 54 L88 44" stroke-width="3.5"/>
+    <path d="M18 56 L30 50 M28 70 L38 60 M46 78 L50 66 M66 78 L64 66" stroke="#7a3a1c" stroke-width="4"/>`,
+  ast: () => `<path d="M4 74 Q40 62 94 30" stroke-width="15"/><path d="M4 74 Q40 62 94 30" stroke="${WOOD}" stroke-width="8.5"/>
+    <path d="M44 60 Q46 40 34 24 M66 48 Q78 62 84 74" stroke-width="10"/><path d="M44 60 Q46 40 34 24 M66 48 Q78 62 84 74" stroke="${WOOD}" stroke-width="4.5"/>
+    <path d="M34 26 Q14 24 12 6 Q32 4 34 26Z M36 24 Q38 6 56 6 Q56 24 36 24Z M94 30 Q80 20 86 4 Q100 12 94 30Z M84 74 Q98 78 96 94 Q80 92 84 74Z M82 74 Q66 76 64 92 Q80 94 82 74Z" fill="${G1}"/>`,
 };
 
 export const PIC_NAMES = Object.keys(PICS);

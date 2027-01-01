@@ -48,6 +48,8 @@ const defaults = () => ({
     progPart2: 'auto', progSpeed: 'normal',
     // Balloninsel: Wohnort (id aus js/content/schweiz.js) – Koko zeigt ihn auf der Schweizer Karte
     wohnort: '',
+    // Schreibinsel: Die Gerätestimme liest eigene Briefe vor
+    briefStimme: true,
   },
   // Spielzeit: heute (Sekunden, Bonus) und Minuten der letzten Tage
   playtime: { date: '', sec: 0, bonus: 0 }, history: {},
@@ -57,6 +59,8 @@ const defaults = () => ({
   // Kompass-Medaillen (Station -> true) und was am Kartentisch entstanden ist
   medals: {},
   werkstatt: { bilder: [], raetsel: [] },
+  // Briefe aus „Dein Brief“ (Schreibinsel): [{ an, anrede, text, tag }], der neuste zuerst
+  briefe: [],
   // Für den Elternbereich: zuletzt falsch gelöste Aufgaben je Station und wie viel Prozent der letzten Runde
   // beim ersten Versuch richtig waren
   errors: {}, score: {},
@@ -143,6 +147,9 @@ function migrate(st) {
     const last = st.last || (st.last = {});
     if (last[from] && (!last[to] || last[from] > last[to])) last[to] = last[from];
   }
+  // Angesagte Ehren-Schätze bleiben erreicht, auch wenn eine Insel neue Stationen bekommt.
+  const erreicht = st.erreicht || (st.erreicht = {});
+  for (const item of SHIPYARD.flatMap(c => c.items)) if (item.needs && (st.schatzAngesagt || {})[item.id]) erreicht[item.needs] = true;
   for (const [id, { insel, stationen }] of Object.entries(UEBERARBEITET)) neuBeginnen(st, id, insel, stationen);
 }
 
@@ -157,7 +164,6 @@ function neuBeginnen(st, id, insel, stationen) {
   const stars = st.stars || {};
   if (!stationen.some(s => stars[s] > 0)) return;
   const erreicht = st.erreicht || (st.erreicht = {});
-  for (const item of SHIPYARD.flatMap(c => c.items)) if (item.needs && (st.schatzAngesagt || {})[item.id]) erreicht[item.needs] = true;
   if (Object.values(stars).reduce((a, b) => a + b, 0) >= 100) erreicht.sterne100 = true;
   if (stars['geo-ballonfahrt'] > 0) erreicht.ballonfahrt = true;
   for (const s of stationen) for (const group of ['stars', 'earned', 'errors', 'score']) if (st[group]) delete st[group][s];
@@ -292,6 +298,12 @@ export function removeWerk(kind, index) {
   save();
 }
 
+/** Das Flaschenregal: Ist es voll, muss das Kind zuerst selbst einen Brief wegwerfen – keiner verschwindet still. */
+export const MAX_BRIEFE = 12;
+export const briefe = () => (Array.isArray(state.briefe) ? state.briefe : (state.briefe = []));
+export function saveBrief(b) { state.briefe = [b, ...briefe()].slice(0, MAX_BRIEFE); save(); }
+export function removeBrief(i) { briefe().splice(i, 1); save(); }
+
 /** Wie oft ein Buchstabe, eine Zahl oder ein Wort schon geübt wurde. */
 export const seenCount = key => (state.seen && state.seen[key]) || 0;
 
@@ -363,9 +375,9 @@ export function resetProgress() {
 
 const BACKUP_PREFIX = 'SCHATZINSEL1:';
 
-/** Spielstand als Text zum Aufbewahren (z. B. in den Notizen). */
+/** Spielstand als Text zum Aufbewahren (z. B. in den Notizen). Die Briefe des Kindes sind privat und bleiben auf dem Gerät. */
 export function exportState() {
-  const json = JSON.stringify(state);
+  const json = JSON.stringify({ ...state, briefe: [] });
   return BACKUP_PREFIX + btoa(unescape(encodeURIComponent(json)));
 }
 
@@ -377,7 +389,8 @@ export function importState(text) {
     const data = JSON.parse(decodeURIComponent(escape(atob(clean.slice(BACKUP_PREFIX.length).replace(/\s+/g, '')))));
     if (!data || typeof data !== 'object' || typeof data.coins !== 'number' || typeof data.stars !== 'object') return false;
     data.rev = Math.max(data.rev || 0, state.rev || 0) + 1;   // damit die Sicherung beim nächsten Start gewinnt
-    state = Object.assign(defaults(), data);
+    const eigene = briefe();   // in einer Sicherung stehen keine Briefe: die auf diesem Gerät behalten
+    state = Object.assign(defaults(), data, { briefe: eigene });
     migrate(state);
     save();
     return true;

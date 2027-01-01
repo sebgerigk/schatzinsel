@@ -36,8 +36,9 @@ export const ISLANDS = {
   schreiben: {
     name: 'Schreibinsel',
     welcome: 'welcome_schreiben',
-    // Strand: Laute und Buchstaben, lautgetreu schreiben · Dschungel: Rechtschreibung mit Strategien (ie, Verlängern, Merkwörter)
-    areas: [['strand', 'schreiben-woerter'], ['dschungel', 'schreiben-ie']],
+    // Strand: Laute und Buchstaben, lautgetreu schreiben · Dschungel: Rechtschreibung mit Strategien (ie, Verlängern, St und Sp, Merkwörter)
+    // Höhle: vom Wort zum Satz (Richtung 2. Klasse)
+    areas: [['strand', 'schreiben-woerter'], ['dschungel', 'schreiben-ie'], ['hoehle', 'schreiben-diktat']],
     // Die Wörter werden schwieriger: zuerst lautgetreu, dann mit sch/ei/au, dann doppelte Buchstaben, im Diktat alle.
     stations: [
       { id: 'schreiben-woerter', title: 'Wörter bauen', game: 'schreiben', opts: { kind: 'tiles', maxLen: 4, maxLv: 1 } },
@@ -53,6 +54,8 @@ export const ISLANDS = {
       { id: 'schreiben-ie', title: 'i oder ie?', game: 'schreiben', opts: { kind: 'ie' } },
       // Am Ende klingt d wie t: Hund – zwei Hunde
       { id: 'schreiben-verlaengern', title: 'Verlängern', game: 'schreiben', opts: { kind: 'verlaengern' } },
+      // Man hört sch, aber vor t und p steht nur ein s. Steht vor den Stationen, in denen Stern und Stein vorkommen
+      { id: 'schreiben-stern', title: 'Stern und Schnecke', game: 'saetze', opts: { kind: 'stsp' } },
       { id: 'schreiben-hoeren', title: 'Hören und bauen', game: 'schreiben', opts: { kind: 'hoeren', maxLen: 5, maxLv: 3 } },
       // lower: true -> wird ausgeblendet, wenn „nur Grossbuchstaben" eingeschaltet ist
       { id: 'schreiben-grossklein', title: 'Gross oder klein?', lower: true, game: 'schreiben', opts: { kind: 'gross' } },
@@ -61,6 +64,10 @@ export const ISLANDS = {
       { id: 'schreiben-merken', title: 'Merkwörter', game: 'schreiben', opts: { kind: 'merken', maxLen: 8 } },
       // Ganzes Wort schreiben, dann prüfen und vergleichen
       { id: 'schreiben-diktat', title: 'Diktat', game: 'schreiben', opts: { kind: 'diktat', maxLen: 7 } },
+      { id: 'schreiben-zwei', title: 'Zwei Wörter, ein Wort', game: 'saetze', opts: { kind: 'zwei' } },
+      { id: 'schreiben-fehler', title: 'Koko macht Fehler', game: 'saetze', opts: { kind: 'fehler' } },
+      { id: 'schreiben-satz', title: 'Der ganze Satz', game: 'saetze', opts: { kind: 'satz' } },
+      { id: 'schreiben-brief', title: 'Dein Brief', game: 'saetze', opts: { kind: 'brief' } },
     ],
   },
   rechnen: {

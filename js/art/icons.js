@@ -7,6 +7,7 @@ export const ICON = {
   back: wrap('<path d="M27 10 L13 24 L27 38"/><path d="M14 24 H38"/>'),
   check: wrap('<path d="M9 26 L20 37 L39 12"/>'),
   cross: wrap('<path d="M12 12 L36 36 M36 12 L12 36"/>'),
+  trash: wrap('<path d="M9 14 H39 M19 14 V8 H29 V14 M13 14 L16 40 H32 L35 14 M21 21 V33 M27 21 V33" stroke-width="4"/>'),
   del: wrap('<path d="M19 11 H41 V37 H19 L6 24Z" stroke-width="5"/><path d="M25 19 L34 29 M34 19 L25 29" stroke-width="4.5"/>'),
   lock: wrap('<path d="M16 22 V16 a8 8 0 0 1 16 0 V22" stroke-width="5"/><rect x="10" y="22" width="28" height="20" rx="5" fill="currentColor" stroke-width="3"/>'),
   play: wrap('<path d="M17 10 L38 24 L17 38Z" fill="currentColor"/>'),

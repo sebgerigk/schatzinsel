@@ -1,7 +1,7 @@
 // Elternbereich: Fortschritt, Spielzeit, Inhalte und Sicherung des Spielstands.
 // Bewusst schlicht und in normaler Schrift – dieser Bildschirm ist für Erwachsene.
 import { register, go } from '../engine/router.js';
-import { getState, settings, setSetting, applySettings, exportState, importState, resetProgress, storageInfo, werkstatt } from '../engine/storage.js';
+import { getState, settings, setSetting, applySettings, exportState, importState, resetProgress, storageInfo, werkstatt, briefe, removeBrief } from '../engine/storage.js';
 import { ISLANDS, ISLAND_ORDER, part2Visible } from '../content/stations.js';
 import { WOHNORTE } from '../content/schweiz.js';
 import { content } from '../engine/content.js';
@@ -93,6 +93,8 @@ function timeHtml() {
     <p class="msg" data-msg="bonus"></p>`;
 }
 
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
 function contentHtml() {
   const s = settings();
   const toggle = (key, label, on, note = '') => `<button class="switch ${on ? 'on' : ''}" data-toggle="${key}"><i></i><span>${label}${note ? `<small>${note}</small>` : ''}</span></button>`;
@@ -115,6 +117,10 @@ function contentHtml() {
     ${toggle('progPart2', 'Teil 2: Steuerrad', part2Visible(getState()), s.progPart2 === 'auto' || s.progPart2 === undefined
     ? 'Erscheint von selbst, sobald Ihr Kind Teil 1 geschafft hat. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen; Stoff bis in die zweite Klasse. Sie können ihn jederzeit ein- oder ausblenden.'
     : 'Von Ihnen ' + (s.progPart2 ? 'eingeschaltet' : 'ausgeblendet') + '. Drehen links/rechts aus Sicht des Schiffs, Schleifen und Bedingungen; Stoff bis in die zweite Klasse.')}
+    <h3>Schreibinsel: Dein Brief</h3>
+    ${toggle('briefStimme', 'Briefe vorlesen', s.briefStimme !== false, 'Die Stimme des Geräts liest Ihrem Kind vor, was es geschrieben hat.')}
+    ${briefe().length ? `<ul class="brief-liste">${briefe().map((b, i) => `<li><span><b>${esc(b.anrede)}</b> ${esc(b.text)} <small>${fmtDate(b.tag)}</small></span><button class="act" data-brief="${i}">Löschen</button></li>`).join('')}</ul>` : ''}
+    <p class="hint">Die Briefe bleiben auf diesem Gerät. Die App verschickt nichts, und in der Sicherung sind sie nicht enthalten.</p>
     <h3>Schwierigkeit</h3>
     ${toggle('caps', 'Nur Grossbuchstaben', s.caps, 'Alle Texte in Grossbuchstaben; Aufgaben zur Gross- und Kleinschreibung entfallen.')}
     ${toggle('unlockAll', 'Alle Stationen freischalten', s.unlockAll, 'Ihr Kind kann jede Station sofort wählen, ohne die davor zu schaffen.')}
@@ -127,7 +133,7 @@ function saveHtml() {
     <p>${info.any ? 'Der Spielstand wird auf diesem Gerät gespeichert.' : '<b>Achtung: Auf diesem Gerät kann der Spielstand nicht gespeichert werden.</b>'}
       App-Starts: ${info.launches} · Speicher 1: ${info.local ? 'in Ordnung' : 'nicht verfügbar'} · Speicher 2: ${info.idb ? 'in Ordnung' : 'nicht verfügbar'}</p>
     <h3>Sicherung erstellen</h3>
-    <p class="hint">Der Spielstand liegt nur auf diesem iPad. Mit einer Sicherung lässt er sich aufbewahren oder auf ein anderes Gerät übertragen.</p>
+    <p class="hint">Der Spielstand liegt nur auf diesem iPad. Mit einer Sicherung lässt er sich aufbewahren oder auf ein anderes Gerät übertragen. Briefe Ihres Kindes sind nicht enthalten.</p>
     <button class="act" data-act="export">Sicherung anzeigen</button>
     <div class="backup" hidden>
       <textarea class="code" readonly rows="4"></textarea>
@@ -197,6 +203,8 @@ register('eltern', (el, { tab = 'fortschritt' }) => {
         const islands = { ...s.islands, [id]: !s.islands[id] };
         if (!Object.values(islands).some(Boolean)) { msg('islands', 'Mindestens eine Insel muss eingeschaltet bleiben.'); return; }
         setSetting('islands', islands);
+      } else if (key === 'briefStimme') {
+        setSetting('briefStimme', s.briefStimme === false);
       } else if (key === 'progPart2') {
         setSetting('progPart2', !part2Visible(getState()));
       } else {
@@ -206,6 +214,9 @@ register('eltern', (el, { tab = 'fortschritt' }) => {
       render();
       return;
     }
+
+    const brief = e.target.closest('[data-brief]');
+    if (brief) { removeBrief(Number(brief.dataset.brief)); render(); return; }
 
     const act = e.target.closest('[data-act]');
     if (!act) return;
@@ -247,7 +258,7 @@ register('eltern', (el, { tab = 'fortschritt' }) => {
         if (!resetArmed) {
           resetArmed = true;
           act.textContent = 'Wirklich alles löschen?';
-          msg('reset', 'Sterne, Münzen und das Schiff gehen verloren. Zum Bestätigen noch einmal tippen.');
+          msg('reset', 'Sterne, Münzen, das Schiff und die Briefe im Flaschenregal gehen verloren. Zum Bestätigen noch einmal tippen.');
         } else {
           resetProgress();
           current = 'fortschritt';

@@ -200,10 +200,6 @@ const TIERE = {
     <path d="M24 56 Q24 44 40 44 H76 Q90 44 90 58 V68 Q90 78 78 78 H36 Q24 78 24 68Z" fill="#a08a6a"/>
     <path d="M22 26 Q40 22 46 34 Q50 52 36 56 Q22 56 18 44 Q16 32 22 26Z" fill="#a08a6a"/>${eye(34, 36, 2.6)}
     <path d="M20 50 Q22 62 28 60" fill="#7a5a3a" stroke-width="2.5"/>`,
-  specht: () => `<rect x="62" y="4" width="22" height="92" fill="${WOOD}"/><path d="M68 20 V40 M76 56 V80" stroke="${WOOD2}" stroke-width="3"/>
-    <path d="M56 40 Q36 40 34 60 Q34 82 48 90 L60 92 Q64 70 62 50Z" fill="#2e2e36"/><path d="M42 62 Q48 72 56 70 Q54 58 42 62Z" fill="#fff" stroke-width="2.5"/>
-    <circle cx="48" cy="34" r="14" fill="#fff"/><path d="M36 28 Q46 16 58 26 Q50 24 36 28Z" fill="${RED}"/>${eye(46, 34, 2.4)}
-    <path d="M36 36 L20 38 L36 40Z" fill="#4a4a55" stroke-width="2"/>`,
 };
 export const tierSvg = k => (TIERE[k] ? wrap(TIERE[k]()) : picture(k));
 

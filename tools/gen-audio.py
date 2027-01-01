@@ -137,6 +137,33 @@ def emphasis_table():
     return table
 
 
+def schreibtexte():
+    """Sätze der Höhle auf der Schreibinsel – dieselben, wie sie js/games/saetze*.js zusammensetzen."""
+    t, out = load("schreibtexte.json"), []
+    out.extend(w[0] for k in ("anfang", "mitte", "lang", "tippen") for w in t[k])
+    paare = [w for p in t["paare"] for w in p] + [w[:5] for w in t["wahl"]]
+    for a, b, wort, art, tipp in paare:
+        out.append(tipp)
+        # „Ist es ein Boot oder ein Haus?“ – nach dem ABC wie istEs() in saetze-wort.js
+        out.append("Ist es " + " oder ".join(t["ein"][w] for w in sorted((a, b), key=abc)) + "?")
+        out.append(f"{art} {wort}")
+    out.extend(w for stufe in t["schreiben"].values() for w in stufe)
+    f = t["fehler"]
+    richtig = [r for k in ("gross", "luecke", "zeichen", "zwei", "satz", "offen") for _, r in f[k]] + f["frei"]
+    out.extend(s.strip() for r in richtig for s in re.findall(r"[^.?!]+[.?!]", r))
+    s = t["satz"]
+    saetze = [x[0] for x in s["verb"]] + s["drei"] + s["aussage"] + s["frage"]
+    out.extend(saetze)
+    out.extend(w for x in saetze for w in re.sub(r"[.?]$", "", x).split(" "))   # einzelne Wörter als Hilfe
+    out.extend(t["brief"]["ideen"])
+    return out
+
+
+def abc(word):
+    """Ordnung wie im Wörterbuch: ä wie a, ö wie o, ü wie u."""
+    return word.lower().translate(str.maketrans("äöü", "aou"))
+
+
 def collect():
     texts = []
     for value in load("phrases.json").values():
@@ -165,6 +192,7 @@ def collect():
     for s in lt["tu"]:
         texts.append(re.sub(r"[\[\]{}]", "", s["t"]))
         texts.extend((a or b).rstrip(",") for a, b in re.findall(r"\[(.+?)\]|\{(.+?)\}", s["t"]))
+    texts.extend(schreibtexte())
     # Werft: Koko nennt Teil und Preis („Laterne: 6 Münzen.“) – gleiche Sätze wie in werft.js
     with open(os.path.join(ROOT, "js", "content", "shipyard.js"), encoding="utf-8") as f:
         for name, price in re.findall(r"name: '([^']+)', price: (\d+)", f.read()):

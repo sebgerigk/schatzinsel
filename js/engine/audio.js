@@ -115,18 +115,36 @@ function playBuffer(buf) {
   });
 }
 
+// Spassstimmen, die auf iPads oft zuvorderst in der Liste stehen
+const SPASS = /^(eddy|flo|grandma|grandpa|oma|opa|reed|rocko|sandy|shelley|albert|bubbles|zarvox|whisper)\b/i;
+/** Die beste Gerätestimme einer Sprache: Premium vor Erweitert vor normal, nie eine Spassstimme, wenn es anders geht. */
+function stimme(lang) {
+  const rang = v => (SPASS.test(v.name) ? 9 : /premium/i.test(v.name) ? 0 : /enhanced|erweitert|verbessert/i.test(v.name) ? 1 : v.default ? 2 : 3);
+  return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(lang)).sort((a, b) => rang(a) - rang(b))[0];
+}
+
+/** Ein freier Text (Brief des Kindes) mit der Stimme des Geräts, Satz für Satz: Lange Texte brechen sonst ab. */
+export async function vorlesen(text) {
+  stopSpeech();
+  const token = speakToken;
+  for (const teil of text.match(/[^.?!]+[.?!]*/g) || []) {
+    if (token !== speakToken) return;
+    await tts(teil.trim());
+  }
+}
+
 function tts(text, lang = 'de') {
   return new Promise(res => {
     if (!('speechSynthesis' in window)) return res();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === 'de' ? 'de-DE' : lang;
     u.rate = 0.9;
-    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+    const voice = stimme(lang);
     if (voice) u.voice = voice;
     u.onend = u.onerror = () => res();
     resolveCurrent = res;
     speechSynthesis.speak(u);
-    setTimeout(res, 9000);
+    setTimeout(res, Math.max(9000, 3000 + text.length * 160));
   });
 }
 

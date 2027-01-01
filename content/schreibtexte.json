@@ -1,0 +1,97 @@
+{
+  "anfang": [
+    ["Stern", "stern", "St"], ["Stift", "stift", "St"], ["Stein", "stein", "St"], ["Stiefel", "stiefel", "St"], ["Stuhl", "stuhl", "St"],
+    ["Spinne", "spinne", "Sp"], ["Spiegel", "spiegel", "Sp"], ["Specht", "specht", "Sp"],
+    ["Schnecke", "schnecke", "Sch"], ["Schiff", "schiff", "Sch"], ["Schirm", "schirm", "Sch"], ["Schere", "schere", "Sch"], ["Schaf", "schaf", "Sch"], ["Schuh", "schuh", "Sch"], ["Schwein", "schwein", "Sch"], ["Schal", "schal", "Sch"], ["Schlüssel", "schluessel", "Sch"]
+  ],
+  "mitte": [
+    ["Kiste", "kiste", "st"], ["Nest", "nest", "st"], ["Fenster", "fenster", "st"], ["Wurst", "wurst", "st"], ["Ast", "ast", "st"],
+    ["Flasche", "flasche", "sch"], ["Tasche", "tasche", "sch"], ["Tisch", "tisch", "sch"], ["Fisch", "fisch", "sch"], ["Frosch", "frosch", "sch"]
+  ],
+  "lang": [
+    ["Bleistift", "stift", "st"], ["Gummistiefel", "stiefel", "st"], ["Gartenstuhl", "stuhl", "st"],
+    ["Buntspecht", "specht", "sp"], ["Kreuzspinne", "spinne", "sp"], ["Handspiegel", "spiegel", "sp"],
+    ["Segelschiff", "schiff", "sch"], ["Regenschirm", "schirm", "sch"], ["Hausschlüssel", "schluessel", "sch"]
+  ],
+  "tippen": [["Stein", "stein"], ["Nest", "nest"], ["Stern", "stern"], ["Kiste", "kiste"], ["Ast", "ast"], ["Wurst", "wurst"], ["Stift", "stift"], ["Specht", "specht"]],
+
+  "ein": {
+    "Haus": "ein Haus", "Boot": "ein Boot", "Blume": "eine Blume", "Topf": "ein Topf", "Kuh": "eine Kuh", "Milch": "Milch", "Schokolade": "Schokolade",
+    "Schuh": "ein Schuh", "Hund": "ein Hund", "Brot": "ein Brot", "Korb": "ein Korb", "Sonne": "eine Sonne", "Brille": "eine Brille", "Hand": "eine Hand",
+    "Tür": "eine Tür", "Apfel": "ein Apfel", "Baum": "ein Baum", "Schnecke": "eine Schnecke", "Tasche": "eine Tasche", "Lampe": "eine Lampe",
+    "Kuchen": "ein Kuchen", "Gabel": "eine Gabel", "Eis": "ein Eis", "Bär": "ein Bär", "Auto": "ein Auto", "Berg": "ein Berg", "Hose": "eine Hose"
+  },
+  "paare": [
+    [["Boot", "Haus", "Bootshaus", "das", "Es steht am See. Im Winter sind dort die Schiffe drin."], ["Haus", "Boot", "Hausboot", "das", "Es schwimmt auf dem See, und man wohnt darin."]],
+    [["Blume", "Topf", "Blumentopf", "der", "Man füllt Erde hinein und pflanzt etwas."], ["Topf", "Blume", "Topfblume", "die", "Sie blüht in der Stube und braucht Wasser."]],
+    [["Kuh", "Milch", "Kuhmilch", "die", "Man trinkt sie. Sie kommt aus dem Stall."], ["Milch", "Kuh", "Milchkuh", "die", "Sie steht im Stall und wird jeden Tag gemolken."]],
+    [["Milch", "Schokolade", "Milchschokolade", "die", "Sie ist süss und hart. Man beisst hinein."], ["Schokolade", "Milch", "Schokoladenmilch", "die", "Sie ist süss und braun. Man trinkt sie."]],
+    [["Haus", "Schuh", "Hausschuh", "der", "Man zieht ihn nur daheim an."], ["Schuh", "Haus", "Schuhhaus", "das", "Dort kauft man neue Sandalen."]],
+    [["Haus", "Hund", "Haushund", "der", "Er wohnt bei einer Familie und bellt."], ["Hund", "Haus", "Hundehaus", "das", "Es ist klein und steht im Garten. Bello schläft darin."]]
+  ],
+  "wahl": [
+    ["Brot", "Korb", "Brotkorb", "der", "Er steht beim Essen auf dem Tisch. Man nimmt sich ein Stück heraus.", ["Kuh", "Stern", "Schuh"]],
+    ["Sonne", "Brille", "Sonnenbrille", "die", "Man trägt sie im Sommer auf der Nase.", ["Apfel", "Boot", "Buch"]],
+    ["Sonne", "Blume", "Sonnenblume", "die", "Sie ist gelb und wird grösser als du.", ["Auto", "Schuh", "Fisch"]],
+    ["Hand", "Schuh", "Handschuh", "der", "Man trägt ihn im Winter, aber nicht am Fuss.", ["Ei", "Mond", "Uhr"]],
+    ["Haus", "Tür", "Haustür", "die", "Man macht sie auf, wenn man heimkommt.", ["Fisch", "Blume", "Ball"]],
+    ["Apfel", "Baum", "Apfelbaum", "der", "Im Herbst pflückt man seine Früchte.", ["Bett", "Uhr", "Schiff"]],
+    ["Schnecke", "Haus", "Schneckenhaus", "das", "Jemand trägt es immer auf dem Rücken.", ["Ball", "Brot", "Stern"]],
+    ["Tasche", "Lampe", "Taschenlampe", "die", "Man nimmt sie mit, wenn es draussen dunkel ist.", ["Ente", "Ei", "Brot"]],
+    ["Kuchen", "Gabel", "Kuchengabel", "die", "Sie ist klein. Man isst damit etwas Süsses.", ["Schuh", "Mond", "Boot"]],
+    ["Eis", "Bär", "Eisbär", "der", "Er ist weiss und lebt dort, wo es immer kalt ist.", ["Tisch", "Blume", "Auto"]],
+    ["Auto", "Tür", "Autotür", "die", "Man macht sie zu, bevor man losfährt.", ["Fisch", "Blume", "Brot"]],
+    ["Berg", "Schuh", "Bergschuh", "der", "Man zieht ihn zum Wandern an.", ["Ei", "Uhr", "Fisch"]],
+    ["Hose", "Tasche", "Hosentasche", "die", "Sie ist angenäht. Viele Kinder stecken Steine hinein.", ["Mond", "Ente", "Käse"]]
+  ],
+  "schreiben": {
+    "leicht": ["Haustür", "Autotür", "Hausboot", "Brotkorb", "Haushund"],
+    "mittel": ["Apfelbaum", "Blumentopf", "Handschuh", "Hausschuh", "Bergschuh", "Bootshaus"],
+    "schwer": ["Sonnenblume", "Sonnenbrille", "Kuchengabel", "Taschenlampe"]
+  },
+
+  "fehler": {
+    "gross": [
+      ["Die ente schwimmt.", "Die Ente schwimmt."], ["der Mond ist rund.", "Der Mond ist rund."], ["Opa Liest ein Buch.", "Opa liest ein Buch."],
+      ["Der fisch ist rot.", "Der Fisch ist rot."], ["Mia malt ein haus.", "Mia malt ein Haus."], ["Die Kerze ist Rot.", "Die Kerze ist rot."], ["mein Hut ist neu.", "Mein Hut ist neu."]
+    ],
+    "luecke": [
+      ["Der Bär hatHunger.", "Der Bär hat Hunger."], ["DasBoot ist alt.", "Das Boot ist alt."], ["Mia liest einBuch.", "Mia liest ein Buch."],
+      ["Der Hut istrot.", "Der Hut ist rot."], ["Koko fliegt zumBaum.", "Koko fliegt zum Baum."], ["Die Maus istklein.", "Die Maus ist klein."]
+    ],
+    "zeichen": [
+      ["Wo ist mein Hut", "Wo ist mein Hut?"], ["Der Tee ist heiss", "Der Tee ist heiss."], ["Kommst du mit", "Kommst du mit?"],
+      ["Die Kuh frisst Gras", "Die Kuh frisst Gras."], ["Wer hat den Ball", "Wer hat den Ball?"], ["Opa hat ein Auto", "Opa hat ein Auto."]
+    ],
+    "zwei": [
+      ["der kleine bär schläft.", "Der kleine Bär schläft."], ["Die Katze Trinkt milch.", "Die Katze trinkt Milch."], ["das Auto ist Blau.", "Das Auto ist blau."],
+      ["Der hase hatHunger.", "Der Hase hat Hunger."], ["Mia hat eine Rote blume.", "Mia hat eine rote Blume."], ["die grosse kuh frisst.", "Die grosse Kuh frisst."]
+    ],
+    "satz": [
+      ["Der hund bellt die Katze schläft.", "Der Hund bellt. Die Katze schläft."], ["Das boot ist alt es schwimmt noch.", "Das Boot ist alt. Es schwimmt noch."],
+      ["Koko hat Durst er holt wasser.", "Koko hat Durst. Er holt Wasser."], ["Mia ist Müde sie geht ins Bett.", "Mia ist müde. Sie geht ins Bett."],
+      ["Die sonne scheint wir gehen baden.", "Die Sonne scheint. Wir gehen baden."], ["Opa hat Zeit er baut ein haus.", "Opa hat Zeit. Er baut ein Haus."]
+    ],
+    "offen": [
+      ["Wo ist mein hut. Er liegt imBoot.", "Wo ist mein Hut? Er liegt im Boot."], ["wer hat den Ball. Tom hat ihn", "Wer hat den Ball? Tom hat ihn."],
+      ["Opa liest ein buch. oma schläft.", "Opa liest ein Buch. Oma schläft."], ["Warum weint das kind. Es ist Müde.", "Warum weint das Kind? Es ist müde."],
+      ["Der Fisch ist Rot. er schwimmt imSee.", "Der Fisch ist rot. Er schwimmt im See."], ["Kommt Mia mit. Sie hat keine zeit", "Kommt Mia mit? Sie hat keine Zeit."]
+    ],
+    "frei": ["Der Bär sucht Honig. Er hat Hunger.", "Wo ist Mia? Sie spielt im Garten.", "Das Eis ist kalt. Mia isst es gern.", "Ist der Tee heiss? Opa wartet noch."]
+  },
+
+  "satz": {
+    "verb": [["Mia malt ein Bild.", "malt"], ["Die Katze trinkt Milch.", "trinkt"], ["Tom holt den Ball.", "holt"], ["Oma kauft Brot.", "kauft"], ["Der Hund sucht Koko.", "sucht"],
+      ["Lea fragt Mama.", "fragt"], ["Das Kind lacht laut.", "lacht"], ["Papa kocht Reis.", "kocht"], ["Tom baut ein Haus.", "baut"], ["Mama ruft laut.", "ruft"]],
+    "drei": ["Koko hat Hunger.", "Der Mond scheint.", "Mia malt gern.", "Opa hat Durst.", "Das Kind lacht.", "Die Ente taucht.", "Tom holt Brot.", "Der Hund sucht."],
+    "aussage": ["Das Eis ist kalt.", "Der Fisch ist rot.", "Mia hat ein Auto.", "Die Blume ist blau.", "Opa sucht den Hund.", "Das Haus ist alt."],
+    "frage": ["Wo ist Mia?", "Wo ist der Hund?", "Ist das Brot alt?", "Wer hat den Hut?", "Was malt Opa?", "Hat Koko Durst?"]
+  },
+
+  "brief": {
+    "an": [["Oma", "Liebe Oma"], ["Opa", "Lieber Opa"], ["Mama", "Liebe Mama"], ["Papa", "Lieber Papa"], ["Koko", "Lieber Koko"]],
+    "ideen": ["Was hast du heute gespielt?", "Was hast du heute gesehen?", "Was kannst du schon gut?", "Was isst du am liebsten?", "Was wünschst du dir?", "Wohin möchtest du einmal reisen?"],
+    "starts": ["Heute ", "Ich habe ", "Ich kann ", "Weisst du "],
+    "bilder": ["Hund", "Katze", "Ball", "Auto", "Haus", "Baum", "Schiff", "Boot", "Fisch", "Blume", "Kuchen", "Apfel", "Sonne", "Mond", "Buch", "Eis", "Zug", "Zelt", "Igel", "Frosch"]
+  }
+}
