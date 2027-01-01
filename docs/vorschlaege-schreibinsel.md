@@ -1,6 +1,6 @@
 # Zehn Vorschläge für die Schreibinsel, Richtung 2. Klasse
 
-Stand: 1.1.2027 · Vorschläge, noch nichts gebaut · Vom Panel geprüft ist bisher nur die Idee „Der ganze Satz“
+Stand: 1.1.2027 · Vorschläge, noch nichts gebaut · **Vom Panel geprüft, fünf gewählt und verbessert: [Ergebnis](panel-schreibinsel.md)**
 
 ![Skizzen der zehn Stationen](mockups/schreibinsel-zehn.jpg)
 
